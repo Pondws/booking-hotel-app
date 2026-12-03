@@ -69,5 +69,17 @@ SELECT pg_temp.expect_fail($q$UPDATE bookings SET discount_amount = -1 WHERE id 
 SELECT pg_temp.expect_fail($q$UPDATE bookings SET points_redeemed = -1 WHERE id = 't_b1'$q$, '23514');
 SELECT pg_temp.expect_fail($q$UPDATE bookings SET points_earned = -1 WHERE id = 't_b1'$q$, '23514');
 
+-- money can't go negative (zero is allowed), capacity >= 1, currency is three upper-case letters
+SELECT pg_temp.expect_fail($q$UPDATE room_types SET base_price = -1 WHERE id = 't_rt'$q$, '23514');
+UPDATE room_types SET base_price = 0 WHERE id = 't_rt';
+SELECT pg_temp.expect_fail($q$UPDATE room_types SET capacity = 0 WHERE id = 't_rt'$q$, '23514');
+SELECT pg_temp.expect_fail($q$UPDATE rate_periods SET price = -1 WHERE id = 't_p1'$q$, '23514');
+SELECT pg_temp.expect_fail($q$UPDATE bookings SET total_amount = -1 WHERE id = 't_b1'$q$, '23514');
+UPDATE bookings SET total_amount = 0 WHERE id = 't_b1';
+SELECT pg_temp.expect_fail($q$UPDATE payments SET amount = -1 WHERE id = 't_pay1'$q$, '23514');
+SELECT pg_temp.expect_fail($q$UPDATE hotels SET currency = 'thb' WHERE id = 't_hotel'$q$, '23514');
+SELECT pg_temp.expect_fail($q$UPDATE bookings SET currency = 'BAHT' WHERE id = 't_b1'$q$, '23514');
+SELECT pg_temp.expect_fail($q$UPDATE payments SET currency = 'TH' WHERE id = 't_pay1'$q$, '23514');
+
 DO $$ BEGIN RAISE NOTICE 'ALL CONSTRAINT CHECKS PASSED'; END $$;
 ROLLBACK;
