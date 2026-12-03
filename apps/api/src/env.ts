@@ -40,7 +40,22 @@ const envSchema = z.object({
     .min(1)
     .default("uploads")
     .transform((v) => path.resolve(v)),
+  // Where uploaded images go: `local` = UPLOAD_DIR on this machine (dev; lost when a container is replaced),
+  // `supabase` = a public Supabase Storage bucket.
+  STORAGE_PROVIDER: z.enum(["local", "supabase"]).default("local"),
+  SUPABASE_URL: z.url().optional(),
+  // Secret / service_role key: server only, never NEXT_PUBLIC_*.
+  SUPABASE_SECRET_KEY: z.string().optional(),
+  SUPABASE_STORAGE_BUCKET: z.string().min(1).default("images"),
 }).superRefine((v, ctx) => {
+  if (v.STORAGE_PROVIDER === "supabase") {
+    if (!v.SUPABASE_URL) {
+      ctx.addIssue({ code: "custom", path: ["SUPABASE_URL"], message: "SUPABASE_URL is required" });
+    }
+    if (!v.SUPABASE_SECRET_KEY) {
+      ctx.addIssue({ code: "custom", path: ["SUPABASE_SECRET_KEY"], message: "SUPABASE_SECRET_KEY is required" });
+    }
+  }
   if (v.PAYMENT_PROVIDER === "mock" && v.NODE_ENV === "production") {
     ctx.addIssue({
       code: "custom",
