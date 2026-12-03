@@ -6,6 +6,7 @@ import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { MessageCircle } from "lucide-react";
 import {
+  BOOKING_TZ,
   SUPPORT_MESSAGE_MAX,
   SUPPORT_TOPICS,
   createSupportRequestSchema,
@@ -34,7 +35,8 @@ export const SUPPORT_TOPIC_LABEL: Record<SupportTopic, string> = {
 
 const TOPIC_OPTIONS = SUPPORT_TOPICS.map((value) => ({ value, label: SUPPORT_TOPIC_LABEL[value] }));
 
-const dateTime = new Intl.DateTimeFormat("th-TH", { dateStyle: "medium", timeStyle: "short" });
+// Hotel time, like every other date on the site (staff reply from the hotel's time zone)
+const dateTime = new Intl.DateTimeFormat("th-TH", { dateStyle: "medium", timeStyle: "short", timeZone: BOOKING_TZ });
 
 /** "Contact the team" on the booking page: past requests with staff replies, plus a new-message form. */
 export function SupportCard({ code }: { code: string }) {
