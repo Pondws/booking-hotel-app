@@ -102,7 +102,9 @@ apps/
                          # dates.ts (@db.Date ↔ YYYY-MM-DD — only way to convert), stay-pricing.ts (priceNights, Decimal),
                          # money.ts (toMinorUnits, toPrice), night-split.ts (splitAcrossNights), image-order.ts (imageOrder), interval-job.ts (startIntervalJob — in-process timer, no overlap), payments/ (PaymentProvider; StripeProvider, MockProvider; getPaymentProvider())
       middleware/        # validate.ts, error-handler.ts, not-found.ts, load-session.ts, require-auth.ts,
-                         # require-role.ts, require-hotel-access.ts, rate-limit.ts
+                         # require-role.ts, require-hotel-access.ts, rate-limit.ts (auth/account/reset limiters +
+                         # apiLimiter on all /api/*), security-headers.ts, request-logger.ts (X-Request-Id + access log,
+                         # path only — never log query strings or bodies)
       generated/prisma/  # Prisma client output (git-ignored, from `prisma generate`)
     prisma/
       schema.prisma  migrations/  seed.ts
@@ -122,7 +124,8 @@ DESIGN.md                # FE design rules: tokens, component usage, loading/err
 ## Env
 - `apps/api/.env`: `DATABASE_URL`, `PORT` (8000), `WEB_ORIGINS` / `ADMIN_ORIGINS` (comma-separated browser
   origins per app; defaults localhost:3000 / localhost:3001), `AUTH_RATE_LIMIT_MAX` (10) and
-  `AUTH_RATE_LIMIT_WINDOW_MS` (900000), `TRUST_PROXY` (reverse-proxy hop count, 0 locally — never `true`),
+  `AUTH_RATE_LIMIT_WINDOW_MS` (900000), `API_RATE_LIMIT_MAX` (300) + `API_RATE_LIMIT_WINDOW_MS` (60000) per IP on
+  all /api/*, `REQUEST_LOG` (true; false in .env.test), `TRUST_PROXY` (reverse-proxy hop count, 0 locally — never `true`),
   `PAYMENT_PROVIDER` (`stripe` default | `mock` — rejected in production; use `mock` locally without keys),
   `UPLOAD_DIR` (`uploads`, git-ignored; uploaded images, served at `/uploads/*`),
   `MAINTENANCE_INTERVAL_MS` (60000; in-process job that expires lapsed holds + deletes expired sessions/reset tokens; 0 = off),

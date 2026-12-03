@@ -38,7 +38,7 @@ export const publicUserSchema = z.object({
 });
 export type PublicUser = z.infer<typeof publicUserSchema>;
 
-const emailField = z.string().trim().toLowerCase().pipe(z.email());
+const emailField = z.string().trim().toLowerCase().max(254).pipe(z.email());
 
 export const registerSchema = z.object({
   email: emailField,
@@ -129,7 +129,7 @@ const hotelImagesField = z
     }),
   )
   .max(20);
-const hotelAmenityIdsField = z.array(z.string().min(1)).max(50);
+const hotelAmenityIdsField = z.array(z.string().min(1).max(64)).max(50);
 
 function refineUniqueImageUrls(v: { images: { url: string }[] }, ctx: z.RefinementCtx): void {
   if (new Set(v.images.map((i) => i.url)).size !== v.images.length) {
@@ -216,7 +216,7 @@ export type UploadedImage = z.infer<typeof uploadedImageSchema>;
 export const hotelStatusInputSchema = z.object({ isActive: z.boolean() });
 export type HotelStatusInput = z.output<typeof hotelStatusInputSchema>;
 
-export const hotelIdParamsSchema = z.object({ hotelId: z.string().min(1) });
+export const hotelIdParamsSchema = z.object({ hotelId: z.string().min(1).max(64) });
 export type HotelIdParams = z.output<typeof hotelIdParamsSchema>;
 
 // ---------- Admin room types + rooms (input) ----------
@@ -280,12 +280,12 @@ export type UpdateRoomInput = z.input<typeof updateRoomSchema>;
 export type UpdateRoomData = z.output<typeof updateRoomSchema>;
 
 export const roomTypeParamsSchema = z.object({
-  hotelId: z.string().min(1),
-  roomTypeId: z.string().min(1),
+  hotelId: z.string().min(1).max(64),
+  roomTypeId: z.string().min(1).max(64),
 });
 export type RoomTypeParams = z.output<typeof roomTypeParamsSchema>;
 
-export const roomParamsSchema = roomTypeParamsSchema.extend({ roomId: z.string().min(1) });
+export const roomParamsSchema = roomTypeParamsSchema.extend({ roomId: z.string().min(1).max(64) });
 export type RoomParams = z.output<typeof roomParamsSchema>;
 
 // ---------- Catalog ----------
@@ -391,7 +391,7 @@ export const ratePeriodInputSchema = z
 export type RatePeriodInput = z.input<typeof ratePeriodInputSchema>;
 export type RatePeriodData = z.output<typeof ratePeriodInputSchema>;
 
-export const ratePeriodParamsSchema = roomTypeParamsSchema.extend({ ratePeriodId: z.string().min(1) });
+export const ratePeriodParamsSchema = roomTypeParamsSchema.extend({ ratePeriodId: z.string().min(1).max(64) });
 export type RatePeriodParams = z.output<typeof ratePeriodParamsSchema>;
 
 const blankToUndef = (v: unknown) => (typeof v === "string" && v.trim() === "" ? undefined : v);
@@ -600,7 +600,7 @@ export const updateAmenitySchema = z.object({ code: amenityCodeField, name: amen
 export type UpdateAmenityInput = z.input<typeof updateAmenitySchema>;
 export type UpdateAmenityData = z.output<typeof updateAmenitySchema>;
 
-export const amenityIdParamsSchema = z.object({ amenityId: z.string().min(1) });
+export const amenityIdParamsSchema = z.object({ amenityId: z.string().min(1).max(64) });
 export type AmenityIdParams = z.output<typeof amenityIdParamsSchema>;
 
 // ---------- Admin room types + rooms (output) ----------
@@ -754,7 +754,7 @@ export const BOOKING_CODE_PATTERN = /^BK[A-HJ-NP-Z2-9]{6}$/;
 
 export const createBookingSchema = z
   .object({
-    roomTypeId: z.string().min(1),
+    roomTypeId: z.string().min(1).max(64),
     checkIn: isoDate,
     checkOut: isoDate,
     guests: guestsField,
@@ -912,7 +912,7 @@ const blankToUndefined = (v: unknown) => (typeof v === "string" && v.trim() === 
 
 export const adminBookingListQuerySchema = z
   .object({
-    hotelId: z.preprocess(blankToUndefined, z.string().min(1).optional()),
+    hotelId: z.preprocess(blankToUndefined, z.string().min(1).max(64).optional()),
     status: z.enum(ADMIN_BOOKING_STATUS_FILTERS).default("all"),
     from: z.preprocess(blankToUndefined, isoDate.optional()),
     to: z.preprocess(blankToUndefined, isoDate.optional()),
@@ -1001,7 +1001,7 @@ export const cancelBookingInputSchema = z.object({
 export type CancelBookingInput = z.input<typeof cancelBookingInputSchema>;
 export type CancelBookingData = z.output<typeof cancelBookingInputSchema>;
 
-export const moveBookingRoomInputSchema = z.object({ roomId: z.string().min(1, "Choose a room") });
+export const moveBookingRoomInputSchema = z.object({ roomId: z.string().min(1, "Choose a room").max(64) });
 export type MoveBookingRoomInput = z.output<typeof moveBookingRoomInputSchema>;
 
 // ---------- Admin dashboard ----------
@@ -1011,7 +1011,7 @@ export const DASHBOARD_DEFAULT_NIGHTS = 30;
 /** `from` / `to` are inclusive night dates; the API fills in whichever is missing. */
 export const adminDashboardQuerySchema = z
   .object({
-    hotelId: z.preprocess(blankToUndefined, z.string().min(1).optional()),
+    hotelId: z.preprocess(blankToUndefined, z.string().min(1).max(64).optional()),
     from: z.preprocess(blankToUndefined, isoDate.optional()),
     to: z.preprocess(blankToUndefined, isoDate.optional()),
   })
@@ -1163,13 +1163,13 @@ export const changePasswordFormSchema = changePasswordSchema
   });
 export type ChangePasswordFormInput = z.input<typeof changePasswordFormSchema>;
 
-export const staffIdParamsSchema = z.object({ userId: z.string().min(1) });
+export const staffIdParamsSchema = z.object({ userId: z.string().min(1).max(64) });
 export type StaffIdParams = z.output<typeof staffIdParamsSchema>;
 
-export const staffHotelParamsSchema = staffIdParamsSchema.extend({ hotelId: z.string().min(1) });
+export const staffHotelParamsSchema = staffIdParamsSchema.extend({ hotelId: z.string().min(1).max(64) });
 export type StaffHotelParams = z.output<typeof staffHotelParamsSchema>;
 
-export const assignStaffHotelSchema = z.object({ hotelId: z.string().min(1, "Choose a hotel") });
+export const assignStaffHotelSchema = z.object({ hotelId: z.string().min(1, "Choose a hotel").max(64) });
 export type AssignStaffHotelInput = z.output<typeof assignStaffHotelSchema>;
 
 // ---------- Admin reviews ----------
@@ -1178,7 +1178,7 @@ export type AdminReviewVisibilityFilter = (typeof ADMIN_REVIEW_VISIBILITY_FILTER
 
 /** Newest first. STAFF only see reviews of their own hotels. */
 export const adminReviewListQuerySchema = z.object({
-  hotelId: z.preprocess(blankToUndefined, z.string().min(1).optional()),
+  hotelId: z.preprocess(blankToUndefined, z.string().min(1).max(64).optional()),
   visibility: z.enum(ADMIN_REVIEW_VISIBILITY_FILTERS).default("all"),
   page: z.coerce.number().int().min(1).default(1),
   pageSize: z.coerce.number().int().min(1).max(50).default(20),
@@ -1203,7 +1203,7 @@ export type AdminReview = z.infer<typeof adminReviewSchema>;
 
 export const adminReviewListSchema = paginated(adminReviewSchema);
 
-export const reviewIdParamsSchema = z.object({ reviewId: z.string().min(1) });
+export const reviewIdParamsSchema = z.object({ reviewId: z.string().min(1).max(64) });
 export type ReviewIdParams = z.output<typeof reviewIdParamsSchema>;
 
 /** `PATCH /api/admin/reviews/:reviewId`. Hidden reviews leave the hotel page and its rating. */
@@ -1263,9 +1263,9 @@ export const adminAuditLogListSchema = paginated(adminAuditLogSchema);
  * `entityId` = one entity's history: its own rows plus its children's (a room type's rooms and rate periods).
  */
 export const adminAuditLogListQuerySchema = z.object({
-  hotelId: z.preprocess(blankToUndefined, z.string().min(1).optional()),
+  hotelId: z.preprocess(blankToUndefined, z.string().min(1).max(64).optional()),
   entityType: z.preprocess(blankToUndefined, auditEntityTypeSchema.optional()),
-  entityId: z.preprocess(blankToUndefined, z.string().min(1).optional()),
+  entityId: z.preprocess(blankToUndefined, z.string().min(1).max(64).optional()),
   action: z.preprocess(blankToUndefined, auditActionSchema.optional()),
   page: z.coerce.number().int().min(1).default(1),
   pageSize: z.coerce.number().int().min(1).max(50).default(20),
@@ -1374,7 +1374,7 @@ export const promotionInputSchema = z
 export type PromotionInput = z.input<typeof promotionInputSchema>;
 export type PromotionData = z.output<typeof promotionInputSchema>;
 
-export const promotionParamsSchema = hotelIdParamsSchema.extend({ promotionId: z.string().min(1) });
+export const promotionParamsSchema = hotelIdParamsSchema.extend({ promotionId: z.string().min(1).max(64) });
 export type PromotionParams = z.output<typeof promotionParamsSchema>;
 
 export const adminPromotionSchema = z.object({
@@ -1528,7 +1528,7 @@ export type AdminSupportStatusFilter = (typeof ADMIN_SUPPORT_STATUS_FILTERS)[num
 
 /** Open ones first by default (oldest first, so nobody waits longest); resolved / all = newest first. */
 export const adminSupportListQuerySchema = z.object({
-  hotelId: z.preprocess(blankToUndefined, z.string().min(1).optional()),
+  hotelId: z.preprocess(blankToUndefined, z.string().min(1).max(64).optional()),
   status: z.enum(ADMIN_SUPPORT_STATUS_FILTERS).default("OPEN"),
   page: z.coerce.number().int().min(1).default(1),
   pageSize: z.coerce.number().int().min(1).max(50).default(20),
