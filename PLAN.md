@@ -422,8 +422,15 @@ Claude ตรวจและแก้เองทั้งหมด: เปิ�
       (2026-12-03, branch `fix/ui-audit-data-states`: ไล่ทุก component ที่เรียก query hook ใน 2 แอป — ที่ไม่มี state เอง
       คือ `useMe` หลัง `RequireAuth` และส่วนเสริมที่ซ่อนตัวเองได้ (แต้มใน `/book`, trip ideas). แก้: ตัวกรองโรงแรมใน
       web-admin (dashboard, การจอง, รีวิว, ข้อความ) โหลดไม่สำเร็จแล้วเงียบ เหลือแค่ "ทุกโรงแรม" → แสดง error + ปุ่มลองใหม่)
-- [ ] ฟอร์ม: error ราย field จาก server แสดงถูกที่, ปุ่มกันกดซ้ำตอนส่ง และข้อความภาษาไทยครบใน web-admin
-- [ ] Accessibility: label ของ input, focus ring, ใช้ keyboard ได้ทั้ง dialog/menu/date picker และ contrast ผ่าน WCAG AA
+- [x] ฟอร์ม: error ราย field จาก server แสดงถูกที่, ปุ่มกันกดซ้ำตอนส่ง และข้อความภาษาไทยครบใน web-admin
+      (2026-12-03, branch `fix/ui-audit-forms-a11y`: ทุกฟอร์มใช้ `thaiResolver` + `applyServerFieldErrors` และปิดปุ่มตอน pending
+      (ฟอร์มหน้าเต็มผ่าน `FormHeader`); เทียบข้อความ error ทุกอันจาก API + `@booking/shared` กับ `toThai` — ที่ยังไม่แปลเป็นของ
+      ฝั่งลูกค้า/env/webhook ที่ admin ไม่เห็น และ 429 แปลจาก status. ไม่ต้องแก้โค้ด)
+- [x] Accessibility: label ของ input, focus ring, ใช้ keyboard ได้ทั้ง dialog/menu/date picker และ contrast ผ่าน WCAG AA
+      (2026-12-03, branch `fix/ui-audit-forms-a11y`: axe-core (`agent-browser a11y`, WCAG 2.1 A/AA) ทุกหน้าของทั้ง 2 แอป —
+      web ผ่านหมด; date picker ใช้ keyboard ได้ครบ (Tab เข้าตาราง, ลูกศร, Enter, Escape คืน focus). แก้: tab ที่ไม่ได้เลือก
+      contrast 4.44:1 → `text-foreground/70`, select แถวต่อหน้าไม่มีชื่อ → `aria-labelledby`, กราฟ dashboard `aria-hidden` แต่
+      มี element ที่ focus ได้ข้างใน → `accessibilityLayer={false}`)
 - [ ] Dark mode (ถ้า `DESIGN.md` รองรับ) และไม่มี horizontal scroll บนมือถือ
 - [ ] ความสม่ำเสมอระหว่างหน้า: header ของฟอร์ม, ตำแหน่งปุ่ม, รูปแบบวันที่/ราคา และ badge สถานะ
 - [ ] จดผลการตรวจและสิ่งที่แก้ไว้ในส่วนนี้ (ตรวจในเบราว์เซอร์แล้ว + วันที่) แบบเดียวกับ Phase 6

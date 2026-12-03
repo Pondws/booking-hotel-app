@@ -27,6 +27,8 @@ type SelectFieldProps<T extends string> = {
   /** Applied to the trigger (e.g. a width such as `w-40` or `w-full`). */
   className?: string
   "aria-describedby"?: string
+  /** Id of visible text that names the select when there is no `<Label htmlFor>`. */
+  "aria-labelledby"?: string
   "aria-invalid"?: boolean
   /** false (default) = list opens below the trigger; true = selected item overlays the trigger. */
   alignItemWithTrigger?: boolean

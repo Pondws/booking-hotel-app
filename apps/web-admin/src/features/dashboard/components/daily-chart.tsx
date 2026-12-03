@@ -40,7 +40,8 @@ export function DailyChart({
       </CardHeader>
       <CardContent>
         <ChartContainer config={config} className="aspect-auto h-64 w-full" aria-hidden>
-          <BarChart data={data} margin={{ left: 4, right: 4 }} barCategoryGap={2}>
+          {/* aria-hidden (the numbers are in the text): recharts' keyboard layer would leave a focusable element inside it */}
+          <BarChart accessibilityLayer={false} data={data} margin={{ left: 4, right: 4 }} barCategoryGap={2}>
             <CartesianGrid vertical={false} />
             <XAxis
               dataKey="date"
