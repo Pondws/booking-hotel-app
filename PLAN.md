@@ -51,7 +51,7 @@ hook → UI พร้อม loading/error/empty states → lint, typecheck, test
 | 5 | Payments (Stripe, test mode) | ✅ เสร็จแล้ว (ยังไม่ได้ทดสอบ Stripe จริงในเบราว์เซอร์) |
 | 6 | Back-office (web-admin) | ✅ เสร็จแล้ว (6.1–6.7) |
 | 7 | Reviews | ✅ เสร็จแล้ว (7.1–7.4) |
-| 8 | บัญชีผู้ใช้ + ความปลอดภัยของ staff | 🟡 ทำครบ + security review แล้ว (2026-12-03); หน้าจอตรวจแล้วใน Phase 9 (375/768/1280 + axe) แต่ยังไม่ได้ลอง flow ปิดบัญชี/รีเซ็ตรหัสผ่านในเบราว์เซอร์ |
+| 8 | บัญชีผู้ใช้ + ความปลอดภัยของ staff | ✅ เสร็จแล้ว (security review + ลอง flow ในเบราว์เซอร์ 2026-12-03; ลืมรหัสผ่านทดสอบด้วย integration test) |
 | 9 | ตรวจและแก้ UI ทั้งหมด | ✅ เสร็จแล้ว (ตรวจในเบราว์เซอร์ทั้ง 2 แอป 2026-12-03) |
 | 10 | Hardening และ deployment | ⬜ |
 | 11 | ฟีเจอร์ลูกค้าเพิ่มเติม (ref: Booking.com, Airbnb, Expedia) | 🟡 ทำแล้วทุกข้อยกเว้น 11.4 (แผนที่ — รออนุมัติ dependency); หน้าจอตรวจแล้วใน Phase 9 (2026-12-03) |
@@ -339,7 +339,7 @@ Spec: `docs/superpowers/specs/2026-11-15-admin-dashboard-design.md`
 - [x] `GET /api/admin/reviews` + `PATCH /api/admin/reviews/:id { isHidden }` แล้วคำนวณคะแนนใหม่; STAFF เฉพาะโรงแรมตัวเอง; บันทึก audit log
 - [x] web-admin: เมนู "รีวิว" ตาราง + ตัวกรองโรงแรม/สถานะ + ปุ่มซ่อน/แสดง
 
-## Phase 8 — บัญชีผู้ใช้ + ความปลอดภัยของ staff
+## Phase 8 — บัญชีผู้ใช้ + ความปลอดภัยของ staff ✅
 
 เป้าหมาย: ผู้ใช้ทุกคนดูแลบัญชีของตัวเองได้ และ admin เอา staff ที่ลาออกออกจากระบบได้ทันที
 งานนี้เพิ่มเข้ามานอกแผนเดิม และต้องเสร็จก่อน deploy (Phase 10) ⚠️ แตะเรื่อง auth ต้องถามก่อนตาม CLAUDE.md (ตกลงใน spec ตอน brainstorming)
@@ -366,6 +366,17 @@ Spec: `docs/superpowers/specs/2026-11-15-admin-dashboard-design.md`
 - staff ที่ถูกปิดบัญชีเรียก `/api/admin/*` ไม่ได้ตั้งแต่ request ถัดไป
 - เปลี่ยนหรือรีเซ็ตรหัสผ่านแล้ว session เก่าบนเครื่องอื่นใช้ไม่ได้
 - password hash ยังไม่โผล่ใน response ใดเลย
+
+**ตรวจ flow ในเบราว์เซอร์ (2026-12-03, agent-browser หลาย session, บัญชีทดสอบใหม่ — ไม่แตะบัญชี seed):**
+- ปิดบัญชี staff: session ของ staff ได้ 401 ตั้งแต่ request ถัดไปและถูกพาไปหน้า login; login ด้วยรหัสที่ถูกได้ "อีเมลหรือรหัสผ่าน
+  ไม่ถูกต้อง" เหมือนรหัสผิด; เปิดใช้งานแล้ว login ได้อีก
+- ADMIN ตั้งรหัสชั่วคราว: session เดิมของ staff ได้ 401, รหัสเก่าใช้ไม่ได้, รหัสใหม่ใช้ได้
+- เปลี่ยนรหัสผ่านตัวเอง (staff ใน web-admin และลูกค้าใน web): รหัสปัจจุบันผิด → error ที่ช่องนั้น; สำเร็จแล้ว session ที่ใช้อยู่
+  ยังใช้ได้ ส่วน session บนอีกเครื่องได้ 401
+- แก้โปรไฟล์: ชื่อใน sidebar (web-admin) และ header (web) เปลี่ยนทันทีโดยไม่ต้อง reload
+- rate limit ต่อ IP (`authLimiter` 10 ครั้ง/15 นาที นับรวม register/login/เปลี่ยนรหัส) ตอบ 429 และ UI แสดง "พยายามหลายครั้งเกินไป"
+  — เจอระหว่างทดสอบเอง ทำงานตามที่ออกแบบ
+- ยังไม่ได้ลองในเบราว์เซอร์: ลืมรหัสผ่าน (ลิงก์ออกที่ console ของ API ผ่าน `ConsoleMailer`; มี integration test อยู่แล้ว)
 
 **Security review (2026-12-03, branch `fix/auth-security-review`)** — ตรวจ auth/session/cookie/CORS, บัญชี staff,
 ลืมรหัสผ่าน (11.8) และ scope ของ STAFF ในทุก admin service:
