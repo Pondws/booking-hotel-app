@@ -186,7 +186,9 @@ migration that touches constraints. There is no FE test runner — verify UI in 
 - Auth: session cookies only (`sid` = web, `admin_sid` = admin; sessions are audience-bound). Never return
   `passwordHash` — it is globally omitted; only `auth.service` login opts in with `omit: { passwordHash: false }`.
 - CORS is per path (`lib/cors-policy.ts`): `/api/admin/*` + `/api/auth/admin/*` → `ADMIN_ORIGINS`,
-  other `/api/auth/*` → `WEB_ORIGINS`, everything else → both. New admin routes must stay under those prefixes.
+  other `/api/auth/*` + customer-private resources (`/api/bookings`, `/api/wishlists`, `/api/rewards`) → `WEB_ORIGINS`,
+  everything else → both. New admin routes must stay under those prefixes; add new customer-private prefixes to
+  `WEB_ONLY_PREFIXES`.
 - REST naming: plural nouns (`/api/users/:id`), proper status codes (201 create, 204 delete).
 - Use a single Prisma client instance from `src/lib/prisma.ts`.
 - Use `select`/`include` deliberately — never return password hashes or secrets.

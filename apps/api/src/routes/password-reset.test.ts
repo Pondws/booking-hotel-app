@@ -90,6 +90,18 @@ describe("forgot / reset password", () => {
     assert.equal(res.body.error.message, "This reset link is invalid or has expired");
   });
 
+  test("changing the password while signed in voids an outstanding reset link", async () => {
+    await forgot(customer.email);
+    const token = lastToken();
+    const web = await signIn(customer.id, "WEB");
+    const change = await request(app)
+      .post("/api/auth/me/password")
+      .set("Cookie", `sid=${web}`)
+      .send({ currentPassword: "old-password", newPassword: "changed-pass-1" });
+    assert.equal(change.status, 204);
+    assert.equal((await reset(token)).status, 400);
+  });
+
   test("validation: short password", async () => {
     await forgot(customer.email);
     assert.equal((await reset(lastToken(), "short")).status, 400);
