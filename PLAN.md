@@ -51,10 +51,10 @@ hook → UI พร้อม loading/error/empty states → lint, typecheck, test
 | 5 | Payments (Stripe, test mode) | ✅ เสร็จแล้ว (ยังไม่ได้ทดสอบ Stripe จริงในเบราว์เซอร์) |
 | 6 | Back-office (web-admin) | ✅ เสร็จแล้ว (6.1–6.7) |
 | 7 | Reviews | ✅ เสร็จแล้ว (7.1–7.4) |
-| 8 | บัญชีผู้ใช้ + ความปลอดภัยของ staff | 🟡 ทำครบ + security review แล้ว (2026-12-03) เหลือตรวจในเบราว์เซอร์ |
-| 9 | ตรวจและแก้ UI ทั้งหมด | 🟡 9.0 (redesign web + ภาษาไทย) ทำแล้ว รอตรวจในเบราว์เซอร์ |
+| 8 | บัญชีผู้ใช้ + ความปลอดภัยของ staff | 🟡 ทำครบ + security review แล้ว (2026-12-03); หน้าจอตรวจแล้วใน Phase 9 (375/768/1280 + axe) แต่ยังไม่ได้ลอง flow ปิดบัญชี/รีเซ็ตรหัสผ่านในเบราว์เซอร์ |
+| 9 | ตรวจและแก้ UI ทั้งหมด | ✅ เสร็จแล้ว (ตรวจในเบราว์เซอร์ทั้ง 2 แอป 2026-12-03) |
 | 10 | Hardening และ deployment | ⬜ |
-| 11 | ฟีเจอร์ลูกค้าเพิ่มเติม (ref: Booking.com, Airbnb, Expedia) | 🟡 ทำแล้วทุกข้อยกเว้น 11.4 (แผนที่ — รออนุมัติ dependency); ยังไม่ได้ตรวจในเบราว์เซอร์ |
+| 11 | ฟีเจอร์ลูกค้าเพิ่มเติม (ref: Booking.com, Airbnb, Expedia) | 🟡 ทำแล้วทุกข้อยกเว้น 11.4 (แผนที่ — รออนุมัติ dependency); หน้าจอตรวจแล้วใน Phase 9 (2026-12-03) |
 
 ---
 
@@ -381,7 +381,7 @@ Spec: `docs/superpowers/specs/2026-11-15-admin-dashboard-design.md`
 - เงื่อนไข deploy: cookie เป็น SameSite=Lax → API ต้องอยู่ site เดียวกับ web/web-admin (เช่น `api.example.com` +
   `www.example.com`) ไม่งั้น browser ไม่ส่ง cookie; ตั้ง `TRUST_PROXY` ให้ตรงจำนวน proxy
 
-## Phase 9 — ตรวจและแก้ UI ทั้งหมด
+## Phase 9 — ตรวจและแก้ UI ทั้งหมด ✅
 
 เป้าหมาย: ทุกหน้าของ `apps/web` และ `apps/web-admin` ตรงตาม `DESIGN.md` ใช้งานได้ทั้งบนมือถือและเดสก์ท็อป
 และมี loading/error/empty states ครบ
@@ -431,9 +431,15 @@ Claude ตรวจและแก้เองทั้งหมด: เปิ�
       web ผ่านหมด; date picker ใช้ keyboard ได้ครบ (Tab เข้าตาราง, ลูกศร, Enter, Escape คืน focus). แก้: tab ที่ไม่ได้เลือก
       contrast 4.44:1 → `text-foreground/70`, select แถวต่อหน้าไม่มีชื่อ → `aria-labelledby`, กราฟ dashboard `aria-hidden` แต่
       มี element ที่ focus ได้ข้างใน → `accessibilityLayer={false}`)
-- [ ] Dark mode (ถ้า `DESIGN.md` รองรับ) และไม่มี horizontal scroll บนมือถือ
-- [ ] ความสม่ำเสมอระหว่างหน้า: header ของฟอร์ม, ตำแหน่งปุ่ม, รูปแบบวันที่/ราคา และ badge สถานะ
-- [ ] จดผลการตรวจและสิ่งที่แก้ไว้ในส่วนนี้ (ตรวจในเบราว์เซอร์แล้ว + วันที่) แบบเดียวกับ Phase 6
+- [x] Dark mode (ถ้า `DESIGN.md` รองรับ) และไม่มี horizontal scroll บนมือถือ
+      (2026-12-03, branch `fix/ui-audit-dark-consistency`: มี token `.dark` แต่ยังไม่มีอะไรเปิดใช้ (ไม่มีปุ่มสลับ/`prefers-color-scheme`)
+      — บังคับ `.dark` ในเบราว์เซอร์แล้วรัน axe contrast ทุกหน้าหลักของทั้ง 2 แอป ผ่านหมด, แอปไม่มี `dark:` override เอง;
+      horizontal scroll ตรวจแล้วในรายการหน้าด้านบน. ปุ่มสลับธีมจริงต้องใช้ dependency (`next-themes`) — ต้องถามก่อน)
+- [x] ความสม่ำเสมอระหว่างหน้า: header ของฟอร์ม, ตำแหน่งปุ่ม, รูปแบบวันที่/ราคา และ badge สถานะ
+      (2026-12-03: ฟอร์มหน้าเต็มใน web-admin ใช้ `FormHeader` ทั้งหมด, ปุ่มใน dialog อยู่ footer; วันที่ทุกที่เป็น `th-TH` (พ.ศ.),
+      ราคาผ่าน `formatMoney`; label สถานะอยู่ที่เดียวต่อแอป (`booking-status-badge` / `booking-badges`). แก้: เวลาในการ์ด
+      ติดต่อทีมงาน (web) ใช้ time zone ของเบราว์เซอร์ → `BOOKING_TZ` เหมือนวันที่อื่นทั้งหมด)
+- [x] จดผลการตรวจและสิ่งที่แก้ไว้ในส่วนนี้ (ตรวจในเบราว์เซอร์แล้ว + วันที่) แบบเดียวกับ Phase 6
   - [x] **web หน้าสาธารณะ** (2026-12-03, branch `fix/ui-audit-web-public`, agent-browser + `/_next/mcp`): `/`, `/hotels`
         (+ `?city=`), หน้าโรงแรมทุกแห่ง, `/deals`, `/destinations`, `/help`, `/login`, `/register`, `/forgot-password`,
         `/reset-password` และหน้าที่ต้อง login (`/wishlist`, `/rewards`, `/account` → ฟอร์ม login) ที่ 375/768/1280px —
