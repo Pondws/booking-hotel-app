@@ -28,7 +28,7 @@ function bodyParserErrorStatus(err: unknown): number | null {
   return err.status >= 400 && err.status <= 499 ? err.status : null;
 }
 
-export const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
+export const errorHandler: ErrorRequestHandler = (err, req, res, _next) => {
   if (err instanceof AppError) {
     send(res, err.status, err.code, err.message, err.details);
     return;
@@ -56,6 +56,6 @@ export const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
       return;
     }
   }
-  console.error(err);
+  console.error(`[${req.method} ${req.originalUrl.split("?")[0]} id=${res.locals.requestId ?? "-"}]`, err);
   send(res, 500, "INTERNAL", "Internal server error");
 };

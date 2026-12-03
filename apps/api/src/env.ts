@@ -21,6 +21,11 @@ const envSchema = z.object({
   ADMIN_ORIGINS: originList.default(["http://localhost:3001"]),
   AUTH_RATE_LIMIT_MAX: z.coerce.number().int().positive().default(10),
   AUTH_RATE_LIMIT_WINDOW_MS: z.coerce.number().int().positive().default(900000),
+  // Per-IP limit for all /api/* requests (floods only; auth has its own stricter limits above).
+  API_RATE_LIMIT_MAX: z.coerce.number().int().positive().default(300),
+  API_RATE_LIMIT_WINDOW_MS: z.coerce.number().int().positive().default(60000),
+  // One log line per request (method, path, status, ms, request id). Off in tests.
+  REQUEST_LOG: z.stringbool().default(true),
   // Number of reverse-proxy hops in front of the API (Express "trust proxy"). Never `true`.
   TRUST_PROXY: z.coerce.number().int().min(0).default(0),
   // `mock` keeps intents in memory (tests / local dev without Stripe keys); never in production.

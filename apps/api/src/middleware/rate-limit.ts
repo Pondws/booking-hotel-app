@@ -16,6 +16,27 @@ export function createAuthLimiter(opts: { limit: number; windowMs: number }): Re
   });
 }
 
+/**
+ * Coarse per-IP limiter for every `/api/*` request (the Stripe webhook is mounted before it). Generous enough
+ * for normal browsing; it only stops floods. The auth limiters below still apply on top.
+ */
+export function createApiLimiter(opts: { limit: number; windowMs: number }): RequestHandler {
+  return rateLimit({
+    limit: opts.limit,
+    windowMs: opts.windowMs,
+    standardHeaders: "draft-8",
+    legacyHeaders: false,
+    handler: (_req, _res, next) => {
+      next(new AppError(429, "RATE_LIMITED", "Too many requests, try again later"));
+    },
+  });
+}
+
+export const apiLimiter: RequestHandler = createApiLimiter({
+  limit: env.API_RATE_LIMIT_MAX,
+  windowMs: env.API_RATE_LIMIT_WINDOW_MS,
+});
+
 /** Shared by register, login and admin login. */
 export const authLimiter: RequestHandler = createAuthLimiter({
   limit: env.AUTH_RATE_LIMIT_MAX,

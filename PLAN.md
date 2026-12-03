@@ -433,7 +433,13 @@ Claude ตรวจและแก้เองทั้งหมด: เปิ�
 - [x] Background job: เปลี่ยน hold ที่ PENDING และเลย `expiresAt` แล้วเป็น `EXPIRED` และลบ session / password-reset token ที่หมดอายุ
       (branch `feat/expire-holds`: `services/maintenance.service.ts` + `lib/interval-job.ts` แบบ in-process `setInterval` ไม่เพิ่ม dependency;
       `MAINTENANCE_INTERVAL_MS` ค่าเริ่มต้น 60000, 0 = ปิด; idempotent จึงรันหลาย instance พร้อมกันได้)
-- [ ] Security headers, request logging, rate limiting และจำกัดขนาด input
+- [x] Security headers, request logging, rate limiting และจำกัดขนาด input (branch `feat/http-hardening`, ไม่เพิ่ม dependency):
+  - `securityHeaders`: nosniff, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, CSP `default-src 'none'`, COOP;
+    HSTS เฉพาะ production; ปิด `X-Powered-By`
+  - `requestLogger`: `X-Request-Id` ทุก response + log 1 บรรทัด (method, path ไม่มี query, status, ms, id); error 500 log id ด้วย
+  - `apiLimiter`: ต่อ IP ทุก `/api/*` (300 / นาที, ไม่รวม Stripe webhook) — production ต้องตั้ง `TRUST_PROXY` ให้ถูก
+    ไม่งั้นผู้ใช้ทุกคนจะนับเป็น IP ของ proxy
+  - JSON body จำกัด 100kb (413); id params ใน `@booking/shared` ≤ 64 ตัวอักษร, email ≤ 254
 - [ ] อัปโหลดรูปไป object storage แทน URL ตรง ⚠️ ต้องใช้ service/dependency ใหม่ ต้องถามก่อน
 - [ ] อีเมลแจ้งเตือนเมื่อยืนยันหรือยกเลิกการจอง ⚠️ ต้องใช้ service ใหม่ ต้องถามก่อน
 - [ ] Deployment:
