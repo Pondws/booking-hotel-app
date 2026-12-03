@@ -258,7 +258,8 @@ async function main() {
   await prisma.$transaction(async (tx) => {
     const booking = await tx.booking.create({
       data: {
-        code: "BKSEED01",
+        // must match BOOKING_CODE_PATTERN (no 0/1/I/O), or the API rejects it before looking it up
+        code: "BKSEEDAA",
         userId: customer.id,
         roomId: room101Id,
         guestName: customer.name,
