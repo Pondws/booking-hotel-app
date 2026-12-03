@@ -433,7 +433,12 @@ Claude ตรวจและแก้เองทั้งหมด: เปิ�
         แก้: header ที่ 768px ล้น (ซ่อนข้อความ "การจองของฉัน"/"ออกจากระบบ" ต่ำกว่า lg, ชื่อผู้ใช้ต่ำกว่า xl),
         `/book` บนมือถือแสดงสรุปราคาก่อนปุ่มกันห้อง + รูปปก eager, warning LCP ในหน้า wishlist (การ์ดแถวแรก eager),
         ปุ่มปิด dialog เป็นภาษาไทย ("ปิด")
-  - [ ] web-admin
+  - [x] **web-admin** (2026-12-03, branch `fix/ui-audit-web-admin`, agent-browser + `/_next/mcp`): login, dashboard,
+        `/account`, hotels (+ new, detail), room types (+ new, detail: rooms, rates), bookings (+ detail), reviews,
+        support, staff (+ new, detail), amenities (+ new, detail) ที่ 375/768/1280px — ไม่มี horizontal scroll (ตารางเลื่อนใน
+        card), ไม่มี error ใหม่ใน console (มีแค่ warning instant navigation จาก `RequireAuth` ที่ตัดสินใจไม่แก้แล้ว).
+        แก้: การจองใน seed `BKSEED01` มี 0/1 ซึ่งไม่ตรง `BOOKING_CODE_PATTERN` → API ตอบ 400 และเปิดหน้ารายละเอียดไม่ได้
+        (เปลี่ยนเป็น `BKSEEDAA`), เมนูมือถือปิดด้วย Escape ไม่ได้ (ตอนนี้ปิดได้และคืน focus ให้ปุ่มเมนู)
 
 **เสร็จเมื่อ:** ทุกหน้าในรายการผ่านทุกข้อ, console ไม่มี error/warning ใหม่ และ lint/typecheck ผ่าน
 

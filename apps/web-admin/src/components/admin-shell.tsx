@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { Menu, X } from "lucide-react";
 import { Button } from "@booking/ui/components/button";
 import { cn } from "@booking/ui/lib/utils";
@@ -57,6 +57,14 @@ function SidebarFooter({ onNavigate }: { onNavigate?: () => void }) {
 
 export function AdminShell({ children }: { children: ReactNode }) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const toggleRef = useRef<HTMLButtonElement>(null);
+
+  // Escape closes the open menu and returns focus to its toggle (disclosure pattern)
+  function onMobileKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+    if (event.key !== "Escape" || !menuOpen) return;
+    setMenuOpen(false);
+    toggleRef.current?.focus();
+  }
 
   return (
     <div className="flex min-h-full flex-1 flex-col md:flex-row">
@@ -70,10 +78,14 @@ export function AdminShell({ children }: { children: ReactNode }) {
       </aside>
 
       {/* below md: top bar + toggleable menu */}
-      <div className="border-b border-sidebar-border bg-sidebar text-sidebar-foreground md:hidden">
+      <div
+        className="border-b border-sidebar-border bg-sidebar text-sidebar-foreground md:hidden"
+        onKeyDown={onMobileKeyDown}
+      >
         <div className="flex items-center justify-between gap-3 px-4 py-2">
           <span className="font-semibold">ระบบจัดการโรงแรม</span>
           <Button
+            ref={toggleRef}
             variant="ghost"
             size="icon"
             aria-label={menuOpen ? "ปิดเมนู" : "เปิดเมนู"}
