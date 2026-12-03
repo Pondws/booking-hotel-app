@@ -427,7 +427,12 @@ Claude ตรวจและแก้เองทั้งหมด: เปิ�
         ไม่มี horizontal scroll, ไม่มี error ใน console / `get_errors`. แก้: warning LCP เตือนผิดในหน้าโรงแรม (thumbnail
         lazy ใช้ `src` เดียวกับรูปหลัก → thumbnail eager), banner หน้าแรกยังเขียน "กำลังมาเร็ว ๆ นี้" ทั้งที่ดีล/แต้มเปิดแล้ว,
         ลบป้าย `soon` ที่ค้างในหน้าบัญชี, รูปหลักในหน้าโรงแรม (น้อยกว่า 5 รูป) เป็น 2:1 บน md+ แทน 16:9 ที่สูง 630px
-  - [ ] web หน้าที่ต้อง login (การจอง, `/book`, ชำระเงิน, wishlist, rewards, บัญชี)
+  - [x] **web หน้าที่ต้อง login** (2026-12-03, branch `fix/ui-audit-web-auth`, agent-browser + `/_next/mcp`): `/account`,
+        `/account/security`, `/account/bookings`, `/account/bookings/[code]` (+ การ์ดชำระเงิน, ติดต่อทีมงาน), `/wishlist`,
+        `/wishlist/[id]`, `/rewards`, `/book` ที่ 375/768/1280px — ไม่มี horizontal scroll, ไม่มี error ใน console / `get_errors`.
+        แก้: header ที่ 768px ล้น (ซ่อนข้อความ "การจองของฉัน"/"ออกจากระบบ" ต่ำกว่า lg, ชื่อผู้ใช้ต่ำกว่า xl),
+        `/book` บนมือถือแสดงสรุปราคาก่อนปุ่มกันห้อง + รูปปก eager, warning LCP ในหน้า wishlist (การ์ดแถวแรก eager),
+        ปุ่มปิด dialog เป็นภาษาไทย ("ปิด")
   - [ ] web-admin
 
 **เสร็จเมื่อ:** ทุกหน้าในรายการผ่านทุกข้อ, console ไม่มี error/warning ใหม่ และ lint/typecheck ผ่าน

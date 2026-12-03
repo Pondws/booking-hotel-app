@@ -47,9 +47,10 @@ export function WishlistOverview() {
         </div>
       ) : (
         <ul className={GRID} aria-label="รายการโปรดของคุณ">
-          {lists.map((list) => (
+          {lists.map((list, i) => (
             <li key={list.id}>
-              <WishlistTile list={list} />
+              {/* the first row is above the fold (grid is up to 3 wide) */}
+              <WishlistTile list={list} priority={i < 3} />
             </li>
           ))}
         </ul>
@@ -59,7 +60,7 @@ export function WishlistOverview() {
   );
 }
 
-function WishlistTile({ list }: { list: WishlistSummary }) {
+function WishlistTile({ list, priority }: { list: WishlistSummary; priority: boolean }) {
   return (
     <Link
       href={`/wishlist/${list.id}`}
@@ -71,6 +72,7 @@ function WishlistTile({ list }: { list: WishlistSummary }) {
             src={list.coverImage.url}
             alt=""
             fill
+            priority={priority}
             sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
             className="object-cover transition-transform duration-300 group-hover:scale-105"
           />

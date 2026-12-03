@@ -19,7 +19,11 @@ export function BookingSummary({ hotel, roomType, range, points }: Props) {
   const entry = availability.data?.roomTypes.find((r) => r.roomTypeId === roomType.id);
 
   return (
-    <section aria-labelledby="summary-heading" className="space-y-4 rounded-xl border bg-card p-4 shadow-sm md:sticky md:top-24">
+    // order-first: on one column the price shows above the "hold" button, so nobody commits before seeing the total.
+    <section
+      aria-labelledby="summary-heading"
+      className="order-first space-y-4 rounded-xl border bg-card p-4 shadow-sm md:sticky md:top-24 md:order-none"
+    >
       <h2 id="summary-heading" className="sr-only">
         สรุปการจอง
       </h2>
@@ -29,6 +33,7 @@ export function BookingSummary({ hotel, roomType, range, points }: Props) {
             src={cover.url}
             alt={cover.alt ?? hotel.name}
             fill
+            priority
             sizes="(min-width: 768px) 400px, 100vw"
             className="object-cover"
           />

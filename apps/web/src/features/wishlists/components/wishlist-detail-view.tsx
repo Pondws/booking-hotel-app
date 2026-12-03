@@ -86,9 +86,9 @@ export function WishlistDetailView({ wishlistId }: { wishlistId: string }) {
         </div>
       ) : (
         <ul className={GRID} aria-label={`ที่พักใน ${list.name}`}>
-          {list.hotels.map((hotel) => (
+          {list.hotels.map((hotel, i) => (
             <li key={hotel.id}>
-              <HotelCard hotel={hotel} stay={NO_STAY} />
+              <HotelCard hotel={hotel} stay={NO_STAY} priority={i < 3} />
             </li>
           ))}
         </ul>
