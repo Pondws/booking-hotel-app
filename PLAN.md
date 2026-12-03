@@ -418,7 +418,10 @@ Claude ตรวจและแก้เองทั้งหมด: เปิ�
       (2026-12-03, branch `fix/ui-audit-design-rules`: grep ทั้ง 2 แอป — ไม่มี `style=`, hex/rgb หรือสี palette ตรง ๆ;
       ค่า arbitrary ที่เหลือเป็น `ring-[3px]` ตาม shadcn, `aspect-[…]` และ grid template. แก้: ปุ่มยืนยันใน AlertDialog 8 จุด
       ก๊อป `bg-destructive text-white` เอง → `variant="destructive"` (ได้ dark mode + focus ring ของ variant ด้วย))
-- [ ] ทุก data view มี loading (skeleton), error (พร้อมปุ่มลองใหม่) และ empty state
+- [x] ทุก data view มี loading (skeleton), error (พร้อมปุ่มลองใหม่) และ empty state
+      (2026-12-03, branch `fix/ui-audit-data-states`: ไล่ทุก component ที่เรียก query hook ใน 2 แอป — ที่ไม่มี state เอง
+      คือ `useMe` หลัง `RequireAuth` และส่วนเสริมที่ซ่อนตัวเองได้ (แต้มใน `/book`, trip ideas). แก้: ตัวกรองโรงแรมใน
+      web-admin (dashboard, การจอง, รีวิว, ข้อความ) โหลดไม่สำเร็จแล้วเงียบ เหลือแค่ "ทุกโรงแรม" → แสดง error + ปุ่มลองใหม่)
 - [ ] ฟอร์ม: error ราย field จาก server แสดงถูกที่, ปุ่มกันกดซ้ำตอนส่ง และข้อความภาษาไทยครบใน web-admin
 - [ ] Accessibility: label ของ input, focus ring, ใช้ keyboard ได้ทั้ง dialog/menu/date picker และ contrast ผ่าน WCAG AA
 - [ ] Dark mode (ถ้า `DESIGN.md` รองรับ) และไม่มี horizontal scroll บนมือถือ
