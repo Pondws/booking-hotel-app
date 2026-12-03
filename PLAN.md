@@ -424,10 +424,11 @@ Claude ตรวจและแก้เองทั้งหมด: เปิ�
 - [ ] ส่งอีเมลจริงสำหรับลืมรหัสผ่าน: flow ทำแล้วใน 11.8 แต่ `lib/mailer.ts` มีแค่ `ConsoleMailer` — ต้องเลือกผู้ให้บริการอีเมลก่อน (เรื่องที่ต้องตัดสินใจ #8)
 - [ ] Rate limit ต่อบัญชี (Phase 8) ใช้ memory store: ย้ายไป store ที่แชร์กันได้ถ้ามีหลาย instance
 - [ ] CI: lint, typecheck, test, build และ `prisma migrate deploy` + `db:check` บน Postgres ชั่วคราว
-- [ ] DB CHECKs:
+- [x] DB CHECKs:
   - `base_price`, `price`, `total_amount`, `amount` ต้อง ≥ 0
   - `capacity` ต้อง ≥ 1
-  - `currency` ต้องเป็นตัวอักษร 3 ตัว
+  - `currency` ต้องเป็นตัวอักษรพิมพ์ใหญ่ 3 ตัว (`hotels`, `bookings`, `payments`)
+  - (branch `feat/db-checks`: migration `money_checks` + เคสใน `prisma/checks/constraints.sql`)
 - [ ] Seed ต้องไม่ยอมรันเมื่อ `NODE_ENV=production`
 - [x] Background job: เปลี่ยน hold ที่ PENDING และเลย `expiresAt` แล้วเป็น `EXPIRED` และลบ session / password-reset token ที่หมดอายุ
       (branch `feat/expire-holds`: `services/maintenance.service.ts` + `lib/interval-job.ts` แบบ in-process `setInterval` ไม่เพิ่ม dependency;
