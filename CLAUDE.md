@@ -85,6 +85,8 @@ apps/
                          # admin-dashboard.service.ts — today lists, occupancy + revenue per stayed night (CONFIRMED/COMPLETED),
                          # amenity.service.ts assertAmenityScope — the DB doesn't check amenity scope,
                          # wishlist.service.ts — every query scoped by userId (another user's list = 404),
+                         # maintenance.service.ts — runMaintenance (expire lapsed PENDING holds, delete expired sessions +
+                         # reset tokens), started from index.ts every MAINTENANCE_INTERVAL_MS; reads still expire lazily too,
                          # password-reset.service.ts — forgot/reset (hashed one-time token; always 204; customers
                          # only; reset signs out every session),
                          # support.service.ts — customer requests per own booking + admin inbox (resolve = one
@@ -98,7 +100,7 @@ apps/
                          # session-token.ts, cookies.ts (sid / admin_sid), cors-policy.ts, slug.ts,
                          # mailer.ts (getMailer(); ConsoleMailer only — no provider yet, PLAN.md Phase 10),
                          # dates.ts (@db.Date ↔ YYYY-MM-DD — only way to convert), stay-pricing.ts (priceNights, Decimal),
-                         # money.ts (toMinorUnits, toPrice), night-split.ts (splitAcrossNights), image-order.ts (imageOrder), payments/ (PaymentProvider; StripeProvider, MockProvider; getPaymentProvider())
+                         # money.ts (toMinorUnits, toPrice), night-split.ts (splitAcrossNights), image-order.ts (imageOrder), interval-job.ts (startIntervalJob — in-process timer, no overlap), payments/ (PaymentProvider; StripeProvider, MockProvider; getPaymentProvider())
       middleware/        # validate.ts, error-handler.ts, not-found.ts, load-session.ts, require-auth.ts,
                          # require-role.ts, require-hotel-access.ts, rate-limit.ts
       generated/prisma/  # Prisma client output (git-ignored, from `prisma generate`)
@@ -123,6 +125,7 @@ DESIGN.md                # FE design rules: tokens, component usage, loading/err
   `AUTH_RATE_LIMIT_WINDOW_MS` (900000), `TRUST_PROXY` (reverse-proxy hop count, 0 locally — never `true`),
   `PAYMENT_PROVIDER` (`stripe` default | `mock` — rejected in production; use `mock` locally without keys),
   `UPLOAD_DIR` (`uploads`, git-ignored; uploaded images, served at `/uploads/*`),
+  `MAINTENANCE_INTERVAL_MS` (60000; in-process job that expires lapsed holds + deletes expired sessions/reset tokens; 0 = off),
   `STRIPE_SECRET_KEY` (`sk_…`) + `STRIPE_WEBHOOK_SECRET` (`whsec_…`, from `stripe listen`) required for `stripe`
 - `apps/api/.env.test` (committed, no secrets): overrides loaded after `.env` by `npm test` (e.g. a high rate limit,
   `PAYMENT_PROVIDER=mock` — tests never call Stripe)

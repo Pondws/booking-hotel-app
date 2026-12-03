@@ -27,6 +27,8 @@ const envSchema = z.object({
   PAYMENT_PROVIDER: z.enum(["stripe", "mock"]).default("stripe"),
   STRIPE_SECRET_KEY: z.string().optional(),
   STRIPE_WEBHOOK_SECRET: z.string().optional(),
+  // How often the maintenance job runs (expire lapsed holds, delete expired sessions/reset tokens). 0 = off.
+  MAINTENANCE_INTERVAL_MS: z.coerce.number().int().min(0).default(60000),
   // Where uploaded images are written (served at /uploads/*). Relative to the API's working directory.
   UPLOAD_DIR: z
     .string()

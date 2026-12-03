@@ -429,8 +429,9 @@ Claude ตรวจและแก้เองทั้งหมด: เปิ�
   - `capacity` ต้อง ≥ 1
   - `currency` ต้องเป็นตัวอักษร 3 ตัว
 - [ ] Seed ต้องไม่ยอมรันเมื่อ `NODE_ENV=production`
-- [ ] Background job: เปลี่ยน hold ที่ PENDING และเลย `expiresAt` แล้วเป็น `EXPIRED` (ตอนนี้เป็น lazy ทำให้ admin list
-      และ dashboard เห็น PENDING ค้าง) และลบ session ที่หมดอายุ
+- [x] Background job: เปลี่ยน hold ที่ PENDING และเลย `expiresAt` แล้วเป็น `EXPIRED` และลบ session / password-reset token ที่หมดอายุ
+      (branch `feat/expire-holds`: `services/maintenance.service.ts` + `lib/interval-job.ts` แบบ in-process `setInterval` ไม่เพิ่ม dependency;
+      `MAINTENANCE_INTERVAL_MS` ค่าเริ่มต้น 60000, 0 = ปิด; idempotent จึงรันหลาย instance พร้อมกันได้)
 - [ ] Security headers, request logging, rate limiting และจำกัดขนาด input
 - [ ] อัปโหลดรูปไป object storage แทน URL ตรง ⚠️ ต้องใช้ service/dependency ใหม่ ต้องถามก่อน
 - [ ] อีเมลแจ้งเตือนเมื่อยืนยันหรือยกเลิกการจอง ⚠️ ต้องใช้ service ใหม่ ต้องถามก่อน
@@ -482,7 +483,7 @@ Claude ตรวจและแก้เองทั้งหมด: เปิ�
 
 - `Review.userId` / `hotelId` ซ้ำกับข้อมูลใน booking ดังนั้น service ต้องดึงค่าจาก booking เอง → Phase 7
 - DB ไม่ได้ตรวจ scope ของ amenity (HOTEL/ROOM) ดังนั้น service ต้องตรวจเอง → ตรวจแล้วทั้ง hotel (6.1) และ room types (6.2) ผ่าน `assertAmenityScope`
-- Expired sessions ถูกลบเมื่อมีคนใช้เท่านั้น — ต้องมี job ลบ → Phase 10
+- Expired sessions ถูกลบเมื่อมีคนใช้เท่านั้น — ต้องมี job ลบ → ✅ Phase 10 (`maintenance.service`, ลบ session + reset token ที่หมดอายุทุกนาที)
 - `User` ไม่มี `isActive` — staff ที่ลาออกแล้วยัง login ได้ → ✅ Phase 8 (`User.isActive`)
 
 ## ไอเดียที่ยังไม่จัดเข้า phase
