@@ -152,6 +152,8 @@ npm test                          # api unit + integration tests (node:test + su
 npm run db:check                  # verify DB constraints (prisma/checks/constraints.sql; needs db:up, runs in a rolled-back transaction)
 npm run build                     # build all workspaces
 ```
+CI (`.github/workflows/ci.yml`, every PR + push to main): lint → typecheck → `prisma migrate deploy` → constraints.sql
+→ seed → test → build, against a postgres:18-alpine service on port 5433 with `apps/api/.env` copied from `.env.example`.
 `npm run dev -w apps/web` style also works. Prisma CLI can be run directly inside `apps/api` (`npx prisma ...`).
 Tests use Node's built-in `node:test` + `node:assert/strict` (+ `supertest` for HTTP) — no test framework.
 Put test files next to the code as `*.test.ts`. Tests run against the dev DB: use a unique name prefix for

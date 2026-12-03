@@ -423,7 +423,7 @@ Claude ตรวจและแก้เองทั้งหมด: เปิ�
 
 - [ ] ส่งอีเมลจริงสำหรับลืมรหัสผ่าน: flow ทำแล้วใน 11.8 แต่ `lib/mailer.ts` มีแค่ `ConsoleMailer` — ต้องเลือกผู้ให้บริการอีเมลก่อน (เรื่องที่ต้องตัดสินใจ #8)
 - [ ] Rate limit ต่อบัญชี (Phase 8) ใช้ memory store: ย้ายไป store ที่แชร์กันได้ถ้ามีหลาย instance
-- [ ] CI: lint, typecheck, test, build และ `prisma migrate deploy` + `db:check` บน Postgres ชั่วคราว
+- [x] CI: lint, typecheck, test, build และ `prisma migrate deploy` + `db:check` บน Postgres ชั่วคราว (branch `feat/ci`: `.github/workflows/ci.yml`, service postgres:18-alpine ที่พอร์ต 5433, Node 24; glob ของ `npm test` ใส่ quote แล้วเพื่อให้ Linux หา test ครบ)
 - [x] DB CHECKs:
   - `base_price`, `price`, `total_amount`, `amount` ต้อง ≥ 0
   - `capacity` ต้อง ≥ 1
