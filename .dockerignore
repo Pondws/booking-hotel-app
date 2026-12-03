@@ -1,0 +1,13 @@
+# Keep the build context small and secret-free (images are built from the repo root).
+.git
+.github
+.claude
+**/node_modules
+**/dist
+**/.next
+**/.env
+**/.env.*
+!**/.env.example
+apps/api/src/generated
+apps/api/uploads
+*.log

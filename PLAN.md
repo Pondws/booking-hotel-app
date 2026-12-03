@@ -443,7 +443,9 @@ Claude ตรวจและแก้เองทั้งหมด: เปิ�
 - [ ] อัปโหลดรูปไป object storage แทน URL ตรง ⚠️ ต้องใช้ service/dependency ใหม่ ต้องถามก่อน
 - [ ] อีเมลแจ้งเตือนเมื่อยืนยันหรือยกเลิกการจอง ⚠️ ต้องใช้ service ใหม่ ต้องถามก่อน
 - [ ] Deployment:
-  - Docker image ของ api
+  - [x] Docker image ของ api (branch `feat/api-dockerfile`): `apps/api/Dockerfile` (build จาก root), tsup รวมทุก dependency
+    ไว้ใน `dist/` → runtime ไม่มี `node_modules` (~190MB, user `node`, HEALTHCHECK `/api/health`); target `migrate` =
+    `prisma migrate deploy`; `uploads/` ต้อง mount volume จนกว่าจะมี object storage; CI build image ทุก PR
   - hosting สำหรับ web และ web-admin
   - managed Postgres ที่รองรับ `btree_gist`
 - [ ] Payments live mode: ตั้งค่าบัญชี/keys จริง, รองรับ refund ที่ยัง `pending` (webhook `refund.updated`),
