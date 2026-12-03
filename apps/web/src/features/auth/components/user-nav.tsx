@@ -35,7 +35,7 @@ export function UserNav() {
         className={buttonVariants({ variant: "ghost", size: "sm" })}
       >
         <CalendarCheck aria-hidden className="size-4" />
-        <span className="hidden sm:inline">การจองของฉัน</span>
+        <span className="hidden lg:inline">การจองของฉัน</span>
       </Link>
       <Link
         href="/account"
@@ -43,7 +43,7 @@ export function UserNav() {
         className={buttonVariants({ variant: "ghost", size: "sm" })}
       >
         <UserRound aria-hidden className="size-4" />
-        <span className="hidden max-w-32 truncate lg:inline">{user.name}</span>
+        <span className="hidden max-w-32 truncate xl:inline">{user.name}</span>
       </Link>
       <Button
         variant="outline"
@@ -61,7 +61,7 @@ export function UserNav() {
         }}
       >
         <LogOut aria-hidden className="size-4" />
-        <span className="hidden sm:inline">ออกจากระบบ</span>
+        <span className="hidden lg:inline">ออกจากระบบ</span>
       </Button>
     </nav>
   );
