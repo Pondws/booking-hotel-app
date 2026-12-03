@@ -50,11 +50,11 @@ hook → UI พร้อม loading/error/empty states → lint, typecheck, test
 | 4 | Booking flow | ✅ เสร็จแล้ว |
 | 5 | Payments (Stripe, test mode) | ✅ เสร็จแล้ว (ยังไม่ได้ทดสอบ Stripe จริงในเบราว์เซอร์) |
 | 6 | Back-office (web-admin) | ✅ เสร็จแล้ว (6.1–6.7) |
-| 7 | Reviews | 🟡 กำลังทำ (7.1–7.4) |
-| 8 | บัญชีผู้ใช้ + ความปลอดภัยของ staff | 🟡 8.1–8.5 ทำแล้ว (branch `feat/account-security`) รอ security-review + ตรวจในเบราว์เซอร์; ลืมรหัสผ่าน → Phase 10 |
+| 7 | Reviews | ✅ เสร็จแล้ว (7.1–7.4) |
+| 8 | บัญชีผู้ใช้ + ความปลอดภัยของ staff | 🟡 ทำครบแล้ว (ลืมรหัสผ่านทำใน 11.8) รอ security-review + ตรวจในเบราว์เซอร์ |
 | 9 | ตรวจและแก้ UI ทั้งหมด | 🟡 9.0 (redesign web + ภาษาไทย) ทำแล้ว รอตรวจในเบราว์เซอร์ |
 | 10 | Hardening และ deployment | ⬜ |
-| 11 | ฟีเจอร์ลูกค้าเพิ่มเติม (ref: Booking.com, Airbnb, Expedia) | ⬜ มีหน้า placeholder แล้ว |
+| 11 | ฟีเจอร์ลูกค้าเพิ่มเติม (ref: Booking.com, Airbnb, Expedia) | 🟡 ทำแล้วทุกข้อยกเว้น 11.4 (แผนที่ — รออนุมัติ dependency); ยังไม่ได้ตรวจในเบราว์เซอร์ |
 
 ---
 
@@ -421,7 +421,7 @@ Claude ตรวจและแก้เองทั้งหมด: เปิ�
   - `next-cache-components-adoption` → `next-cache-components-optimizer`
   - `next-partial-prefetching-adoption` → `next-partial-prefetching-optimizer`
 
-- [ ] ลืมรหัสผ่าน (ลูกค้า) ย้ายมาจาก Phase 8: token ใช้ครั้งเดียว มีอายุ ส่งลิงก์ทางอีเมล (ต้องเลือกผู้ให้บริการอีเมลก่อน — เรื่องที่ต้องตัดสินใจ #8)
+- [ ] ส่งอีเมลจริงสำหรับลืมรหัสผ่าน: flow ทำแล้วใน 11.8 แต่ `lib/mailer.ts` มีแค่ `ConsoleMailer` — ต้องเลือกผู้ให้บริการอีเมลก่อน (เรื่องที่ต้องตัดสินใจ #8)
 - [ ] Rate limit ต่อบัญชี (Phase 8) ใช้ memory store: ย้ายไป store ที่แชร์กันได้ถ้ามีหลาย instance
 - [ ] CI: lint, typecheck, test, build และ `prisma migrate deploy` + `db:check` บน Postgres ชั่วคราว
 - [ ] DB CHECKs:
@@ -444,9 +444,9 @@ Claude ตรวจและแก้เองทั้งหมด: เปิ�
 
 ## Phase 11 — ฟีเจอร์ลูกค้าเพิ่มเติม (ref: Booking.com, Airbnb, Expedia)
 
-เป้าหมาย: เติมฟีเจอร์ที่เว็บจองโรงแรมชั้นนำมี แต่เรายังไม่มี ทุกข้อด้านล่างมีหน้า placeholder (`ComingSoon`
-ใน `apps/web/src/components/coming-soon.tsx`) และลิงก์จาก header/footer/หน้าบัญชีอยู่แล้ว
-พอทำข้อไหนเสร็จ ให้แทน placeholder ด้วยหน้าจริงและเอาป้าย "เร็ว ๆ นี้" ออก ทุกข้อทำตามลำดับใน CLAUDE.md
+เป้าหมาย: เติมฟีเจอร์ที่เว็บจองโรงแรมชั้นนำมี แต่เรายังไม่มี (PR #35–#39) หน้า placeholder (`ComingSoon`
+ใน `apps/web/src/components/coming-soon.tsx`) ถูกแทนด้วยหน้าจริงทั้งหมดและลบไฟล์ไปแล้ว
+ทุกข้อทำตามลำดับใน CLAUDE.md
 (schema → shared → service → controller → route + tests → FE) และผ่าน `superpowers:brainstorming` ก่อน
 
 | # | ฟีเจอร์ | ref | หน้า placeholder | หมายเหตุ |
