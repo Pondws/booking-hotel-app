@@ -83,6 +83,52 @@ export async function settlePayment(
   return refundPayment(provider, providerRef, payment.id, bookingCode, now);
 }
 
+/** How long a cancelled/expired booking's own refund attempt gets before reconciliation retries it. */
+export const REFUND_RETRY_AFTER_MS = 10 * 60_000;
+
+/**
+ * Reconciliation: refunds SUCCEEDED payments whose booking can no longer be paid for (CANCELLED or EXPIRED) —
+ * what a failed refund in `releaseBookingPayment` / `settlePayment` leaves behind. Only bookings untouched for
+ * `REFUND_RETRY_AFTER_MS`, so it never races the cancel request's own attempt. The idempotency key is the same
+ * as the first attempt's, so the provider refunds a charge at most once. Run from the maintenance job.
+ */
+export async function retryStrandedRefunds(
+  now: Date = new Date(),
+  opts: ProviderOpts & { limit?: number } = {},
+): Promise<number> {
+  const provider = opts.provider ?? getPaymentProvider();
+  const stranded = await prisma.payment.findMany({
+    where: {
+      status: "SUCCEEDED",
+      providerRef: { not: null },
+      booking: {
+        status: { in: ["CANCELLED", "EXPIRED"] },
+        updatedAt: { lte: new Date(now.getTime() - REFUND_RETRY_AFTER_MS) },
+      },
+    },
+    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+    take: opts.limit ?? 20,
+    select: { id: true, providerRef: true, booking: { select: { code: true } } },
+  });
+
+  let refunded = 0;
+  for (const payment of stranded) {
+    if (!payment.providerRef) continue;
+    try {
+      await provider.refund(payment.providerRef, { idempotencyKey: `refund-${payment.id}` });
+    } catch (err) {
+      console.error(`retryStrandedRefunds: refund still failing for booking ${payment.booking.code}`, err);
+      continue;
+    }
+    const { count } = await prisma.payment.updateMany({
+      where: { id: payment.id, status: "SUCCEEDED" },
+      data: { status: "REFUNDED", refundedAt: now },
+    });
+    refunded += count;
+  }
+  return refunded;
+}
+
 async function refundPayment(
   provider: PaymentProvider,
   providerRef: string,

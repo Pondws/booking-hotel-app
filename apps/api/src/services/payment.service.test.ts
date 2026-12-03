@@ -11,7 +11,7 @@ import {
   createCatalogFixture,
   type CatalogFixture,
 } from "../test/catalog-fixtures";
-import { settlePayment, startPayment } from "./payment.service";
+import { REFUND_RETRY_AFTER_MS, retryStrandedRefunds, settlePayment, startPayment } from "./payment.service";
 
 const LABEL = "pay-svc";
 const MIN = 60_000;
@@ -210,5 +210,46 @@ describe("settlePayment", () => {
 
   test("unknown ref is a no-op", async () => {
     assert.equal(await settlePayment("mock_pi_nope", "SUCCEEDED", new Date(), { provider: mock }), "noop");
+  });
+
+  /** A paid booking left in `status`, last touched `ageMs` ago (what a failed refund on cancel leaves). */
+  const paidBooking = async (status: "CANCELLED" | "EXPIRED" | "CONFIRMED", ageMs: number) => {
+    const now = new Date();
+    const hold = await holdWithPayment(new Date(now.getTime() + 10 * MIN));
+    mock.succeed(hold.ref);
+    await prisma.payment.update({ where: { id: hold.paymentId }, data: { status: "SUCCEEDED", paidAt: now } });
+    await prisma.booking.update({ where: { id: hold.bookingId }, data: { status, expiresAt: null } });
+    // @updatedAt can't be back-dated through Prisma
+    await prisma.$executeRaw`UPDATE bookings SET updated_at = ${new Date(now.getTime() - ageMs)} WHERE id = ${hold.bookingId}`;
+    return hold;
+  };
+  // Other suites' stale rows may sit in the dev DB too; a high limit keeps ours in the batch.
+  const reconcile = () => retryStrandedRefunds(new Date(), { provider: mock, limit: 1000 });
+
+  test("retryStrandedRefunds refunds a charge left on a cancelled or expired booking, once", async () => {
+    for (const status of ["CANCELLED", "EXPIRED"] as const) {
+      mock = new MockProvider();
+      const { paymentId, ref } = await paidBooking(status, REFUND_RETRY_AFTER_MS + MIN);
+      mock.failNextRefund = true;
+      await reconcile(); // still failing: logged, row unchanged
+      assert.equal((await paymentOf(paymentId)).status, "SUCCEEDED");
+
+      await reconcile();
+      const payment = await paymentOf(paymentId);
+      assert.equal(payment.status, "REFUNDED");
+      assert.ok(payment.refundedAt);
+      await reconcile();
+      assert.deepEqual(mock.refunds, [ref], `${status}: refunded exactly once`);
+    }
+  });
+
+  test("retryStrandedRefunds leaves paid stays and fresh cancels alone", async () => {
+    // One room, same dates: the cancelled one first so the confirmed stay doesn't overlap an active hold
+    const fresh = await paidBooking("CANCELLED", MIN); // its own refund attempt may still be running
+    const stay = await paidBooking("CONFIRMED", REFUND_RETRY_AFTER_MS + MIN);
+    await reconcile();
+    assert.equal((await paymentOf(stay.paymentId)).status, "SUCCEEDED");
+    assert.equal((await paymentOf(fresh.paymentId)).status, "SUCCEEDED");
+    assert.deepEqual(mock.refunds, []);
   });
 });
