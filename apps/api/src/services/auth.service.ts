@@ -113,7 +113,8 @@ export async function updateProfile(userId: string, data: UpdateProfileData): Pr
 
 /**
  * Checks the current password, then sets the new hash and deletes every other session of the user
- * (both audiences) in one transaction. The session making the request stays signed in.
+ * (both audiences) and any outstanding password-reset link in one transaction — an emailed link must not
+ * outlive a password change. The session making the request stays signed in.
  */
 export async function changePassword(
   userId: string,
@@ -135,6 +136,7 @@ export async function changePassword(
   await prisma.$transaction([
     prisma.user.update({ where: { id: userId }, data: { passwordHash }, select: { id: true } }),
     prisma.session.deleteMany({ where: { userId, id: { not: sessionId } } }),
+    prisma.passwordResetToken.deleteMany({ where: { userId } }),
   ]);
 }
 

@@ -51,7 +51,7 @@ hook → UI พร้อม loading/error/empty states → lint, typecheck, test
 | 5 | Payments (Stripe, test mode) | ✅ เสร็จแล้ว (ยังไม่ได้ทดสอบ Stripe จริงในเบราว์เซอร์) |
 | 6 | Back-office (web-admin) | ✅ เสร็จแล้ว (6.1–6.7) |
 | 7 | Reviews | ✅ เสร็จแล้ว (7.1–7.4) |
-| 8 | บัญชีผู้ใช้ + ความปลอดภัยของ staff | 🟡 ทำครบแล้ว (ลืมรหัสผ่านทำใน 11.8) รอ security-review + ตรวจในเบราว์เซอร์ |
+| 8 | บัญชีผู้ใช้ + ความปลอดภัยของ staff | 🟡 ทำครบ + security review แล้ว (2026-12-03) เหลือตรวจในเบราว์เซอร์ |
 | 9 | ตรวจและแก้ UI ทั้งหมด | 🟡 9.0 (redesign web + ภาษาไทย) ทำแล้ว รอตรวจในเบราว์เซอร์ |
 | 10 | Hardening และ deployment | ⬜ |
 | 11 | ฟีเจอร์ลูกค้าเพิ่มเติม (ref: Booking.com, Airbnb, Expedia) | 🟡 ทำแล้วทุกข้อยกเว้น 11.4 (แผนที่ — รออนุมัติ dependency); ยังไม่ได้ตรวจในเบราว์เซอร์ |
@@ -366,6 +366,20 @@ Spec: `docs/superpowers/specs/2026-11-15-admin-dashboard-design.md`
 - staff ที่ถูกปิดบัญชีเรียก `/api/admin/*` ไม่ได้ตั้งแต่ request ถัดไป
 - เปลี่ยนหรือรีเซ็ตรหัสผ่านแล้ว session เก่าบนเครื่องอื่นใช้ไม่ได้
 - password hash ยังไม่โผล่ใน response ใดเลย
+
+**Security review (2026-12-03, branch `fix/auth-security-review`)** — ตรวจ auth/session/cookie/CORS, บัญชี staff,
+ลืมรหัสผ่าน (11.8) และ scope ของ STAFF ในทุก admin service:
+- ผ่าน: token สุ่ม 32 byte เก็บแค่ sha256; scrypt N=2^17 + dummy hash กัน timing ตอน email ไม่มี; บัญชีปิดตอบเหมือนรหัสผิด;
+  session ผูก audience; cookie httpOnly + SameSite=Lax + Secure ใน production; ปิดบัญชี/รีเซ็ต/เปลี่ยนรหัส ลบ session ใน
+  transaction เดียวกัน; reset token ใช้ครั้งเดียวแบบ conditional update; ลิงก์ reset ใช้ `WEB_ORIGINS[0]` (ไม่อ่าน Host);
+  STAFF ถูก scope ทุก list/detail (bookings, support, reviews, audit, dashboard) และย้ายห้องได้แค่ภายในประเภทห้องเดิม
+- แก้แล้ว: CORS ของ `/api/wishlists` และ `/api/rewards` ให้เฉพาะ web (ก่อนหน้านี้ web-admin อ่านได้ด้วย `sid` ของลูกค้า);
+  เปลี่ยนรหัสผ่านแล้วลบลิงก์ reset ที่ค้างอยู่
+- ยอมรับความเสี่ยง: register ตอบ 409 เมื่อ email ซ้ำ (เปิดเผยว่ามีบัญชี — มี rate limit); admin login ด้วยบัญชีลูกค้าที่รหัสถูก
+  ได้ 403 (ผู้โจมตีต้องรู้รหัสอยู่แล้ว); forgot-password ส่งอีเมลใน request เดียวกัน — พอต่อผู้ให้บริการจริง (Phase 10)
+  ให้ส่งแบบ background เพื่อไม่ให้เวลาตอบต่างกันระหว่างมี/ไม่มีบัญชี
+- เงื่อนไข deploy: cookie เป็น SameSite=Lax → API ต้องอยู่ site เดียวกับ web/web-admin (เช่น `api.example.com` +
+  `www.example.com`) ไม่งั้น browser ไม่ส่ง cookie; ตั้ง `TRUST_PROXY` ให้ตรงจำนวน proxy
 
 ## Phase 9 — ตรวจและแก้ UI ทั้งหมด
 

@@ -27,6 +27,12 @@ test("bookings only allow web origins", () => {
   assert.deepEqual(allowedOriginsFor("/api/bookingsx", origins), [WEB, ADMIN]);
 });
 
+test("customer-private resources (wishlists, rewards) only allow web origins", () => {
+  for (const path of ["/api/wishlists", "/api/wishlists/abc/hotels/def", "/api/rewards/me"]) {
+    assert.deepEqual(allowedOriginsFor(path, origins), [WEB], path);
+  }
+});
+
 test("public routes allow both apps", () => {
   for (const path of ["/api/hotels", "/api/health", "/api/nope"]) {
     assert.deepEqual(allowedOriginsFor(path, origins), [WEB, ADMIN], path);
