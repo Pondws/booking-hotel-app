@@ -61,7 +61,7 @@ export function DeleteAmenityDialog({ amenity }: { amenity: AdminAmenity }) {
           <AlertDialogCancel disabled={mutation.isPending}>ยกเลิก</AlertDialogCancel>
           <AlertDialogAction
             disabled={mutation.isPending}
-            className="bg-destructive text-white hover:bg-destructive/90"
+            variant="destructive"
             onClick={(event) => {
               // Stay open to show a failure; leave the page on success
               event.preventDefault();

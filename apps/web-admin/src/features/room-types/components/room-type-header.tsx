@@ -162,7 +162,7 @@ function DeleteDialog({ roomType }: { roomType: AdminRoomType }) {
           <AlertDialogCancel disabled={mutation.isPending}>ยกเลิก</AlertDialogCancel>
           <AlertDialogAction
             disabled={mutation.isPending}
-            className="bg-destructive text-white hover:bg-destructive/90"
+            variant="destructive"
             onClick={(event) => {
               event.preventDefault();
               mutation.mutate(undefined, { onSuccess: () => router.replace(`/hotels/${hotelId}`) });

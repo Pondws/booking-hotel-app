@@ -192,7 +192,7 @@ function DeletePromotionDialog({ hotelId, promotion }: { hotelId: string; promot
           <AlertDialogCancel disabled={mutation.isPending}>ยกเลิก</AlertDialogCancel>
           <AlertDialogAction
             disabled={mutation.isPending}
-            className="bg-destructive text-white hover:bg-destructive/90"
+            variant="destructive"
             onClick={(event) => {
               event.preventDefault();
               mutation.mutate(promotion.id, { onSuccess: () => setOpen(false) });
