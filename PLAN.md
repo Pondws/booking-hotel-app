@@ -505,7 +505,8 @@ Claude ตรวจและแก้เองทั้งหมด: เปิ�
 - [x] อัปโหลดรูปไป object storage: Supabase Storage (ผู้ใช้เลือก 2026-12-03, branch `feat/supabase-storage`) —
       `STORAGE_PROVIDER=supabase` + `SUPABASE_URL` / `SUPABASE_SECRET_KEY` / `SUPABASE_STORAGE_BUCKET` (bucket แบบ public);
       เรียก REST API ด้วย fetch จึงไม่ต้องเพิ่ม dependency; `local` ยังเป็นค่าเริ่มต้นสำหรับ dev และ test; web `next.config`
-      อนุญาต `*.supabase.co/storage/v1/object/public/**`. ยังไม่ได้ลองกับโปรเจกต์ Supabase จริง (ต้องมี URL + key)
+      อนุญาต `*.supabase.co/storage/v1/object/public/**`. ลองกับโปรเจกต์ Supabase จริงแล้ว (2026-12-03): อัปโหลดผ่าน API ได้ 201,
+      URL สาธารณะเปิดได้ และ `/_next/image` ของ web แสดงได้ — แก้ `images` ใน `next.config` แล้วต้องรีสตาร์ท `next dev` เอง
 - [ ] อีเมลแจ้งเตือนเมื่อยืนยันหรือยกเลิกการจอง ⚠️ ต้องใช้ service ใหม่ ต้องถามก่อน
 - [ ] Deployment:
   - [x] Docker image ของ api (branch `feat/api-dockerfile`): `apps/api/Dockerfile` (build จาก root), tsup รวมทุก dependency
