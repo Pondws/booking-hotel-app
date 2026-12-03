@@ -1,4 +1,4 @@
-/** Main navigation (header) — pages marked `soon` are placeholders until their phase ships (PLAN.md Phase 11). */
+/** Main navigation (header). */
 export const MAIN_NAV = [
   { href: "/hotels", label: "ที่พัก" },
   { href: "/destinations", label: "จุดหมายปลายทาง" },

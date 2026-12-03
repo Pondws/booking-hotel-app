@@ -87,7 +87,7 @@ export function HotelGallery({ images, name }: Props) {
           type="button"
           onClick={open(currentIndex)}
           aria-label={`ดูรูปที่ ${currentIndex + 1} จาก ${count} แบบเต็มจอ`}
-          className={cn(PHOTO_BUTTON, "aspect-video w-full rounded-xl")}
+          className={cn(PHOTO_BUTTON, "aspect-video w-full rounded-xl md:aspect-[2/1]")}
         >
           <Image
             src={current.url}
@@ -116,7 +116,9 @@ export function HotelGallery({ images, name }: Props) {
                     i === currentIndex ? "ring-2 ring-primary" : "opacity-70 hover:opacity-100",
                   )}
                 >
-                  <Image src={image.url} alt="" fill sizes="112px" className="object-cover" />
+                  {/* Eager: the strip sits right under the main photo, and next/image keys its LCP check by
+                      `src` — a lazy thumbnail of photo 1 would otherwise flag the (eager) main photo. */}
+                  <Image src={image.url} alt="" fill sizes="112px" loading="eager" className="object-cover" />
                 </button>
               </li>
             ))}

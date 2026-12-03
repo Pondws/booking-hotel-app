@@ -83,7 +83,7 @@ export default function Home() {
               </span>
               <div className="space-y-1">
                 <h2 id="deals-heading" className="text-lg font-semibold">
-                  ดีลพิเศษและสมาชิกรางวัล กำลังมาเร็ว ๆ นี้
+                  ดีลพิเศษและแต้มสมาชิกรางวัล
                 </h2>
                 <p className="text-sm opacity-80">
                   ส่วนลดจองล่วงหน้า ดีลนาทีสุดท้าย และแต้มสะสมจากทุกการเข้าพัก
@@ -91,7 +91,7 @@ export default function Home() {
               </div>
             </div>
             <Link href="/deals" className={buttonVariants({ variant: "outline" })}>
-              ดูรายละเอียด
+              ดูดีลทั้งหมด
               <ArrowRight aria-hidden className="size-4" />
             </Link>
           </div>

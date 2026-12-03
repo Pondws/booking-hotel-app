@@ -2,13 +2,12 @@
 
 import Link from "next/link";
 import { CalendarCheck, ChevronRight, Crown, Heart, KeyRound, type LucideIcon } from "lucide-react";
-import { Badge } from "@booking/ui/components/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@booking/ui/components/card";
 import { useMe } from "../hooks";
 
-type Tile = { href: string; icon: LucideIcon; title: string; body: string; soon?: boolean };
+type Tile = { href: string; icon: LucideIcon; title: string; body: string };
 
-// Booking.com / Expedia-style account hub; `soon` tiles open placeholder pages (PLAN.md Phase 11)
+// Booking.com / Expedia-style account hub
 const TILES: Tile[] = [
   { href: "/account/bookings", icon: CalendarCheck, title: "การจองของฉัน", body: "ดู ชำระเงิน หรือยกเลิกการจอง และเขียนรีวิว" },
   { href: "/wishlist", icon: Heart, title: "รายการโปรด", body: "โรงแรมที่บันทึกไว้ แยกเป็นรายการตามทริป" },
@@ -42,7 +41,7 @@ export function AccountDetails() {
 
       <nav aria-label="เมนูบัญชี">
         <ul className="grid gap-3 sm:grid-cols-2">
-          {TILES.map(({ href, icon: Icon, title, body, soon }) => (
+          {TILES.map(({ href, icon: Icon, title, body }) => (
             <li key={href}>
               <Link
                 href={href}
@@ -54,7 +53,6 @@ export function AccountDetails() {
                 <span className="min-w-0 flex-1 space-y-0.5">
                   <span className="flex items-center gap-2 font-medium">
                     {title}
-                    {soon && <Badge variant="secondary">เร็ว ๆ นี้</Badge>}
                   </span>
                   <span className="block text-sm text-muted-foreground">{body}</span>
                 </span>

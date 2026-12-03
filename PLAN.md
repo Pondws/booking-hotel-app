@@ -421,6 +421,14 @@ Claude ตรวจและแก้เองทั้งหมด: เปิ�
 - [ ] Dark mode (ถ้า `DESIGN.md` รองรับ) และไม่มี horizontal scroll บนมือถือ
 - [ ] ความสม่ำเสมอระหว่างหน้า: header ของฟอร์ม, ตำแหน่งปุ่ม, รูปแบบวันที่/ราคา และ badge สถานะ
 - [ ] จดผลการตรวจและสิ่งที่แก้ไว้ในส่วนนี้ (ตรวจในเบราว์เซอร์แล้ว + วันที่) แบบเดียวกับ Phase 6
+  - [x] **web หน้าสาธารณะ** (2026-12-03, branch `fix/ui-audit-web-public`, agent-browser + `/_next/mcp`): `/`, `/hotels`
+        (+ `?city=`), หน้าโรงแรมทุกแห่ง, `/deals`, `/destinations`, `/help`, `/login`, `/register`, `/forgot-password`,
+        `/reset-password` และหน้าที่ต้อง login (`/wishlist`, `/rewards`, `/account` → ฟอร์ม login) ที่ 375/768/1280px —
+        ไม่มี horizontal scroll, ไม่มี error ใน console / `get_errors`. แก้: warning LCP เตือนผิดในหน้าโรงแรม (thumbnail
+        lazy ใช้ `src` เดียวกับรูปหลัก → thumbnail eager), banner หน้าแรกยังเขียน "กำลังมาเร็ว ๆ นี้" ทั้งที่ดีล/แต้มเปิดแล้ว,
+        ลบป้าย `soon` ที่ค้างในหน้าบัญชี, รูปหลักในหน้าโรงแรม (น้อยกว่า 5 รูป) เป็น 2:1 บน md+ แทน 16:9 ที่สูง 630px
+  - [ ] web หน้าที่ต้อง login (การจอง, `/book`, ชำระเงิน, wishlist, rewards, บัญชี)
+  - [ ] web-admin
 
 **เสร็จเมื่อ:** ทุกหน้าในรายการผ่านทุกข้อ, console ไม่มี error/warning ใหม่ และ lint/typecheck ผ่าน
 
