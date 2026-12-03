@@ -32,9 +32,10 @@ const COLUMNS: DataTableColumn<AdminBookingSummary>[] = [
   {
     id: "code",
     header: "รหัส",
-    className: "font-mono font-medium",
+    // mono only on the code itself: Geist Mono has no Thai glyphs, so the header "รหัส" would fall back to a system font
+    className: "font-medium",
     cell: (b) => (
-      <Link href={`/bookings/${b.code}`} className="hover:underline">
+      <Link href={`/bookings/${b.code}`} className="font-mono hover:underline">
         {b.code}
       </Link>
     ),
