@@ -402,7 +402,7 @@ Claude ตรวจและแก้เองทั้งหมด: เปิ�
 - [x] login/register แบบ 2 คอลัมน์ (สิทธิประโยชน์สมาชิก), หน้าบัญชีเป็น hub
 - [x] ข้อความทั้งหมดเป็นภาษาไทย: `lib/messages-th.ts` (toThai + thaiResolver), zod th locale, วันที่ พ.ศ., ปฏิทิน th, Stripe `locale: "th"`
 - [x] หน้า placeholder ของฟีเจอร์ที่ยังไม่มี → ดู Phase 11
-- [ ] ตรวจในเบราว์เซอร์ที่ 375/768/1280px (ทุก route ตอบ 200 และ h1 เป็นภาษาไทยแล้ว — ตรวจด้วย curl 2026-11-16 แต่ยังไม่ได้ดูหน้าจอจริง)
+- [x] ตรวจในเบราว์เซอร์ที่ 375/768/1280px — ดูหน้าจอจริงครบแล้ว 2026-12-03 (ดูรายการด้านล่าง) (ทุก route ตอบ 200 และ h1 เป็นภาษาไทยแล้ว — ตรวจด้วย curl 2026-11-16 แต่ยังไม่ได้ดูหน้าจอจริง)
 ส่วนหน้าใหม่ใน Phase 7–8 ให้ทำตาม `DESIGN.md` ตั้งแต่ตอนสร้าง
 
 **Skills:**
@@ -411,10 +411,13 @@ Claude ตรวจและแก้เองทั้งหมด: เปิ�
 - `shadcn`: เปลี่ยน UI ที่ประกอบเองให้ใช้ component จาก `packages/ui`
 - `dataviz`: ตรวจกราฟและ stat tiles ของ dashboard (สี, legend, dark mode)
 
-- [ ] ทำรายการหน้าทั้งหมดของทั้งสองแอป แล้วตรวจทีละหน้าที่ความกว้าง 375px, 768px และ 1280px:
+- [x] ทำรายการหน้าทั้งหมดของทั้งสองแอป แล้วตรวจทีละหน้าที่ความกว้าง 375px, 768px และ 1280px:
   - web: ค้นหา, ผลค้นหา, รายละเอียดโรงแรม (+ รีวิว), `/book`, login, register, `/account` (+ โปรไฟล์, เปลี่ยนรหัสผ่าน), การจองของฉัน, รายละเอียดการจอง + ชำระเงิน
   - web-admin: login, dashboard, hotels, room types + rooms + rates, bookings, staff (+ ปิดบัญชี/รีเซ็ตรหัสผ่าน), amenities, โปรไฟล์, แท็บประวัติ, รีวิว
-- [ ] ตามกฎของ `DESIGN.md`: ใช้ theme tokens เท่านั้น (ไม่ hardcode สีหรือขนาด, ไม่มี inline style) และใช้ component จาก `packages/ui`
+- [x] ตามกฎของ `DESIGN.md`: ใช้ theme tokens เท่านั้น (ไม่ hardcode สีหรือขนาด, ไม่มี inline style) และใช้ component จาก `packages/ui`
+      (2026-12-03, branch `fix/ui-audit-design-rules`: grep ทั้ง 2 แอป — ไม่มี `style=`, hex/rgb หรือสี palette ตรง ๆ;
+      ค่า arbitrary ที่เหลือเป็น `ring-[3px]` ตาม shadcn, `aspect-[…]` และ grid template. แก้: ปุ่มยืนยันใน AlertDialog 8 จุด
+      ก๊อป `bg-destructive text-white` เอง → `variant="destructive"` (ได้ dark mode + focus ring ของ variant ด้วย))
 - [ ] ทุก data view มี loading (skeleton), error (พร้อมปุ่มลองใหม่) และ empty state
 - [ ] ฟอร์ม: error ราย field จาก server แสดงถูกที่, ปุ่มกันกดซ้ำตอนส่ง และข้อความภาษาไทยครบใน web-admin
 - [ ] Accessibility: label ของ input, focus ring, ใช้ keyboard ได้ทั้ง dialog/menu/date picker และ contrast ผ่าน WCAG AA

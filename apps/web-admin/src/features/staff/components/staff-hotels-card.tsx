@@ -205,7 +205,7 @@ function RemoveHotelDialog({ staff, hotel }: { staff: AdminStaff; hotel: StaffHo
           <AlertDialogCancel disabled={mutation.isPending}>ยกเลิก</AlertDialogCancel>
           <AlertDialogAction
             disabled={mutation.isPending}
-            className="bg-destructive text-white hover:bg-destructive/90"
+            variant="destructive"
             onClick={(event) => {
               // Stay open to show a failure; close on success
               event.preventDefault();

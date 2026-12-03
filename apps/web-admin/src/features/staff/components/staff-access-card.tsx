@@ -96,7 +96,7 @@ function StaffActiveDialog({ staff }: { staff: AdminStaff }) {
           <AlertDialogCancel disabled={mutation.isPending}>ยกเลิก</AlertDialogCancel>
           <AlertDialogAction
             disabled={mutation.isPending}
-            className={deactivate ? "bg-destructive text-white hover:bg-destructive/90" : undefined}
+            variant={deactivate ? "destructive" : "default"}
             onClick={(event) => {
               // Stay open to show a failure
               event.preventDefault();

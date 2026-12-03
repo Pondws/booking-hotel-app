@@ -54,7 +54,7 @@ export function ReviewVisibilityDialog({ review }: { review: AdminReview }) {
           <AlertDialogCancel disabled={mutation.isPending}>ยกเลิก</AlertDialogCancel>
           <AlertDialogAction
             disabled={mutation.isPending}
-            className={hide ? "bg-destructive text-white hover:bg-destructive/90" : undefined}
+            variant={hide ? "destructive" : "default"}
             onClick={(event) => {
               // Stay open to show a failure
               event.preventDefault();

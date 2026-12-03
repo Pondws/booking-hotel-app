@@ -196,7 +196,7 @@ function DeleteWishlistDialog({ list }: { list: WishlistDetail }) {
           <AlertDialogCancel disabled={remove.isPending}>ยกเลิก</AlertDialogCancel>
           <AlertDialogAction
             disabled={remove.isPending}
-            className="bg-destructive text-white hover:bg-destructive/90"
+            variant="destructive"
             onClick={(event) => {
               // Stay open to show a failure
               event.preventDefault();
