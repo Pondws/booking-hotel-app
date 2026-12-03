@@ -56,6 +56,7 @@ const EXACT: Record<string, string> = {
   "Upload a JPEG, PNG or WebP image": "กรุณาอัปโหลดรูปภาพ JPEG, PNG หรือ WebP",
   "The file is empty": "ไฟล์ว่างเปล่า",
   "The file isn't a valid image of that type": "ไฟล์ไม่ใช่รูปภาพที่ถูกต้องตามประเภท",
+  "Couldn't store the image, try again": "บันทึกรูปภาพไม่สำเร็จ กรุณาลองใหม่อีกครั้ง",
   "These dates overlap another rate period": "วันที่ทับซ้อนกับช่วงราคาอื่น",
   // Promotions
   "Use 3–30 letters or digits": "ใช้ตัวอักษรภาษาอังกฤษหรือตัวเลข 3–30 ตัว",

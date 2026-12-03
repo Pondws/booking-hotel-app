@@ -502,12 +502,15 @@ Claude ตรวจและแก้เองทั้งหมด: เปิ�
   - `apiLimiter`: ต่อ IP ทุก `/api/*` (300 / นาที, ไม่รวม Stripe webhook) — production ต้องตั้ง `TRUST_PROXY` ให้ถูก
     ไม่งั้นผู้ใช้ทุกคนจะนับเป็น IP ของ proxy
   - JSON body จำกัด 100kb (413); id params ใน `@booking/shared` ≤ 64 ตัวอักษร, email ≤ 254
-- [ ] อัปโหลดรูปไป object storage แทน URL ตรง ⚠️ ต้องใช้ service/dependency ใหม่ ต้องถามก่อน
+- [x] อัปโหลดรูปไป object storage: Supabase Storage (ผู้ใช้เลือก 2026-12-03, branch `feat/supabase-storage`) —
+      `STORAGE_PROVIDER=supabase` + `SUPABASE_URL` / `SUPABASE_SECRET_KEY` / `SUPABASE_STORAGE_BUCKET` (bucket แบบ public);
+      เรียก REST API ด้วย fetch จึงไม่ต้องเพิ่ม dependency; `local` ยังเป็นค่าเริ่มต้นสำหรับ dev และ test; web `next.config`
+      อนุญาต `*.supabase.co/storage/v1/object/public/**`. ยังไม่ได้ลองกับโปรเจกต์ Supabase จริง (ต้องมี URL + key)
 - [ ] อีเมลแจ้งเตือนเมื่อยืนยันหรือยกเลิกการจอง ⚠️ ต้องใช้ service ใหม่ ต้องถามก่อน
 - [ ] Deployment:
   - [x] Docker image ของ api (branch `feat/api-dockerfile`): `apps/api/Dockerfile` (build จาก root), tsup รวมทุก dependency
     ไว้ใน `dist/` → runtime ไม่มี `node_modules` (~190MB, user `node`, HEALTHCHECK `/api/health`); target `migrate` =
-    `prisma migrate deploy`; `uploads/` ต้อง mount volume จนกว่าจะมี object storage; CI build image ทุก PR
+    `prisma migrate deploy`; ตั้ง `STORAGE_PROVIDER=supabase` (ไม่งั้น `uploads/` ต้อง mount volume); CI build image ทุก PR
   - hosting สำหรับ web และ web-admin
   - managed Postgres ที่รองรับ `btree_gist`
 - [ ] Payments live mode: ตั้งค่าบัญชี/keys จริง, รองรับ refund ที่ยัง `pending` (webhook `refund.updated`),
