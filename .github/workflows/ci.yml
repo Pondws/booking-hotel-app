@@ -1,0 +1,72 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    services:
+      # Same image and host port as docker-compose.yml, so apps/api/.env.example works unchanged.
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: booking_hotel
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d booking_hotel"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5433/booking_hotel?schema=public
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      # The API scripts load apps/api/.env (--env-file); the example has PAYMENT_PROVIDER=mock and no secrets.
+      - name: Create apps/api/.env
+        run: cp apps/api/.env.example apps/api/.env
+
+      - name: Install
+        run: npm ci # postinstall runs prisma generate
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Migrate (prisma migrate deploy)
+        working-directory: apps/api
+        run: npx prisma migrate deploy
+
+      # `npm run db:check` uses docker exec against the compose container; here we talk to the service directly.
+      - name: DB constraint checks
+        run: psql "postgresql://postgres:postgres@localhost:5433/booking_hotel" -v ON_ERROR_STOP=1 -f apps/api/prisma/checks/constraints.sql
+
+      - name: Seed
+        run: npm run db:seed
+
+      - name: Test
+        run: npm test
+
+      - name: Build
+        run: npm run build
