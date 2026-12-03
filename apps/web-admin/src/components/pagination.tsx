@@ -79,7 +79,7 @@ export function Pagination({
         <div className="flex items-center gap-2">
           <span id={sizeLabelId}>แถวต่อหน้า</span>
           <SelectField
-            aria-describedby={sizeLabelId}
+            aria-labelledby={sizeLabelId}
             className="h-8 w-18"
             options={sizeOptions}
             value={String(pageSize)}
