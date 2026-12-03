@@ -513,8 +513,14 @@ Claude ตรวจและแก้เองทั้งหมด: เปิ�
     `prisma migrate deploy`; ตั้ง `STORAGE_PROVIDER=supabase` (ไม่งั้น `uploads/` ต้อง mount volume); CI build image ทุก PR
   - hosting สำหรับ web และ web-admin
   - managed Postgres ที่รองรับ `btree_gist`
-- [ ] Payments live mode: ตั้งค่าบัญชี/keys จริง, รองรับ refund ที่ยัง `pending` (webhook `refund.updated`),
-      reconciliation ของ payment ที่ SUCCEEDED บน booking ที่ CANCELLED (refund ล้มเหลวตอนยกเลิก)
+- [ ] Payments live mode:
+  - [x] reconciliation ของ payment ที่ SUCCEEDED บน booking ที่ CANCELLED/EXPIRED (refund ล้มเหลวตอนยกเลิก) — branch
+        `feat/refund-reconciliation`: `retryStrandedRefunds` ใน `payment.service` รันใน maintenance job หลัง expire holds;
+        เฉพาะ booking ที่ไม่ถูกแตะมาเกิน 10 นาที (ไม่ชนกับ refund ของ request ยกเลิกเอง), ใช้ idempotency key เดิม
+        `refund-<paymentId>` จึง refund ไม่ซ้ำ, ล้มเหลวอีกก็ log แล้วลองรอบหน้า
+  - [ ] รองรับ refund ที่ยัง `pending` / ล้มเหลวทีหลัง (webhook `refund.updated` / `refund.failed`) ⚠️ ต้องเพิ่มสถานะใน
+        `PaymentStatus` (เปลี่ยน response shape) ต้องถามก่อน — ตอนนี้ refund ที่ Stripe รับแล้วถือว่า REFUNDED ทันที
+  - [ ] ตั้งค่าบัญชี/keys จริง
 - [ ] (ไม่บังคับ) i18n ไทย/อังกฤษสำหรับ `apps/web` (ตอนนี้เป็นภาษาไทยแบบ hardcode ตั้งแต่ 9.0) ⚠️ ต้องเพิ่ม dependency ต้องถามก่อน
 
 ## Phase 11 — ฟีเจอร์ลูกค้าเพิ่มเติม (ref: Booking.com, Airbnb, Expedia)

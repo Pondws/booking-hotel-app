@@ -11,10 +11,10 @@ app.listen(env.PORT, () => {
   if (env.MAINTENANCE_INTERVAL_MS > 0) {
     startIntervalJob("maintenance", env.MAINTENANCE_INTERVAL_MS, async () => {
       const r = await runMaintenance();
-      if (r.expiredHolds + r.deletedSessions + r.deletedResetTokens > 0) {
+      if (r.expiredHolds + r.deletedSessions + r.deletedResetTokens + r.refundedPayments > 0) {
         console.log(
           `[job:maintenance] expired ${r.expiredHolds} hold(s), deleted ${r.deletedSessions} session(s) ` +
-            `and ${r.deletedResetTokens} reset token(s)`,
+            `and ${r.deletedResetTokens} reset token(s), refunded ${r.refundedPayments} stranded payment(s)`,
         );
       }
     });

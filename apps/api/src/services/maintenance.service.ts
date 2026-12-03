@@ -1,9 +1,13 @@
+import type { PaymentProvider } from "../lib/payments";
 import { prisma } from "../lib/prisma";
+import { retryStrandedRefunds } from "./payment.service";
 
 export type MaintenanceResult = {
   expiredHolds: number;
   deletedSessions: number;
   deletedResetTokens: number;
+  /** Stranded charges (SUCCEEDED on a CANCELLED/EXPIRED booking) refunded on retry. */
+  refundedPayments: number;
 };
 
 /**
@@ -33,9 +37,14 @@ export async function deleteExpiredResetTokens(now: Date = new Date()): Promise<
 }
 
 /** One maintenance pass; started on an interval from `index.ts`. */
-export async function runMaintenance(now: Date = new Date()): Promise<MaintenanceResult> {
+export async function runMaintenance(
+  now: Date = new Date(),
+  opts: { provider?: PaymentProvider } = {},
+): Promise<MaintenanceResult> {
   const expiredHolds = await expireLapsedHolds(now);
   const deletedSessions = await deleteExpiredSessions(now);
   const deletedResetTokens = await deleteExpiredResetTokens(now);
-  return { expiredHolds, deletedSessions, deletedResetTokens };
+  // After expiring holds: a charge that landed on a lapsed hold is stranded on an EXPIRED booking.
+  const refundedPayments = await retryStrandedRefunds(now, opts);
+  return { expiredHolds, deletedSessions, deletedResetTokens, refundedPayments };
 }

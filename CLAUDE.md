@@ -86,7 +86,8 @@ apps/
                          # amenity.service.ts assertAmenityScope — the DB doesn't check amenity scope,
                          # wishlist.service.ts — every query scoped by userId (another user's list = 404),
                          # maintenance.service.ts — runMaintenance (expire lapsed PENDING holds, delete expired sessions +
-                         # reset tokens), started from index.ts every MAINTENANCE_INTERVAL_MS; reads still expire lazily too,
+                         # reset tokens, retryStrandedRefunds = refund SUCCEEDED payments left on CANCELLED/EXPIRED bookings),
+                         # started from index.ts every MAINTENANCE_INTERVAL_MS; reads still expire lazily too,
                          # password-reset.service.ts — forgot/reset (hashed one-time token; always 204; customers
                          # only; reset signs out every session),
                          # support.service.ts — customer requests per own booking + admin inbox (resolve = one
