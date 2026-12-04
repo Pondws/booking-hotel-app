@@ -3,7 +3,7 @@ import { LocalStorage } from "./local-storage";
 import type { ImageStorage } from "./storage";
 import { SupabaseStorage } from "./supabase-storage";
 
-export type { ImageStorage } from "./storage";
+export type { ImageStorage, StoredObject } from "./storage";
 
 let storage: ImageStorage | undefined;
 

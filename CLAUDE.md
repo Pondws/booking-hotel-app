@@ -93,6 +93,8 @@ apps/
                          # maintenance.service.ts — runMaintenance (expire lapsed PENDING holds, delete expired sessions +
                          # reset tokens, retryStrandedRefunds = refund SUCCEEDED payments left on CANCELLED/EXPIRED bookings),
                          # started from index.ts every MAINTENANCE_INTERVAL_MS; reads still expire lazily too,
+                         # image-cleanup.service.ts — deleteOrphanImages (files > 24 h old that no HotelImage /
+                         # RoomTypeImage URL points at; every IMAGE_CLEANUP_INTERVAL_MS — the ONLY code that deletes files),
                          # password-reset.service.ts — forgot/reset (hashed one-time token; always 204; customers
                          # only; reset signs out every session),
                          # support.service.ts — customer requests per own booking + admin inbox (resolve = one
@@ -108,7 +110,7 @@ apps/
                          # dates.ts (@db.Date ↔ YYYY-MM-DD — only way to convert), stay-pricing.ts (priceNights, Decimal),
                          # money.ts (toMinorUnits, toPrice), night-split.ts (splitAcrossNights), image-order.ts (imageOrder), interval-job.ts (startIntervalJob — in-process timer, no overlap), payments/ (PaymentProvider; StripeProvider, MockProvider; getPaymentProvider()),
                          # storage/ (ImageStorage; LocalStorage, SupabaseStorage = REST via fetch, no SDK; getImageStorage();
-                         # keys = `<IMAGE_FOLDERS folder>/<uuid>.<ext>`)
+                         # keys = `<IMAGE_FOLDERS folder>/<uuid>.<ext>`; save / list / remove / keyOf(url))
       middleware/        # validate.ts, error-handler.ts, not-found.ts, load-session.ts, require-auth.ts,
                          # require-role.ts, require-hotel-access.ts, rate-limit.ts (auth/account/reset limiters +
                          # apiLimiter on all /api/*), security-headers.ts, request-logger.ts (X-Request-Id + access log,
@@ -142,6 +144,7 @@ DESIGN.md                # FE design rules: tokens, component usage, loading/err
   `SUPABASE_URL`, `SUPABASE_SECRET_KEY` (server only) required for `supabase`, `SUPABASE_STORAGE_BUCKET` (`images`; same name in every
   environment — one Supabase project per environment: dev, later staging + production),
   `MAINTENANCE_INTERVAL_MS` (60000; in-process job that expires lapsed holds + deletes expired sessions/reset tokens; 0 = off),
+  `IMAGE_CLEANUP_INTERVAL_MS` (3600000; deletes unused uploaded images older than 24 h; 0 = off),
   `STRIPE_SECRET_KEY` (`sk_…`) + `STRIPE_WEBHOOK_SECRET` (`whsec_…`, from `stripe listen`) required for `stripe`
 - `apps/api/.env.test` (committed, no secrets): overrides loaded after `.env` by `npm test` (e.g. a high rate limit,
   `PAYMENT_PROVIDER=mock` — tests never call Stripe)

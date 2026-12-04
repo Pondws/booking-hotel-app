@@ -1,5 +1,6 @@
+import { z } from "zod";
 import { AppError } from "../app-error";
-import type { ImageStorage } from "./storage";
+import { decodeKey, type ImageStorage, type StoredObject } from "./storage";
 
 export type SupabaseStorageConfig = {
   /** Project URL, e.g. https://abcd.supabase.co */
@@ -53,7 +54,81 @@ export class SupabaseStorage implements ImageStorage {
     if (!res.ok) throw storageFailed(`HTTP ${res.status}`);
     return `${this.base}/storage/v1/object/public/${objectPath}`;
   }
+
+  async list(): Promise<StoredObject[]> {
+    const objects: StoredObject[] = [];
+    // Supabase lists one folder level per call: walk the folders breadth-first
+    const prefixes = [""];
+    for (let prefix = prefixes.shift(); prefix !== undefined; prefix = prefixes.shift()) {
+      for (let offset = 0; ; offset += LIST_PAGE_SIZE) {
+        const page = listPageSchema.parse(
+          await this.call("list", `/storage/v1/object/list/${encodeURIComponent(this.config.bucket)}`, {
+            prefix,
+            limit: LIST_PAGE_SIZE,
+            offset,
+            sortBy: { column: "name", order: "asc" },
+          }),
+        );
+        for (const item of page) {
+          const key = prefix ? `${prefix}/${item.name}` : item.name;
+          // A folder has no id; Supabase's ".emptyFolderPlaceholder" marks an empty one
+          if (item.id === null) prefixes.push(key);
+          else if (item.name !== ".emptyFolderPlaceholder") {
+            objects.push({ key, createdAt: new Date(item.created_at ?? 0) });
+          }
+        }
+        if (page.length < LIST_PAGE_SIZE) break;
+      }
+    }
+    return objects;
+  }
+
+  async remove(keys: string[]): Promise<void> {
+    for (let i = 0; i < keys.length; i += REMOVE_BATCH_SIZE) {
+      await this.call("delete", `/storage/v1/object/${encodeURIComponent(this.config.bucket)}`, {
+        prefixes: keys.slice(i, i + REMOVE_BATCH_SIZE),
+      });
+    }
+  }
+
+  keyOf(url: string): string | null {
+    let pathname: string;
+    try {
+      pathname = new URL(url).pathname;
+    } catch {
+      return null;
+    }
+    const prefix = `/storage/v1/object/public/${encodeURIComponent(this.config.bucket)}/`;
+    return pathname.startsWith(prefix) ? decodeKey(pathname.slice(prefix.length)) : null;
+  }
+
+  /** A JSON call for the cleanup job; failures throw with the reason only (never the keys or the response body). */
+  private async call(op: "list" | "delete", path: string, body: unknown): Promise<unknown> {
+    let res: Response;
+    try {
+      res = await this.fetchImpl(`${this.base}${path}`, {
+        method: op === "list" ? "POST" : "DELETE",
+        headers: {
+          Authorization: `Bearer ${this.config.secretKey}`,
+          apikey: this.config.secretKey,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(body),
+      });
+    } catch (err) {
+      throw new Error(`Supabase ${op} failed: ${err instanceof Error ? err.message : "network error"}`);
+    }
+    if (!res.ok) throw new Error(`Supabase ${op} failed: HTTP ${res.status}`);
+    return res.json();
+  }
 }
+
+const LIST_PAGE_SIZE = 1000;
+const REMOVE_BATCH_SIZE = 100;
+
+const listPageSchema = z.array(
+  z.object({ name: z.string(), id: z.string().nullable(), created_at: z.string().nullish() }),
+);
 
 /** Logged with the reason only (never the key or the response body); the client gets a generic 502. */
 function storageFailed(reason: string): AppError {
