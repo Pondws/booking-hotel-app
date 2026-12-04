@@ -513,9 +513,11 @@ Claude ตรวจและแก้เองทั้งหมด: เปิ�
         แผน: งานใน maintenance job (วันละครั้งหรือทุกชั่วโมง) list ไฟล์ใน bucket แล้วลบไฟล์ที่เก่ากว่า 24 ชม. และไม่มี URL อยู่ใน
         `HotelImage` / `RoomTypeImage` (24 ชม. กันลบรูปของฟอร์มที่กรอกค้างอยู่); ใช้กับ `local` (`uploads/`) ได้ด้วย;
         ไม่ต้องเปลี่ยน schema / ไม่เพิ่ม dependency (ทางเลือก: ตาราง `Upload` ติดตามการใช้งาน — แม่นกว่าแต่ต้อง migration)
-  - [x] แยก bucket ต่อ environment (branch `feat/storage-buckets-folders`): `images-dev` / `images-stg` / `images-prod` (Public
-        ทั้งหมด); `SUPABASE_STORAGE_BUCKET` ไม่มีค่า default และ env.ts ตรวจชื่อด้วย `lib/storage/bucket.ts` — ไม่ใช่ production
-        ห้ามใช้ `-prod`, production (รวม staging) ห้ามใช้ `-dev`
+  - [x] แยก environment (ผู้ใช้เลือก 2026-12-04, best practice): หนึ่ง Supabase project ต่อ env (key + ฐานข้อมูลแยกกัน) —
+        dev = project ที่มีอยู่ (`STORAGE_PROVIDER=supabase` บนเครื่อง dev; test ยังใช้ `local`); staging และ production ยังไม่มี
+        สร้างคนละ project ตอน deploy (ข้อ #12). bucket ชื่อเดียวกันทุก env: `images` (Public); แยก bucket ตามสิทธิ์การเข้าถึง
+        ไม่ใช่ตามประเภทไฟล์ (ไฟล์ส่วนตัวในอนาคต เช่นรูปพนักงาน → bucket private แยก). ตั้ง allowed MIME types
+        (`image/jpeg, image/png, image/webp`) + ขนาด 5MB ที่ bucket ใน dashboard ด้วย
   - [x] แยกโฟลเดอร์ตาม feature แทนตามเดือน: `hotels/<uuid>.png`, `room-types/<uuid>.png` — `?folder=` บน
         `POST /api/admin/uploads/images` (บังคับ, `IMAGE_FOLDERS` ใน `@booking/shared`); `local` ก็ใช้โฟลเดอร์เดียวกันใน `uploads/`;
         รูปเก่าที่ root ใช้ได้ต่อ
@@ -571,10 +573,10 @@ Claude ตรวจและแก้เองทั้งหมด: เปิ�
 | 6 | Payment gateway จริง | Phase 5 — ✅ Stripe (Payment Element), บัตรเท่านั้น, THB, test mode; live mode → Phase 10 |
 | 7 | เวลา check-in/check-out ของโรงแรม (ต้องเพิ่ม field ใน `Hotel`) | Phase 6 — ✅ `checkInTime`/`checkOutTime` บน Hotel (HH:mm, 14:00/12:00), แสดงอย่างเดียว ไม่บังคับใน booking |
 | 8 | ผู้ให้บริการเก็บรูปและส่งอีเมล | Phase 8 (ลืมรหัสผ่าน) หรือ Phase 10 — เก็บรูป ✅ Supabase Storage (2026-12-03); ส่งอีเมล ยังไม่เลือก |
-| 9 | จัดการรูปใน storage: เก็บกวาดรูปที่ไม่ถูกใช้ / แยก bucket dev กับ production / ตั้งชื่อไฟล์ตามเดือน | Phase 10 (ก่อน deploy) — ยังไม่ตัดสิน |
+| 9 | จัดการรูปใน storage: เก็บกวาดรูปที่ไม่ถูกใช้ / แยก environment / โครงสร้างไฟล์ | Phase 10 (ก่อน deploy) — แยก env ✅ (หนึ่ง Supabase project ต่อ env: dev มีแล้ว, staging/production สร้างตอน deploy; bucket `images` ทุก env) + โฟลเดอร์ตาม feature ✅ (2026-12-04); เก็บกวาดรูป ยังไม่ตัดสิน |
 | 10 | ติดตาม refund ที่ยัง `pending` / ล้มเหลวทีหลัง (webhook `refund.updated`) — ต้องเพิ่มค่าใน `PaymentStatus` เช่น `REFUND_PENDING` (เปลี่ยน response shape + badge ใน UI) | Phase 10 (payments live mode) — ยังไม่ตัดสิน |
 | 11 | รูปโปรไฟล์พนักงาน (ดูไอเดียด้านล่าง) — ทำหรือไม่ | ไม่ผูกกับ phase — ยังไม่ตัดสิน |
-| 12 | Hosting (web, web-admin, api) + managed Postgres (ต้องรองรับ `btree_gist` — Supabase Postgres ใช้ได้) + store ของ rate limit ถ้ารัน API หลาย instance | Phase 10 (deployment) — ยังไม่ตัดสิน |
+| 12 | Hosting (web, web-admin, api) + managed Postgres (ต้องรองรับ `btree_gist` — Supabase Postgres ใช้ได้) + store ของ rate limit ถ้ารัน API หลาย instance | Phase 10 (deployment) — ยังไม่ตัดสิน; ตัดสินแล้วว่า dev / staging / production ใช้คนละ Supabase project (2026-12-04) |
 
 ## ช่องโหว่ที่ค้างมาจาก schema v1
 

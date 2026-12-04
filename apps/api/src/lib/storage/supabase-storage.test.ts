@@ -9,7 +9,7 @@ type Call = { url: string; init: RequestInit };
 function storageWith(respond: () => Promise<Response>) {
   const calls: Call[] = [];
   const storage = new SupabaseStorage(
-    { url: "https://abcd.supabase.co/", secretKey: "sb_secret_test", bucket: "images-dev" },
+    { url: "https://abcd.supabase.co/", secretKey: "sb_secret_test", bucket: "images" },
     async (url, init) => {
       calls.push({ url, init });
       return respond();
@@ -25,10 +25,10 @@ test("supabase save uploads to the bucket and returns the public URL", async () 
   const url = await storage.save("hotels/abc.png", PNG, "image/png");
 
   // The feature folder stays a folder: its "/" is not percent-encoded
-  assert.equal(url, "https://abcd.supabase.co/storage/v1/object/public/images-dev/hotels/abc.png");
+  assert.equal(url, "https://abcd.supabase.co/storage/v1/object/public/images/hotels/abc.png");
   assert.equal(calls.length, 1);
   const [call] = calls;
-  assert.equal(call?.url, "https://abcd.supabase.co/storage/v1/object/images-dev/hotels/abc.png");
+  assert.equal(call?.url, "https://abcd.supabase.co/storage/v1/object/images/hotels/abc.png");
   assert.equal(call?.init.method, "POST");
   const headers = new Headers(call?.init.headers);
   assert.equal(headers.get("authorization"), "Bearer sb_secret_test");

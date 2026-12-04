@@ -108,7 +108,7 @@ apps/
                          # dates.ts (@db.Date ↔ YYYY-MM-DD — only way to convert), stay-pricing.ts (priceNights, Decimal),
                          # money.ts (toMinorUnits, toPrice), night-split.ts (splitAcrossNights), image-order.ts (imageOrder), interval-job.ts (startIntervalJob — in-process timer, no overlap), payments/ (PaymentProvider; StripeProvider, MockProvider; getPaymentProvider()),
                          # storage/ (ImageStorage; LocalStorage, SupabaseStorage = REST via fetch, no SDK; getImageStorage();
-                         # bucket.ts = per-env bucket name check; keys = `<IMAGE_FOLDERS folder>/<uuid>.<ext>`)
+                         # keys = `<IMAGE_FOLDERS folder>/<uuid>.<ext>`)
       middleware/        # validate.ts, error-handler.ts, not-found.ts, load-session.ts, require-auth.ts,
                          # require-role.ts, require-hotel-access.ts, rate-limit.ts (auth/account/reset limiters +
                          # apiLimiter on all /api/*), security-headers.ts, request-logger.ts (X-Request-Id + access log,
@@ -139,8 +139,8 @@ DESIGN.md                # FE design rules: tokens, component usage, loading/err
   `PAYMENT_PROVIDER` (`stripe` default | `mock` — rejected in production; use `mock` locally without keys),
   `UPLOAD_DIR` (`uploads`, git-ignored; uploaded images, served at `/uploads/*`),
   `STORAGE_PROVIDER` (`local` default = UPLOAD_DIR | `supabase` = public bucket; `.env.test` forces `local`) +
-  `SUPABASE_URL`, `SUPABASE_SECRET_KEY` (server only) required for `supabase`, `SUPABASE_STORAGE_BUCKET` (required, no default: `images-dev` / `images-stg` /
-  `images-prod`; `-prod` only with NODE_ENV=production, `-dev` never with it),
+  `SUPABASE_URL`, `SUPABASE_SECRET_KEY` (server only) required for `supabase`, `SUPABASE_STORAGE_BUCKET` (`images`; same name in every
+  environment — one Supabase project per environment: dev, later staging + production),
   `MAINTENANCE_INTERVAL_MS` (60000; in-process job that expires lapsed holds + deletes expired sessions/reset tokens; 0 = off),
   `STRIPE_SECRET_KEY` (`sk_…`) + `STRIPE_WEBHOOK_SECRET` (`whsec_…`, from `stripe listen`) required for `stripe`
 - `apps/api/.env.test` (committed, no secrets): overrides loaded after `.env` by `npm test` (e.g. a high rate limit,

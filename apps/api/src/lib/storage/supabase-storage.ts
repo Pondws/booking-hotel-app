@@ -7,7 +7,7 @@ export type SupabaseStorageConfig = {
   /** Secret (service_role) key — server only; bypasses Storage RLS so the bucket needs no insert policy. */
   secretKey: string;
   /**
-   * A *public* bucket, one per environment (`images-dev` / `images-stg` / `images-prod`, see bucket.ts):
+   * A *public* bucket (`images` — the same name in every environment; each environment has its own Supabase project):
    * images are read straight from Supabase's CDN, never through this API.
    */
   bucket: string;
