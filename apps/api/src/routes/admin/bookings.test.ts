@@ -197,6 +197,56 @@ describe("admin bookings API", () => {
     });
   });
 
+  describe("CSV export", () => {
+    const exportCsv = (qs: string, cookie = staffCookie) => send("get", `/api/admin/bookings/export?${qs}`, undefined, cookie);
+    /** Data lines (BOM, header and the trailing CRLF dropped). */
+    const lines = (text: string) => text.replace(/^﻿/, "").trimEnd().split("\r\n");
+
+    test("the list's filters and order, as a CSV download", async () => {
+      const early = await book(mine, roomOf(mine), day(10), day(12), "CONFIRMED", { guestName: "=cmd|' /C calc'!A0" });
+      const late = await book(mine, roomOf(mine, 1), day(20), day(23), "CONFIRMED", { checkedInAt: new Date() });
+      await book(mine, roomOf(mine), day(40), day(41)); // outside the dates
+      await book(other, roomOf(other), day(10), day(12)); // another hotel
+
+      const res = await exportCsv(`hotelId=${mine.hotelId}&from=${day(10)}&to=${day(20)}`);
+      assert.equal(res.status, 200);
+      assert.match(String(res.headers["content-type"]), /^text\/csv; charset=utf-8/);
+      assert.match(String(res.headers["content-disposition"]), new RegExp(`^attachment; filename="?bookings-${today}\\.csv"?$`));
+      assert.equal(res.headers["cache-control"], "no-store");
+      assert.ok(res.text.startsWith("﻿"), "BOM for Excel");
+
+      const [header, ...rows] = lines(res.text);
+      assert.equal(
+        header,
+        "code,status,hotel,room_type,room,guest_name,guest_email,check_in,check_out,nights,guests,total_amount,currency,payment_status,created_at",
+      );
+      assert.equal(rows.length, 2);
+      assert.ok(rows[0]?.startsWith(`${late.code},CHECKED_IN,${mine.name},Suite,201,Somchai Fixture,somchai@test.local,${day(20)},${day(23)},3,1,3000,THB,,`));
+      // A guest name that looks like a formula is defused
+      assert.ok(rows[1]?.startsWith(`${early.code},CONFIRMED,${mine.name},Standard,101,'=cmd|' /C calc'!A0,`));
+    });
+
+    test("staff: own hotels only; another hotel's filter → 403; admin sees all", async () => {
+      await book(mine, roomOf(mine), day(1), day(2));
+      await book(other, roomOf(other), day(1), day(2));
+      assert.equal(lines((await exportCsv(`q=somchai`)).text).length - 1, 1);
+      assert.equal((await exportCsv(`hotelId=${other.hotelId}`)).status, 403);
+      const all = await exportCsv(`hotelId=${other.hotelId}`, adminCookie);
+      assert.equal(all.status, 200);
+      assert.equal(lines(all.text).length - 1, 1);
+      assert.equal((await exportCsv("", webCookie)).status, 401);
+    });
+
+    test("no match → header only; a bad range → 400", async () => {
+      const res = await exportCsv(`hotelId=${mine.hotelId}`);
+      assert.equal(res.status, 200);
+      assert.equal(lines(res.text).length, 1);
+      const bad = await exportCsv(`from=${day(5)}&to=${day(1)}`);
+      assert.equal(bad.status, 400);
+      assert.ok(bad.body.error.details.fieldErrors.to);
+    });
+  });
+
   test("detail shape and flags", async () => {
     const b = await book(mine, roomOf(mine), today, day(2));
     const res = await send("get", url(b.code));

@@ -7,11 +7,17 @@ import {
   useQueryClient,
   type QueryClient,
 } from "@tanstack/react-query";
-import type { AdminBooking, AdminBookingListQuery, CancelBookingInput } from "@booking/shared";
+import type {
+  AdminBooking,
+  AdminBookingExportQuery,
+  AdminBookingListQuery,
+  CancelBookingInput,
+} from "@booking/shared";
 import {
   cancelBooking,
   checkInBooking,
   checkOutBooking,
+  exportAdminBookingsCsv,
   fetchAdminBooking,
   fetchAdminBookings,
   fetchBookingRoomOptions,
@@ -33,6 +39,11 @@ export function useAdminBookings(query: AdminBookingListQuery) {
     queryFn: () => fetchAdminBookings(query),
     placeholderData: keepPreviousData,
   });
+}
+
+/** Downloads the CSV; nothing is cached (each export reads the latest bookings). */
+export function useExportBookingsCsv() {
+  return useMutation({ mutationFn: (query: AdminBookingExportQuery) => exportAdminBookingsCsv(query) });
 }
 
 export function useAdminBooking(code: string) {

@@ -4,6 +4,8 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
   ADMIN_BOOKING_STATUS_FILTERS,
+  BOOKING_TZ,
+  todayIn,
   type AdminBookingListQuery,
   type AdminBookingStatusFilter,
   type AdminBookingSummary,
@@ -13,12 +15,14 @@ import { DataTable, DataTableSkeleton, type DataTableColumn } from "@booking/ui/
 import { Input } from "@booking/ui/components/input";
 import { Label } from "@booking/ui/components/label";
 import { SelectField } from "@booking/ui/components/select-field";
-import { SearchX } from "lucide-react";
+import { Download, SearchX } from "lucide-react";
 import { EmptyState } from "@/components/empty-state";
 import { Pagination } from "@/components/pagination";
 import { HotelFilterSelect } from "@/features/hotels/components/hotel-filter-select";
 import { formatDateRange, formatMoney } from "@/features/room-types/format";
-import { useAdminBookings } from "../hooks";
+import { saveFile } from "@/lib/download";
+import { formErrorMessage } from "@/lib/form-errors";
+import { useAdminBookings, useExportBookingsCsv } from "../hooks";
 import { parseListParams, serializeListParams } from "../list-params";
 import { BookingStatusBadge, PaymentStatusBadge, STAGE_LABELS } from "./booking-badges";
 import { DateFilterField } from "./date-filter-field";
@@ -93,6 +97,7 @@ export function BookingList() {
   const searchParams = useSearchParams();
   const query = parseListParams(new URLSearchParams(searchParams.toString()));
   const { data, isPending, isError, isPlaceholderData, refetch } = useAdminBookings(query);
+  const exportCsv = useExportBookingsCsv();
 
   const navigate = (next: Partial<AdminBookingListQuery>) =>
     router.push(`${pathname}${serializeListParams({ ...query, ...next, page: 1 })}`);
@@ -154,6 +159,28 @@ export function BookingList() {
             value={{ from: query.from, to: query.to }}
             onChange={({ from, to }) => navigate({ from, to })}
           />
+        </div>
+        <div className="ml-auto flex flex-col items-end gap-1">
+          <Button
+            type="button"
+            variant="outline"
+            disabled={exportCsv.isPending}
+            onClick={() => {
+              const { hotelId, status, from, to, q } = query;
+              exportCsv.mutate(
+                { hotelId, status, from, to, q },
+                { onSuccess: (blob) => saveFile(blob, `bookings-${todayIn(BOOKING_TZ)}.csv`) },
+              );
+            }}
+          >
+            <Download className="size-4" aria-hidden />
+            {exportCsv.isPending ? "กำลังส่งออก…" : "ส่งออก CSV"}
+          </Button>
+          {exportCsv.isError && (
+            <p role="alert" className="max-w-xs text-right text-sm text-destructive">
+              {formErrorMessage(exportCsv.error)}
+            </p>
+          )}
         </div>
       </div>
 

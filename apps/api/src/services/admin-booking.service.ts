@@ -1,8 +1,10 @@
 import {
+  ADMIN_BOOKING_EXPORT_MAX,
   BOOKING_TZ,
   nightsBetween,
   todayIn,
   type AdminBooking,
+  type AdminBookingExportQuery,
   type AdminBookingListQuery,
   type AdminBookingRoomOption,
   type AdminBookingSummary,
@@ -11,6 +13,7 @@ import {
 } from "@booking/shared";
 import type { Prisma } from "../generated/prisma/client";
 import { AppError } from "../lib/app-error";
+import { toCsv } from "../lib/csv";
 import { fromDbDate, toDbDate } from "../lib/dates";
 import { getPaymentProvider, type PaymentProvider } from "../lib/payments";
 import { prisma } from "../lib/prisma";
@@ -176,19 +179,22 @@ function statusWhere(status: AdminBookingListQuery["status"]): Prisma.BookingWhe
   }
 }
 
-export async function listAdminBookings(
+/**
+ * The list / export filters as a `where`, after the hotel access check (another hotel's `hotelId` → 403) and
+ * after flipping lapsed holds, so `status` filters see effective statuses.
+ */
+async function filteredWhere(
   user: PublicUser,
-  query: AdminBookingListQuery,
-  now: Date = new Date(),
-): Promise<Paginated<AdminBookingSummary>> {
-  const { hotelId, status, from, to, q, page, pageSize } = query;
+  { hotelId, status, from, to, q }: AdminBookingExportQuery,
+  now: Date,
+): Promise<Prisma.BookingWhereInput> {
   if (hotelId !== undefined && !(await canAccessHotel(user, hotelId))) {
     throw new AppError(403, "FORBIDDEN", "No access to this hotel");
   }
   const visible = visibleWhere(user);
   await expireLapsedHolds(visible, now);
 
-  const where: Prisma.BookingWhereInput = {
+  return {
     AND: [
       visible,
       statusWhere(status),
@@ -206,12 +212,22 @@ export async function listAdminBookings(
         : {},
     ],
   };
+}
 
+const listOrder: Prisma.BookingOrderByWithRelationInput[] = [{ checkIn: "desc" }, { code: "asc" }];
+
+export async function listAdminBookings(
+  user: PublicUser,
+  query: AdminBookingListQuery,
+  now: Date = new Date(),
+): Promise<Paginated<AdminBookingSummary>> {
+  const { page, pageSize } = query;
+  const where = await filteredWhere(user, query, now);
   const [total, rows] = await prisma.$transaction([
     prisma.booking.count({ where }),
     prisma.booking.findMany({
       where,
-      orderBy: [{ checkIn: "desc" }, { code: "asc" }],
+      orderBy: listOrder,
       skip: (page - 1) * pageSize,
       take: pageSize,
       select: adminBookingSelect,
@@ -224,6 +240,66 @@ export async function listAdminBookings(
     total,
     totalPages: Math.max(1, Math.ceil(total / pageSize)),
   };
+}
+
+const EXPORT_HEADER = [
+  "code",
+  "status",
+  "hotel",
+  "room_type",
+  "room",
+  "guest_name",
+  "guest_email",
+  "check_in",
+  "check_out",
+  "nights",
+  "guests",
+  "total_amount",
+  "currency",
+  "payment_status",
+  "created_at",
+];
+
+/**
+ * Every booking matching the list's filters, in the list's order, as CSV for accounting. `status` is the
+ * effective one (CHECKED_IN = confirmed and in house). More than `ADMIN_BOOKING_EXPORT_MAX` rows → 400.
+ */
+export async function exportAdminBookingsCsv(
+  user: PublicUser,
+  query: AdminBookingExportQuery,
+  now: Date = new Date(),
+): Promise<string> {
+  const where = await filteredWhere(user, query, now);
+  const total = await prisma.booking.count({ where });
+  if (total > ADMIN_BOOKING_EXPORT_MAX) {
+    throw new AppError(400, "VALIDATION_FAILED", "Too many bookings to export, narrow the filters");
+  }
+  const rows = await prisma.booking.findMany({
+    where,
+    orderBy: listOrder,
+    take: ADMIN_BOOKING_EXPORT_MAX,
+    select: adminBookingSelect,
+  });
+  return toCsv(
+    EXPORT_HEADER,
+    rows.map(toSummary).map((b) => [
+      b.code,
+      b.checkedIn ? "CHECKED_IN" : b.status,
+      b.hotel.name,
+      b.roomType.name,
+      b.room.number,
+      b.guestName,
+      b.guestEmail,
+      b.checkIn,
+      b.checkOut,
+      b.nights,
+      b.guests,
+      b.totalAmount,
+      b.currency,
+      b.paymentStatus,
+      b.createdAt,
+    ]),
+  );
 }
 
 /** The booking if `user` may see it, else 404 (staff can't tell another hotel's booking exists). */

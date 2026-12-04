@@ -45,7 +45,8 @@ apps/
         hooks.ts         #   TanStack Query hooks + key factory (e.g. hotelKeys.list(), authKeys.me())
         components/      #   feature UI (e.g. hotel-list.tsx, login-form.tsx, require-auth.tsx)
       lib/               # api.ts — axios client: request(schema, config) unwraps { data } and throws ApiError;
-                         # form-errors.ts — applyServerFieldErrors (server fieldErrors → react-hook-form setError)
+                         # form-errors.ts — applyServerFieldErrors (server fieldErrors → react-hook-form setError);
+                         # web-admin also has requestFile (Blob, for downloads) + download.ts saveFile
     components.json      # shadcn config — aliases point to @booking/ui
   web-admin/             # back-office — same layout as web, except: app/login/ is public and every other page
                          # lives in app/(protected)/ (layout = RequireAuth + AdminShell); no register page;
@@ -85,7 +86,9 @@ apps/
                          # admin-hotel.service.ts — admin hotel list/detail/writes, all writes return AdminHotel,
                          # admin-room-type.service.ts — room types + rooms, all writes return AdminRoomType,
                          # admin-rate-period.service.ts — overlap pre-check → 409, rate_periods_no_overlap backstop,
-                         # admin-booking.service.ts — list/detail, check-in/out, cancel + refund, move room (each one
+                         # admin-booking.service.ts — list/detail, CSV export (GET /api/admin/bookings/export = the list's
+                         # filters, ≤ ADMIN_BOOKING_EXPORT_MAX rows, the ONLY endpoint without the { data } envelope —
+                         # lib/csv.ts toCsv: BOM + formula-injection guard), check-in/out, cancel + refund, move room (each one
                          # conditional updateMany; checked in = CONFIRMED + checkedInAt, there is no CHECKED_IN status),
                          # admin-dashboard.service.ts — today lists, occupancy + revenue per stayed night (CONFIRMED/COMPLETED),
                          # amenity.service.ts assertAmenityScope — the DB doesn't check amenity scope,

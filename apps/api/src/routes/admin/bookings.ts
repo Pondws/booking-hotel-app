@@ -1,5 +1,6 @@
 import { Router } from "express";
 import {
+  adminBookingExportQuerySchema,
   adminBookingListQuerySchema,
   bookingCodeParamsSchema,
   cancelBookingInputSchema,
@@ -9,6 +10,7 @@ import {
   cancelBooking,
   checkIn,
   checkOut,
+  exportBookings,
   getBooking,
   listBookings,
   listRoomOptions,
@@ -25,6 +27,8 @@ export const adminBookingsRouter = Router();
 const params = { params: bookingCodeParamsSchema };
 
 adminBookingsRouter.get("/", validate({ query: adminBookingListQuerySchema }), listBookings);
+// Before "/:code": the list's filters, every match as a CSV file
+adminBookingsRouter.get("/export", validate({ query: adminBookingExportQuerySchema }), exportBookings);
 adminBookingsRouter.get("/:code", validate(params), getBooking);
 adminBookingsRouter.get("/:code/rooms", validate(params), listRoomOptions);
 adminBookingsRouter.post("/:code/check-in", validate(params), checkIn);
