@@ -13,6 +13,7 @@ import { prisma } from "../lib/prisma";
 import { isUniqueViolationOn } from "../lib/prisma-errors";
 import { assertHotelExists } from "./admin-hotel.service";
 import { assertAmenityScope } from "./amenity.service";
+import { assertStoredImages } from "./upload.service";
 import { recordAudit, roomLabel, roomSnapshot, roomTypeSnapshot } from "./audit.service";
 
 const adminRoomTypeSelect = {
@@ -138,6 +139,7 @@ export async function createRoomType(
   data: RoomTypeData,
 ): Promise<AdminRoomType> {
   await assertHotelExists(hotelId);
+  assertStoredImages(data.images.map((i) => i.url));
   await assertAmenityScope(data.amenityIds, "ROOM");
   const { name, description, capacity, basePrice, images, amenityIds } = data;
   const id = await prisma.$transaction(async (tx) => {
@@ -162,6 +164,10 @@ export async function saveRoomType(
   data: RoomTypeData,
 ): Promise<AdminRoomType> {
   const before = await getRoomType(hotelId, roomTypeId);
+  assertStoredImages(
+    data.images.map((i) => i.url),
+    before.images.map((i) => i.url),
+  );
   await assertAmenityScope(data.amenityIds, "ROOM");
   const { name, description, capacity, basePrice, images, amenityIds } = data;
   await prisma.$transaction([

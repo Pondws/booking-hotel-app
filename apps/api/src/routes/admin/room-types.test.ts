@@ -21,6 +21,9 @@ import {
 } from "../../test/catalog-fixtures";
 
 const LABEL = "admin-room-types";
+// Tests use local storage: an uploaded file's URL is <API origin>/uploads/<key>
+const STORED_A = "http://localhost:8000/uploads/room-types/a.jpg";
+const STORED_B = "http://localhost:8000/uploads/room-types/b.jpg";
 
 describe("admin room types + rooms API", () => {
   let mine: CatalogFixture;
@@ -151,7 +154,7 @@ describe("admin room types + rooms API", () => {
         "post",
         base(mine),
         input({
-          images: [{ url: "https://example.com/a.jpg", alt: "Bed" }, { url: "https://example.com/b.jpg" }],
+          images: [{ url: STORED_A, alt: "Bed" }, { url: STORED_B }],
           amenityIds: [aircon],
         }),
       );
@@ -161,8 +164,8 @@ describe("admin room types + rooms API", () => {
       assert.equal(rt.isActive, true);
       assert.equal(rt.deletable, true);
       assert.deepEqual(rt.images.map((i) => [i.url, i.alt]), [
-        ["https://example.com/a.jpg", "Bed"],
-        ["https://example.com/b.jpg", null],
+        [STORED_A, "Bed"],
+        [STORED_B, null],
       ]);
       assert.deepEqual(rt.amenities.map((a) => a.id), [aircon]);
 
@@ -174,7 +177,7 @@ describe("admin room types + rooms API", () => {
           description: "",
           capacity: 3,
           basePrice: 1999.99,
-          images: [{ url: "https://example.com/b.jpg" }],
+          images: [{ url: STORED_B }],
           amenityIds: [],
         }),
       );
@@ -184,8 +187,34 @@ describe("admin room types + rooms API", () => {
       assert.equal(after.description, null);
       assert.equal(after.capacity, 3);
       assert.equal(after.basePrice, 1999.99);
-      assert.deepEqual(after.images.map((i) => i.url), ["https://example.com/b.jpg"]);
+      assert.deepEqual(after.images.map((i) => i.url), [STORED_B]);
       assert.deepEqual(after.amenities, []);
+    });
+
+    test("images must be uploaded: a link to another site → 400; one the row already has stays allowed", async () => {
+      const linked = await send("post", base(mine), input({ images: [{ url: "https://example.com/a.jpg" }] }));
+      assert.equal(linked.status, 400);
+      assert.equal(linked.body.error.message, "Images must be uploaded, not linked");
+
+      const created = await send("post", base(mine), input({ name: "Legacy", images: [] }));
+      assert.equal(created.status, 201);
+      const rt = adminRoomTypeSchema.parse(created.body.data);
+      // Saved before the rule existed
+      await prisma.roomTypeImage.create({ data: { roomTypeId: rt.id, url: "https://legacy.test/old.jpg" } });
+
+      const kept = await send(
+        "put",
+        `${base(mine)}/${rt.id}`,
+        input({ name: "Legacy", images: [{ url: "https://legacy.test/old.jpg" }, { url: STORED_A }] }),
+      );
+      assert.equal(kept.status, 200);
+
+      const added = await send(
+        "put",
+        `${base(mine)}/${rt.id}`,
+        input({ name: "Legacy", images: [{ url: "https://legacy.test/old.jpg" }, { url: "https://example.com/new.jpg" }] }),
+      );
+      assert.equal(added.status, 400);
     });
 
     test("a HOTEL amenity → 400 on amenityIds and nothing is saved", async () => {

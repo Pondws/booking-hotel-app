@@ -139,8 +139,9 @@ describe("admin hotels read API", () => {
 
   describe("writes", () => {
     let w: CatalogFixture;
-    const A = "https://example.com/a.jpg";
-    const B = "https://example.com/b.jpg";
+    // Tests use local storage: an uploaded file's URL is <API origin>/uploads/<key>
+    const A = "http://localhost:8000/uploads/hotels/a.jpg";
+    const B = "http://localhost:8000/uploads/hotels/b.jpg";
     const send = (method: "patch" | "put", path: string, body: unknown, cookie = staffCookie) =>
       request(app)[method](path).set("Cookie", cookie).send(body as object);
     const amenityId = async (code: string) =>
@@ -201,8 +202,22 @@ describe("admin hotels read API", () => {
     test("PUT images rejects duplicates and more than 20", async () => {
       const url = `/api/admin/hotels/${w.hotelId}/images`;
       assert.equal((await send("put", url, { images: [{ url: A }, { url: A }] })).status, 400);
-      const many = Array.from({ length: 21 }, (_, i) => ({ url: `https://example.com/${i}.jpg` }));
+      const many = Array.from({ length: 21 }, (_, i) => ({ url: `http://localhost:8000/uploads/hotels/${i}.jpg` }));
       assert.equal((await send("put", url, { images: many })).status, 400);
+    });
+
+    test("PUT images rejects a link to another site, keeps one the hotel already has", async () => {
+      const url = `/api/admin/hotels/${w.hotelId}/images`;
+      const linked = await send("put", url, { images: [{ url: "https://example.com/x.jpg" }] });
+      assert.equal(linked.status, 400);
+      assert.equal(linked.body.error.message, "Images must be uploaded, not linked");
+
+      // Saved before the rule existed
+      await send("put", url, { images: [] });
+      await prisma.hotelImage.create({ data: { hotelId: w.hotelId, url: "https://legacy.test/old.jpg" } });
+      const kept = await send("put", url, { images: [{ url: "https://legacy.test/old.jpg" }, { url: A }] });
+      assert.equal(kept.status, 200);
+      await send("put", url, { images: [] });
     });
 
     test("PUT images on an unassigned hotel as staff → 403, nothing changed", async () => {
@@ -390,6 +405,14 @@ describe("admin hotels read API", () => {
         });
         assert.equal(res.status, 400);
         assert.ok(res.body.error.details.fieldErrors.amenityIds);
+        assert.equal(await prisma.hotel.count({ where: { name } }), 0);
+      });
+
+      test("a linked (not uploaded) image → 400 and no hotel is created", async () => {
+        const name = `Cat Test ${LABEL} Linked`;
+        const res = await post({ name, city: w.city, address: "1 New Road", images: [{ url: "https://example.com/a.jpg" }] });
+        assert.equal(res.status, 400);
+        assert.equal(res.body.error.message, "Images must be uploaded, not linked");
         assert.equal(await prisma.hotel.count({ where: { name } }), 0);
       });
     });

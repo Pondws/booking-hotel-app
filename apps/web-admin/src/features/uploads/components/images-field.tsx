@@ -1,7 +1,7 @@
 "use client";
 
 import { useFieldArray, useFormContext, useWatch } from "react-hook-form";
-import { ArrowDown, ArrowUp, Plus, X } from "lucide-react";
+import { ArrowDown, ArrowUp, X } from "lucide-react";
 import type { ImageFolder } from "@booking/shared";
 import { Button } from "@booking/ui/components/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@booking/ui/components/card";
@@ -17,7 +17,8 @@ const MAX_IMAGES = 20;
 type ImagesForm = { images: { url: string; alt?: string }[] };
 
 /**
- * Ordered image list (upload or URL, ↑/↓ reorder) — must be rendered inside a `FormProvider`.
+ * Ordered image list (upload only — the API rejects links to other sites; ↑/↓ reorder) — must be rendered
+ * inside a `FormProvider`.
  * `folder` = the storage folder uploads go to (one per feature).
  */
 export function ImagesSection({ folder }: { folder: ImageFolder }) {
@@ -50,7 +51,7 @@ export function ImagesSection({ folder }: { folder: ImageFolder }) {
                 <li key={field.id} className="flex flex-col gap-3 rounded-lg border p-3 sm:flex-row">
                   <div className="aspect-[4/3] w-full shrink-0 overflow-hidden rounded-md bg-muted sm:w-32">
                     {preview && (
-                      // Arbitrary admin-entered URLs: next/image would need every host allow-listed
+                      // Back-office thumbnail of an uploaded file: no need for next/image optimization here
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
                         src={preview}
@@ -59,15 +60,10 @@ export function ImagesSection({ folder }: { folder: ImageFolder }) {
                       />
                     )}
                   </div>
-                  <div className="grid flex-1 gap-3">
-                    <Field id={`image-${index}-url`} label={`URL รูปภาพที่ ${n}`} error={rowErrors?.url?.message}>
-                      <Input
-                        id={`image-${index}-url`}
-                        type="url"
-                        aria-invalid={!!rowErrors?.url}
-                        {...register(`images.${index}.url`)}
-                      />
-                    </Field>
+                  <div className="grid flex-1 content-start gap-3">
+                    {rowErrors?.url?.message && (
+                      <p className="text-sm text-destructive">{rowErrors.url.message}</p>
+                    )}
                     <Field
                       id={`image-${index}-alt`}
                       label={`ข้อความแทนรูปภาพที่ ${n}`}
@@ -142,15 +138,6 @@ export function ImagesSection({ folder }: { folder: ImageFolder }) {
             {formErrorMessage(upload.error)}
           </p>
         )}
-        <Button
-          type="button"
-          variant="outline"
-          disabled={remaining <= 0}
-          onClick={() => append({ url: "", alt: "" })}
-        >
-          <Plus className="size-4" aria-hidden />
-          เพิ่ม URL รูปภาพ
-        </Button>
       </CardContent>
     </Card>
   );

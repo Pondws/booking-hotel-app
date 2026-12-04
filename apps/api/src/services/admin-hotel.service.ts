@@ -15,6 +15,7 @@ import { prisma } from "../lib/prisma";
 import { imageOrder } from "../lib/image-order";
 import { assertAmenityScope } from "./amenity.service";
 import { hotelSnapshot, recordAudit } from "./audit.service";
+import { assertStoredImages } from "./upload.service";
 
 export const adminHotelSelect = {
   id: true,
@@ -150,6 +151,10 @@ export async function replaceHotelImages(
   input: HotelImagesInput,
 ): Promise<AdminHotel> {
   const before = await getAdminHotel(hotelId);
+  assertStoredImages(
+    input.images.map((i) => i.url),
+    before.images.map((i) => i.url),
+  );
   await prisma.$transaction([
     prisma.hotelImage.deleteMany({ where: { hotelId } }),
     prisma.hotelImage.createMany({
@@ -192,6 +197,10 @@ export async function saveHotelContent(
   data: HotelContentData,
 ): Promise<AdminHotel> {
   const before = await getAdminHotel(hotelId);
+  assertStoredImages(
+    data.images.map((i) => i.url),
+    before.images.map((i) => i.url),
+  );
   await assertHotelAmenityIds(data.amenityIds);
   const { name, city, address, description, checkInTime, checkOutTime, images, amenityIds } = data;
   await prisma.$transaction([

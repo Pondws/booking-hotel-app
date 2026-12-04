@@ -523,6 +523,12 @@ Claude ตรวจและแก้เองทั้งหมด: เปิ�
   - [x] แยกโฟลเดอร์ตาม feature แทนตามเดือน: `hotels/<uuid>.png`, `room-types/<uuid>.png` — `?folder=` บน
         `POST /api/admin/uploads/images` (บังคับ, `IMAGE_FOLDERS` ใน `@booking/shared`); `local` ก็ใช้โฟลเดอร์เดียวกันใน `uploads/`;
         รูปเก่าที่ root ใช้ได้ต่อ
+  - [x] ใช้เฉพาะรูปที่อัปโหลดขึ้น Supabase (ผู้ใช้ตัดสิน 2026-12-04, branch `feat/supabase-only-images`): seed ไม่สร้างรูป
+        (เลิกใช้ picsum.photos — โรงแรม / ห้องที่ seed ใหม่ไม่มีรูปจนกว่าจะอัปโหลดใน web-admin); ฟอร์ม web-admin เหลือแค่อัปโหลด
+        (เอาช่อง URL ออก); API ตอบ 400 "Images must be uploaded, not linked" ถ้ารูปของโรงแรม / ประเภทห้องไม่ได้อยู่ใน storage
+        (`assertStoredImages`; URL ที่แถวมีอยู่แล้วยังผ่าน เพื่อไม่ให้รูปเก่าบล็อกการแก้ฟอร์ม); web `next.config` อนุญาตแค่
+        `*.supabase.co`. `local` เหลือไว้สำหรับ test / CI เท่านั้น. รูป seed เดิมใน DB dev ย้ายเข้า Supabase แล้ว (script ครั้งเดียว
+        ไม่ได้ merge)
 - [ ] อีเมลแจ้งเตือนเมื่อยืนยันหรือยกเลิกการจอง ⚠️ ต้องใช้ service ใหม่ ต้องถามก่อน
 - [ ] Deployment:
   - [x] Docker image ของ api (branch `feat/api-dockerfile`): `apps/api/Dockerfile` (build จาก root), tsup รวมทุก dependency

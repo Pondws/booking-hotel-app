@@ -41,3 +41,16 @@ export async function saveImage(
 
   return getImageStorage().save(`${folder}/${randomUUID()}${format.ext}`, body, type);
 }
+
+/**
+ * Hotel and room type images must be files uploaded into our storage (`POST /api/admin/uploads/images`), not
+ * links to other sites. `current` = the URLs the row already has: those stay accepted, so an image saved
+ * before this rule doesn't block editing the rest of the form.
+ */
+export function assertStoredImages(urls: string[], current: string[] = []): void {
+  const storage = getImageStorage();
+  const kept = new Set(current);
+  if (urls.some((url) => !kept.has(url) && storage.keyOf(url) === null)) {
+    throw invalid("Images must be uploaded, not linked");
+  }
+}

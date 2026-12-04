@@ -19,6 +19,7 @@ import { toSlug, withSuffix } from "../lib/slug";
 import { assertHotelAmenityIds, auditHotel } from "./admin-hotel.service";
 import { availableRoomCounts, blockingBookingWhere } from "./availability.service";
 import { isPromoCodeValid, quoteStays } from "./pricing.service";
+import { assertStoredImages } from "./upload.service";
 
 export type { Hotel };
 
@@ -300,6 +301,7 @@ async function nextSlug(name: string): Promise<string> {
 /** Creates the hotel with its ordered images and hotel amenities in one statement (all or nothing). */
 export async function createHotel(actor: PublicUser, input: CreateHotelData): Promise<AdminHotel> {
   const { images, amenityIds, ...details } = input;
+  assertStoredImages(images.map((i) => i.url));
   await assertHotelAmenityIds(amenityIds);
   const create = async () =>
     prisma.hotel.create({
