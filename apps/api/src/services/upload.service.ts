@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
-import { IMAGE_UPLOAD_TYPES, type ImageFolder, type ImageUploadType } from "@booking/shared";
+import { IMAGE_UPLOAD_MAX_BYTES, IMAGE_UPLOAD_TYPES, type ImageFolder, type ImageUploadType } from "@booking/shared";
 import { AppError } from "../lib/app-error";
-import { getImageStorage } from "../lib/storage";
+import { getImageStorage, type ImageStorage } from "../lib/storage";
 
 const FORMATS: Record<ImageUploadType, { ext: string; matches: (b: Buffer) => boolean }> = {
   "image/jpeg": { ext: ".jpg", matches: (b) => b.length >= 3 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff },
@@ -32,12 +32,14 @@ export async function saveImage(
   body: unknown,
   contentType: string | undefined,
   folder: ImageFolder,
+  storage: ImageStorage = getImageStorage(),
 ): Promise<string> {
   const type = contentType?.split(";")[0]?.trim().toLowerCase() ?? "";
   if (!isImageUploadType(type)) throw invalid("Upload a JPEG, PNG or WebP image");
   if (!Buffer.isBuffer(body) || body.length === 0) throw invalid("The file is empty");
+  if (body.length > IMAGE_UPLOAD_MAX_BYTES) throw invalid("The file is too large");
   const format = FORMATS[type];
   if (!format.matches(body)) throw invalid("The file isn't a valid image of that type");
 
-  return getImageStorage().save(`${folder}/${randomUUID()}${format.ext}`, body, type);
+  return storage.save(`${folder}/${randomUUID()}${format.ext}`, body, type);
 }

@@ -515,6 +515,11 @@ Claude ตรวจและแก้เองทั้งหมด: เปิ�
         (`keyOf`) ไม่สน host; ใช้ได้ทั้ง `local` และ `supabase` (`list` / `remove` ผ่าน REST); ไม่เปลี่ยน schema / ไม่เพิ่ม
         dependency. ลองกับ bucket dev จริงแล้ว (2026-12-04): list แยก in-use ถูกต้อง, remove ลบได้. ถ้าภายหลังมีตารางอื่นเก็บ URL รูป
         ต้องเพิ่มใน `deleteOrphanImages` ด้วย ไม่งั้นรูปจะถูกลบ
+  - [x] ย้ายรูปทั้งหมดไป Supabase (ผู้ใช้ขอ 2026-12-04, branch `feat/import-images-to-storage`): `npm run images:import`
+        (`image-import.service.ts`) ดาวน์โหลดรูปที่อยู่นอก storage (รูป seed จาก picsum.photos) ผ่านด่านตรวจเดียวกับการอัปโหลด
+        แล้วเก็บใน `hotels/` / `room-types/` และแก้ URL ในแถว; รันซ้ำได้ (ข้ามแถวที่อยู่ใน storage แล้ว); `db:seed` เรียกต่อท้ายให้เอง
+        — ข้ามเมื่อ `STORAGE_PROVIDER=local` (CI / test ยังเป็น picsum จึงเก็บ `picsum.photos` ไว้ใน `next.config`).
+        รันกับ DB dev แล้ว: 14 แถว, ไม่เหลือ URL picsum
   - [x] แยก environment (ผู้ใช้เลือก 2026-12-04, best practice): หนึ่ง Supabase project ต่อ env (key + ฐานข้อมูลแยกกัน) —
         dev = project ที่มีอยู่ (`STORAGE_PROVIDER=supabase` บนเครื่อง dev; test ยังใช้ `local`); staging และ production ยังไม่มี
         สร้างคนละ project ตอน deploy (ข้อ #12). bucket ชื่อเดียวกันทุก env: `images` (Public); แยก bucket ตามสิทธิ์การเข้าถึง

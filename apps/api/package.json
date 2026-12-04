@@ -11,7 +11,8 @@
     "prisma:migrate": "prisma migrate dev",
     "prisma:generate": "prisma generate",
     "prisma:studio": "prisma studio",
-    "seed": "prisma db seed",
+    "seed": "prisma db seed && npm run images:import",
+    "images:import": "tsx --env-file=.env prisma/import-images.ts",
     "test": "tsx --env-file=.env --env-file=.env.test --test \"src/**/*.test.ts\"",
     "db:check": "docker exec -i booking-hotel-postgres psql -U postgres -d booking_hotel -v ON_ERROR_STOP=1 -f - < prisma/checks/constraints.sql",
     "postinstall": "prisma generate"

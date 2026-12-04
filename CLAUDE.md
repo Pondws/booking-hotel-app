@@ -95,6 +95,8 @@ apps/
                          # started from index.ts every MAINTENANCE_INTERVAL_MS; reads still expire lazily too,
                          # image-cleanup.service.ts — deleteOrphanImages (files > 24 h old that no HotelImage /
                          # RoomTypeImage URL points at; every IMAGE_CLEANUP_INTERVAL_MS — the ONLY code that deletes files),
+                         # image-import.service.ts — importExternalImages (copies outside image URLs, e.g. the seed's
+                         # picsum.photos, into storage and repoints the rows; supabase only; `npm run images:import`),
                          # password-reset.service.ts — forgot/reset (hashed one-time token; always 204; customers
                          # only; reset signs out every session),
                          # support.service.ts — customer requests per own booking + admin inbox (resolve = one
@@ -162,7 +164,8 @@ npm run dev:admin                 # web-admin only (http://localhost:3001)
 npm run dev:api                   # api only       (http://localhost:8000)
 npm run db:migrate -- --name <x>  # create + apply migration (prisma migrate dev)
 npm run db:generate               # regenerate Prisma client
-npm run db:seed                   # seed (prisma/seed.ts)
+npm run db:seed                   # seed (prisma/seed.ts), then images:import
+npm run images:import             # copy picsum seed images into Supabase + repoint rows (skipped when STORAGE_PROVIDER=local)
 npm run db:studio                 # browse DB
 npm run ui:add -- <component...>  # add shadcn component into packages/ui (don't use `npx shadcn add` directly)
 npm run lint && npm run typecheck # must pass before finishing a task
