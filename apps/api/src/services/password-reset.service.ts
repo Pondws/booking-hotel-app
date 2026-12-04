@@ -43,18 +43,23 @@ export async function requestPasswordReset(input: ForgotPasswordData, now: Date 
       select: { id: true },
     }),
   ]);
-  await getMailer().send({
-    to: user.email,
-    subject: "ตั้งรหัสผ่านใหม่ · Booking Hotel",
-    text: [
-      `สวัสดีคุณ ${user.name}`,
-      "",
-      `กดลิงก์นี้เพื่อตั้งรหัสผ่านใหม่ (ใช้ได้ครั้งเดียว ภายใน ${PASSWORD_RESET_MINUTES} นาที):`,
-      resetUrl(token),
-      "",
-      "ถ้าคุณไม่ได้ขอเปลี่ยนรหัสผ่าน ไม่ต้องทำอะไร รหัสผ่านเดิมยังใช้ได้",
-    ].join("\n"),
-  });
+  try {
+    await getMailer().send({
+      to: user.email,
+      subject: "ตั้งรหัสผ่านใหม่ · Booking Hotel",
+      text: [
+        `สวัสดีคุณ ${user.name}`,
+        "",
+        `กดลิงก์นี้เพื่อตั้งรหัสผ่านใหม่ (ใช้ได้ครั้งเดียว ภายใน ${PASSWORD_RESET_MINUTES} นาที):`,
+        resetUrl(token),
+        "",
+        "ถ้าคุณไม่ได้ขอเปลี่ยนรหัสผ่าน ไม่ต้องทำอะไร รหัสผ่านเดิมยังใช้ได้",
+      ].join("\n"),
+    });
+  } catch (err) {
+    // Swallowed: an error answer only for existing accounts would tell who has one. The customer can ask again.
+    console.error(`[mail] password reset email not sent: ${err instanceof Error ? err.message : "unknown error"}`);
+  }
 }
 
 /**

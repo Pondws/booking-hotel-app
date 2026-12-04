@@ -4,6 +4,7 @@ import { toMinorUnits } from "../lib/money";
 import { getPaymentProvider, type PaymentProvider } from "../lib/payments";
 import { prisma } from "../lib/prisma";
 import { isUniqueViolationOnIndex } from "../lib/prisma-errors";
+import { sendBookingConfirmedEmail } from "./booking-email.service";
 import { expireLapsedHolds, getMyBooking } from "./booking.service";
 
 export type SettleOutcome = "SUCCEEDED" | "FAILED";
@@ -64,7 +65,12 @@ export async function settlePayment(
     });
     return confirmed.count === 1 ? ("confirmed" as const) : ("refund" as const);
   });
-  if (settled === "failed" || settled === "confirmed") return settled;
+  if (settled === "confirmed") {
+    // Exactly once: only the settler whose conditional update confirmed the booking gets here
+    await sendBookingConfirmedEmail(bookingCode);
+    return settled;
+  }
+  if (settled === "failed") return settled;
 
   if (settled === "lost") {
     if (outcome !== "SUCCEEDED") return "noop";

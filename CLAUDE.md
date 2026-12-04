@@ -98,7 +98,9 @@ apps/
                          # started from index.ts every MAINTENANCE_INTERVAL_MS; reads still expire lazily too,
                          # image-cleanup.service.ts — deleteOrphanImages (files > 24 h old that no HotelImage /
                          # RoomTypeImage URL points at; every IMAGE_CLEANUP_INTERVAL_MS — the ONLY code that deletes files),
-                         # password-reset.service.ts — forgot/reset (hashed one-time token; always 204; customers
+                         # booking-email.service.ts — confirmed (from settlePayment, once) / cancelled (paid bookings only,
+                         # after the refund attempt) emails to guestEmail, Thai text; never throws (logs code + reason),
+                         # password-reset.service.ts — forgot/reset (hashed one-time token; always 204, even if the email fails; customers
                          # only; reset signs out every session),
                          # support.service.ts — customer requests per own booking + admin inbox (resolve = one
                          # conditional updateMany; STAFF scoped to their hotels),
@@ -109,7 +111,7 @@ apps/
       lib/               # prisma.ts (single client, PrismaPg adapter, global omit of passwordHash), app-error.ts,
                          # http.ts (ok, noContent), prisma-errors.ts (isUniqueViolationOn), password.ts (scrypt),
                          # session-token.ts, cookies.ts (sid / admin_sid), cors-policy.ts, slug.ts,
-                         # mailer.ts (getMailer(); ConsoleMailer only — no provider yet, PLAN.md Phase 10),
+                         # mailer.ts (getMailer() by MAIL_PROVIDER: ConsoleMailer | ResendMailer = REST via fetch, no SDK),
                          # dates.ts (@db.Date ↔ YYYY-MM-DD — only way to convert), stay-pricing.ts (priceNights, Decimal),
                          # money.ts (toMinorUnits, toPrice), night-split.ts (splitAcrossNights), image-order.ts (imageOrder), interval-job.ts (startIntervalJob — in-process timer, no overlap), payments/ (PaymentProvider; StripeProvider, MockProvider; getPaymentProvider()),
                          # storage/ (ImageStorage; LocalStorage, SupabaseStorage = REST via fetch, no SDK; getImageStorage();
@@ -150,6 +152,8 @@ DESIGN.md                # FE design rules: tokens, component usage, loading/err
   `SUPABASE_URL`, `SUPABASE_SECRET_KEY` (server only) required for `supabase`, `SUPABASE_STORAGE_BUCKET` (`images`; same name in every
   environment — one Supabase project per environment: dev, later staging + production),
   `MAINTENANCE_INTERVAL_MS` (60000; in-process job that expires lapsed holds + deletes expired sessions/reset tokens; 0 = off),
+  `MAIL_PROVIDER` (`console` default — printed; `.env.test` forces it | `resend`) + `RESEND_API_KEY` (`re_…`, server only) +
+  `MAIL_FROM` (a sender on a domain verified in Resend) required for `resend`,
   `IMAGE_CLEANUP_INTERVAL_MS` (3600000; deletes unused uploaded images older than 24 h; 0 = off),
   `STRIPE_SECRET_KEY` (`sk_…`) + `STRIPE_WEBHOOK_SECRET` (`whsec_…`, from `stripe listen`) required for `stripe`
 - `apps/api/.env.test` (committed, no secrets): overrides loaded after `.env` by `npm test` (e.g. a high rate limit,

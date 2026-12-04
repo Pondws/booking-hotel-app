@@ -49,7 +49,21 @@ const envSchema = z.object({
   // Secret / service_role key: server only, never NEXT_PUBLIC_*.
   SUPABASE_SECRET_KEY: z.string().optional(),
   SUPABASE_STORAGE_BUCKET: z.string().min(1).default("images"),
+  // Email: `console` = printed to the terminal (dev / tests); `resend` = sent through Resend's REST API.
+  MAIL_PROVIDER: z.enum(["console", "resend"]).default("console"),
+  // Secret: server only. Resend → API Keys (re_…), "Sending access" is enough.
+  RESEND_API_KEY: z.string().optional(),
+  // Sender, e.g. "Booking Hotel <noreply@your-domain.com>" (a domain verified in Resend).
+  MAIL_FROM: z.string().optional(),
 }).superRefine((v, ctx) => {
+  if (v.MAIL_PROVIDER === "resend") {
+    if (!v.RESEND_API_KEY?.startsWith("re_")) {
+      ctx.addIssue({ code: "custom", path: ["RESEND_API_KEY"], message: "RESEND_API_KEY (re_…) is required" });
+    }
+    if (!v.MAIL_FROM) {
+      ctx.addIssue({ code: "custom", path: ["MAIL_FROM"], message: "MAIL_FROM is required" });
+    }
+  }
   if (v.STORAGE_PROVIDER === "supabase") {
     if (!v.SUPABASE_URL) {
       ctx.addIssue({ code: "custom", path: ["SUPABASE_URL"], message: "SUPABASE_URL is required" });

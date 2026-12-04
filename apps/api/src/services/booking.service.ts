@@ -20,6 +20,7 @@ import { getPaymentProvider, type PaymentProvider } from "../lib/payments";
 import { prisma } from "../lib/prisma";
 import { isExclusionViolation, isUniqueViolationOn, isWriteConflict } from "../lib/prisma-errors";
 import { blockingBookingWhere } from "./availability.service";
+import { sendBookingCancelledEmail } from "./booking-email.service";
 import { releaseBookingPayment } from "./payment.service";
 import { isPromoCodeValid, quoteStay } from "./pricing.service";
 import { pointsBalance } from "./rewards.service";
@@ -332,5 +333,6 @@ export async function cancelMyBooking(
     throw new AppError(409, "CONFLICT", "This booking can't be cancelled");
   }
   await releaseBookingPayment(code, now, opts.provider ?? getPaymentProvider());
+  await sendBookingCancelledEmail(code);
   return findMyBooking(user.id, code, now);
 }
