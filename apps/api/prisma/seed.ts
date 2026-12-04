@@ -163,20 +163,13 @@ async function main() {
         city: h.city,
         address: h.address,
         description: h.description,
-        images: {
-          create: [1, 2].map((n) => ({
-            url: `https://picsum.photos/seed/${slug}-${n}/800/600`,
-            alt: h.name,
-            sortOrder: n - 1,
-          })),
-        },
+        // No images: every image is uploaded through web-admin into storage (Supabase)
         amenities: { create: h.amenities.map((code) => ({ amenityId: amenityId(code) })) },
       },
     });
     hotelIds.set(h.name, hotel.id);
 
     for (const rt of h.roomTypes) {
-      const rtSlug = toSlug(`${h.name} ${rt.name}`);
       const roomType = await prisma.roomType.create({
         data: {
           hotelId: hotel.id,
@@ -184,13 +177,6 @@ async function main() {
           description: rt.description,
           capacity: rt.capacity,
           basePrice: rt.basePrice,
-          images: {
-            create: [1, 2].map((n) => ({
-              url: `https://picsum.photos/seed/${rtSlug}-${n}/800/600`,
-              alt: rt.name,
-              sortOrder: n - 1,
-            })),
-          },
           amenities: { create: rt.amenities.map((code) => ({ amenityId: amenityId(code) })) },
           rooms: { create: rt.rooms.map((number) => ({ number })) },
         },

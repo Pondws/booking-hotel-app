@@ -140,7 +140,10 @@ DESIGN.md                # FE design rules: tokens, component usage, loading/err
   all /api/*, `REQUEST_LOG` (true; false in .env.test), `TRUST_PROXY` (reverse-proxy hop count, 0 locally — never `true`),
   `PAYMENT_PROVIDER` (`stripe` default | `mock` — rejected in production; use `mock` locally without keys),
   `UPLOAD_DIR` (`uploads`, git-ignored; uploaded images, served at `/uploads/*`),
-  `STORAGE_PROVIDER` (`local` default = UPLOAD_DIR | `supabase` = public bucket; `.env.test` forces `local`) +
+  `STORAGE_PROVIDER` (`supabase` = public bucket — dev + deployments; `local` default = UPLOAD_DIR, tests/CI only,
+  `.env.test` forces it). Images are uploads only: the API rejects hotel / room type image URLs outside storage
+  (`assertStoredImages` in upload.service; URLs a row already has stay allowed), the seed creates no images, and
+  web `next.config` allows only `*.supabase.co` +
   `SUPABASE_URL`, `SUPABASE_SECRET_KEY` (server only) required for `supabase`, `SUPABASE_STORAGE_BUCKET` (`images`; same name in every
   environment — one Supabase project per environment: dev, later staging + production),
   `MAINTENANCE_INTERVAL_MS` (60000; in-process job that expires lapsed holds + deletes expired sessions/reset tokens; 0 = off),
