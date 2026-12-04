@@ -1,4 +1,12 @@
-import type { AdminBookingListQuery, BookingCodeParams, CancelBookingData, MoveBookingRoomInput } from "@booking/shared";
+import {
+  BOOKING_TZ,
+  todayIn,
+  type AdminBookingExportQuery,
+  type AdminBookingListQuery,
+  type BookingCodeParams,
+  type CancelBookingData,
+  type MoveBookingRoomInput,
+} from "@booking/shared";
 import type { Request, Response } from "express";
 import { ok } from "../lib/http";
 import * as adminBookingService from "../services/admin-booking.service";
@@ -10,6 +18,19 @@ type CodeRes = Response<unknown, { params: BookingCodeParams }>;
 
 export async function listBookings(req: Request, res: Response<unknown, { query: AdminBookingListQuery }>) {
   ok(res, await adminBookingService.listAdminBookings(currentUser(req), res.locals.query));
+}
+
+/** A file download, so the one admin endpoint that answers without the `{ data }` envelope. */
+export async function exportBookings(req: Request, res: Response<unknown, { query: AdminBookingExportQuery }>) {
+  const now = new Date();
+  const csv = await adminBookingService.exportAdminBookingsCsv(currentUser(req), res.locals.query, now);
+  res
+    .status(200)
+    .type("text/csv; charset=utf-8")
+    .attachment(`bookings-${todayIn(BOOKING_TZ, now)}.csv`)
+    // Guest names and emails: never cache
+    .set("Cache-Control", "no-store")
+    .send(csv);
 }
 
 export async function getBooking(req: Request, res: CodeRes) {

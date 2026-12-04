@@ -58,6 +58,8 @@ const EXACT: Record<string, string> = {
   "The file isn't a valid image of that type": "ไฟล์ไม่ใช่รูปภาพที่ถูกต้องตามประเภท",
   "Couldn't store the image, try again": "บันทึกรูปภาพไม่สำเร็จ กรุณาลองใหม่อีกครั้ง",
   "Images must be uploaded, not linked": "รูปภาพต้องอัปโหลดเข้าระบบ ใช้ลิงก์จากเว็บอื่นไม่ได้",
+  "Too many bookings to export, narrow the filters":
+    "การจองมากเกินกว่าจะส่งออกได้ในครั้งเดียว กรุณาจำกัดตัวกรอง เช่น เลือกช่วงวันที่ทีละเดือน",
   "These dates overlap another rate period": "วันที่ทับซ้อนกับช่วงราคาอื่น",
   // Promotions
   "Use 3–30 letters or digits": "ใช้ตัวอักษรภาษาอังกฤษหรือตัวเลข 3–30 ตัว",

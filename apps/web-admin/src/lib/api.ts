@@ -23,11 +23,21 @@ const instance = axios.create({
   headers: { "Content-Type": "application/json", Accept: "application/json" },
 });
 
-instance.interceptors.response.use(undefined, (error: unknown) => {
+/** A file request's error body arrives as a Blob: read it back into the JSON error envelope. */
+async function errorBody(data: unknown): Promise<unknown> {
+  if (!(data instanceof Blob)) return data;
+  try {
+    return JSON.parse(await data.text());
+  } catch {
+    return null;
+  }
+}
+
+instance.interceptors.response.use(undefined, async (error: unknown) => {
   if (!axios.isAxiosError(error)) throw error;
   const res = error.response;
   if (!res) throw new ApiError(0, "NETWORK_ERROR", "เชื่อมต่อเซิร์ฟเวอร์ไม่ได้");
-  const parsed = apiErrorSchema.safeParse(res.data);
+  const parsed = apiErrorSchema.safeParse(await errorBody(res.data));
   if (parsed.success) {
     const { code, message, details } = parsed.data.error;
     throw new ApiError(res.status, code, message, details);
@@ -51,6 +61,12 @@ export async function request<S extends z.ZodType>(
   const payload = schema.safeParse(envelope.data.data);
   if (!payload.success) throw unexpectedResponse(res.status, payload.error);
   return payload.data;
+}
+
+/** For file downloads (no `{ data }` envelope): the body as a Blob, bytes untouched (keeps a CSV's BOM). */
+export async function requestFile(config: AxiosRequestConfig): Promise<Blob> {
+  const res = await instance.request<Blob>({ ...config, responseType: "blob", headers: { Accept: "*/*" } });
+  return res.data;
 }
 
 /** For endpoints that reply 204 with no body (e.g. logout). */

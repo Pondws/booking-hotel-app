@@ -919,22 +919,34 @@ export type AdminBookingStatusFilter = (typeof ADMIN_BOOKING_STATUS_FILTERS)[num
 const blankToNull = (v: unknown) => (v === undefined || (typeof v === "string" && v.trim() === "") ? null : v);
 const blankToUndefined = (v: unknown) => (typeof v === "string" && v.trim() === "" ? undefined : v);
 
+const adminBookingFilterShape = {
+  hotelId: z.preprocess(blankToUndefined, z.string().min(1).max(64).optional()),
+  status: z.enum(ADMIN_BOOKING_STATUS_FILTERS).default("all"),
+  from: z.preprocess(blankToUndefined, isoDate.optional()),
+  to: z.preprocess(blankToUndefined, isoDate.optional()),
+  q: z.preprocess(blankToUndefined, z.string().trim().max(120).optional()),
+};
+
+const checkFilterRange = (v: { from?: string; to?: string }, ctx: z.RefinementCtx) => {
+  if (v.from !== undefined && v.to !== undefined && v.to < v.from) {
+    ctx.addIssue({ code: "custom", path: ["to"], message: "End date must be on or after the start date" });
+  }
+};
+
 export const adminBookingListQuerySchema = z
   .object({
-    hotelId: z.preprocess(blankToUndefined, z.string().min(1).max(64).optional()),
-    status: z.enum(ADMIN_BOOKING_STATUS_FILTERS).default("all"),
-    from: z.preprocess(blankToUndefined, isoDate.optional()),
-    to: z.preprocess(blankToUndefined, isoDate.optional()),
-    q: z.preprocess(blankToUndefined, z.string().trim().max(120).optional()),
+    ...adminBookingFilterShape,
     page: z.coerce.number().int().min(1).default(1),
     pageSize: z.coerce.number().int().min(1).max(50).default(20),
   })
-  .superRefine((v, ctx) => {
-    if (v.from !== undefined && v.to !== undefined && v.to < v.from) {
-      ctx.addIssue({ code: "custom", path: ["to"], message: "End date must be on or after the start date" });
-    }
-  });
+  .superRefine(checkFilterRange);
 export type AdminBookingListQuery = z.output<typeof adminBookingListQuerySchema>;
+
+/** `GET /api/admin/bookings/export` — the list's filters, every matching row (up to the max) as CSV. */
+export const adminBookingExportQuerySchema = z.object(adminBookingFilterShape).superRefine(checkFilterRange);
+export type AdminBookingExportQuery = z.output<typeof adminBookingExportQuerySchema>;
+/** More matching bookings than this → 400: narrow the filters (e.g. a date range per month). */
+export const ADMIN_BOOKING_EXPORT_MAX = 5000;
 
 export const adminBookingSummarySchema = z.object({
   code: z.string(),
