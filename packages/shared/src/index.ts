@@ -210,6 +210,15 @@ export const IMAGE_UPLOAD_TYPES = ["image/jpeg", "image/png", "image/webp"] as c
 export type ImageUploadType = (typeof IMAGE_UPLOAD_TYPES)[number];
 export const IMAGE_UPLOAD_MAX_BYTES = 5 * 1024 * 1024;
 
+/**
+ * Folder an upload is stored under (`?folder=` on the upload request) — one per feature that stores public images.
+ * Add a value when a new feature needs one; private files (e.g. staff photos) belong in a separate private bucket.
+ */
+export const IMAGE_FOLDERS = ["hotels", "room-types"] as const;
+export type ImageFolder = (typeof IMAGE_FOLDERS)[number];
+export const imageUploadQuerySchema = z.object({ folder: z.enum(IMAGE_FOLDERS) });
+export type ImageUploadQuery = z.output<typeof imageUploadQuerySchema>;
+
 export const uploadedImageSchema = z.object({ url: z.string() });
 export type UploadedImage = z.infer<typeof uploadedImageSchema>;
 

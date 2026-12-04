@@ -6,7 +6,10 @@ export type SupabaseStorageConfig = {
   url: string;
   /** Secret (service_role) key — server only; bypasses Storage RLS so the bucket needs no insert policy. */
   secretKey: string;
-  /** A *public* bucket: images are read straight from Supabase's CDN, never through this API. */
+  /**
+   * A *public* bucket (`images` — the same name in every environment; each environment has its own Supabase project):
+   * images are read straight from Supabase's CDN, never through this API.
+   */
   bucket: string;
 };
 
@@ -29,7 +32,8 @@ export class SupabaseStorage implements ImageStorage {
   }
 
   async save(key: string, body: Buffer, contentType: string): Promise<string> {
-    const objectPath = `${encodeURIComponent(this.config.bucket)}/${encodeURIComponent(key)}`;
+    // Encode each segment but keep the `/`s between them: they are folders in the bucket
+    const objectPath = [this.config.bucket, ...key.split("/")].map(encodeURIComponent).join("/");
     let res: Response;
     try {
       res = await this.fetchImpl(`${this.base}/storage/v1/object/${objectPath}`, {

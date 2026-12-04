@@ -2,6 +2,7 @@
 
 import { useFieldArray, useFormContext, useWatch } from "react-hook-form";
 import { ArrowDown, ArrowUp, Plus, X } from "lucide-react";
+import type { ImageFolder } from "@booking/shared";
 import { Button } from "@booking/ui/components/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@booking/ui/components/card";
 import { ImageUpload } from "@booking/ui/components/image-upload";
@@ -15,8 +16,11 @@ const MAX_IMAGES = 20;
 /** The slice of a form this section edits (hotel and room type forms both have it). */
 type ImagesForm = { images: { url: string; alt?: string }[] };
 
-/** Ordered image list (upload or URL, ↑/↓ reorder) — must be rendered inside a `FormProvider`. */
-export function ImagesSection() {
+/**
+ * Ordered image list (upload or URL, ↑/↓ reorder) — must be rendered inside a `FormProvider`.
+ * `folder` = the storage folder uploads go to (one per feature).
+ */
+export function ImagesSection({ folder }: { folder: ImageFolder }) {
   const {
     register,
     control,
@@ -25,7 +29,7 @@ export function ImagesSection() {
   const { fields, append, remove, move } = useFieldArray({ control, name: "images" });
   const images = useWatch({ control, name: "images" });
   const listError = errors.images?.message ?? errors.images?.root?.message;
-  const upload = useUploadImages();
+  const upload = useUploadImages(folder);
   const remaining = MAX_IMAGES - fields.length;
 
   return (

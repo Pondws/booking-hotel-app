@@ -9,8 +9,9 @@ export class LocalStorage implements ImageStorage {
   constructor(private readonly dir: string) {}
 
   async save(key: string, body: Buffer): Promise<string> {
-    await mkdir(this.dir, { recursive: true });
-    await writeFile(path.join(this.dir, key), body, { flag: "wx" });
+    const file = path.join(this.dir, key);
+    await mkdir(path.dirname(file), { recursive: true });
+    await writeFile(file, body, { flag: "wx" });
     return `/uploads/${key}`;
   }
 }

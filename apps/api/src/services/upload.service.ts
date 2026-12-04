@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { IMAGE_UPLOAD_TYPES, type ImageUploadType } from "@booking/shared";
+import { IMAGE_UPLOAD_TYPES, type ImageFolder, type ImageUploadType } from "@booking/shared";
 import { AppError } from "../lib/app-error";
 import { getImageStorage } from "../lib/storage";
 
@@ -24,16 +24,20 @@ function invalid(message: string): AppError {
 }
 
 /**
- * Stores an uploaded image under a random name (see `STORAGE_PROVIDER`) and returns where it is served:
+ * Stores an uploaded image as `<folder>/<random name>` (see `STORAGE_PROVIDER`) and returns where it is served:
  * an absolute URL, or a path on this API starting with `/`.
  * The bytes must match the declared type, so a renamed HTML/SVG file can't be stored as an image.
  */
-export async function saveImage(body: unknown, contentType: string | undefined): Promise<string> {
+export async function saveImage(
+  body: unknown,
+  contentType: string | undefined,
+  folder: ImageFolder,
+): Promise<string> {
   const type = contentType?.split(";")[0]?.trim().toLowerCase() ?? "";
   if (!isImageUploadType(type)) throw invalid("Upload a JPEG, PNG or WebP image");
   if (!Buffer.isBuffer(body) || body.length === 0) throw invalid("The file is empty");
   const format = FORMATS[type];
   if (!format.matches(body)) throw invalid("The file isn't a valid image of that type");
 
-  return getImageStorage().save(`${randomUUID()}${format.ext}`, body, type);
+  return getImageStorage().save(`${folder}/${randomUUID()}${format.ext}`, body, type);
 }

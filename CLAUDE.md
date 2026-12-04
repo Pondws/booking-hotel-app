@@ -2,6 +2,11 @@
 
 Hotel booking app. Customers book rooms in `apps/web`; staff/admins manage hotels, rooms, rates and bookings in `apps/web-admin`.
 
+## File operations
+- แก้ไฟล์ด้วย Edit/Write tool เท่านั้น ห้ามใช้ sed -i, awk, perl -i หรือ echo > ใน Bash
+- อ่าน/ค้นไฟล์ด้วย Read, Grep, Glob tool แทน cat, sed -n, grep, find ใน Bash
+- ใช้ Bash เฉพาะรันคำสั่งโปรเจกต์ (pnpm, git, tsc, test)
+
 ## Stack
 npm workspaces monorepo (`apps/*`, `packages/*`), single root `package-lock.json`.
 
@@ -102,7 +107,8 @@ apps/
                          # mailer.ts (getMailer(); ConsoleMailer only — no provider yet, PLAN.md Phase 10),
                          # dates.ts (@db.Date ↔ YYYY-MM-DD — only way to convert), stay-pricing.ts (priceNights, Decimal),
                          # money.ts (toMinorUnits, toPrice), night-split.ts (splitAcrossNights), image-order.ts (imageOrder), interval-job.ts (startIntervalJob — in-process timer, no overlap), payments/ (PaymentProvider; StripeProvider, MockProvider; getPaymentProvider()),
-                         # storage/ (ImageStorage; LocalStorage, SupabaseStorage = REST via fetch, no SDK; getImageStorage())
+                         # storage/ (ImageStorage; LocalStorage, SupabaseStorage = REST via fetch, no SDK; getImageStorage();
+                         # keys = `<IMAGE_FOLDERS folder>/<uuid>.<ext>`)
       middleware/        # validate.ts, error-handler.ts, not-found.ts, load-session.ts, require-auth.ts,
                          # require-role.ts, require-hotel-access.ts, rate-limit.ts (auth/account/reset limiters +
                          # apiLimiter on all /api/*), security-headers.ts, request-logger.ts (X-Request-Id + access log,
@@ -133,7 +139,8 @@ DESIGN.md                # FE design rules: tokens, component usage, loading/err
   `PAYMENT_PROVIDER` (`stripe` default | `mock` — rejected in production; use `mock` locally without keys),
   `UPLOAD_DIR` (`uploads`, git-ignored; uploaded images, served at `/uploads/*`),
   `STORAGE_PROVIDER` (`local` default = UPLOAD_DIR | `supabase` = public bucket; `.env.test` forces `local`) +
-  `SUPABASE_URL`, `SUPABASE_SECRET_KEY` (server only) required for `supabase`, `SUPABASE_STORAGE_BUCKET` (`images`),
+  `SUPABASE_URL`, `SUPABASE_SECRET_KEY` (server only) required for `supabase`, `SUPABASE_STORAGE_BUCKET` (`images`; same name in every
+  environment — one Supabase project per environment: dev, later staging + production),
   `MAINTENANCE_INTERVAL_MS` (60000; in-process job that expires lapsed holds + deletes expired sessions/reset tokens; 0 = off),
   `STRIPE_SECRET_KEY` (`sk_…`) + `STRIPE_WEBHOOK_SECRET` (`whsec_…`, from `stripe listen`) required for `stripe`
 - `apps/api/.env.test` (committed, no secrets): overrides loaded after `.env` by `npm test` (e.g. a high rate limit,

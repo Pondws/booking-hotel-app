@@ -507,6 +507,20 @@ Claude ตรวจและแก้เองทั้งหมด: เปิ�
       เรียก REST API ด้วย fetch จึงไม่ต้องเพิ่ม dependency; `local` ยังเป็นค่าเริ่มต้นสำหรับ dev และ test; web `next.config`
       อนุญาต `*.supabase.co/storage/v1/object/public/**`. ลองกับโปรเจกต์ Supabase จริงแล้ว (2026-12-03): อัปโหลดผ่าน API ได้ 201,
       URL สาธารณะเปิดได้ และ `/_next/image` ของ web แสดงได้ — แก้ `images` ใน `next.config` แล้วต้องรีสตาร์ท `next dev` เอง
+- [ ] จัดการรูปใน storage ⚠️ รอตัดสินใจ (เรื่องที่ต้องตัดสินใจ #9):
+  - [ ] เก็บกวาดรูปที่อัปโหลดแต่ไม่ถูกใช้ — web-admin อัปโหลดทันทีที่เลือกไฟล์ (ก่อนกดบันทึก) และไม่มีโค้ดไหนลบไฟล์ใน storage
+        → ไฟล์ค้างตลอดไปเมื่อ: ยกเลิกฟอร์ม/ออกจากหน้าโดยไม่บันทึก, ลบรูปออกจากรายการ, ลบประเภทห้อง, เปลี่ยนรูปใหม่.
+        แผน: งานใน maintenance job (วันละครั้งหรือทุกชั่วโมง) list ไฟล์ใน bucket แล้วลบไฟล์ที่เก่ากว่า 24 ชม. และไม่มี URL อยู่ใน
+        `HotelImage` / `RoomTypeImage` (24 ชม. กันลบรูปของฟอร์มที่กรอกค้างอยู่); ใช้กับ `local` (`uploads/`) ได้ด้วย;
+        ไม่ต้องเปลี่ยน schema / ไม่เพิ่ม dependency (ทางเลือก: ตาราง `Upload` ติดตามการใช้งาน — แม่นกว่าแต่ต้อง migration)
+  - [x] แยก environment (ผู้ใช้เลือก 2026-12-04, best practice): หนึ่ง Supabase project ต่อ env (key + ฐานข้อมูลแยกกัน) —
+        dev = project ที่มีอยู่ (`STORAGE_PROVIDER=supabase` บนเครื่อง dev; test ยังใช้ `local`); staging และ production ยังไม่มี
+        สร้างคนละ project ตอน deploy (ข้อ #12). bucket ชื่อเดียวกันทุก env: `images` (Public); แยก bucket ตามสิทธิ์การเข้าถึง
+        ไม่ใช่ตามประเภทไฟล์ (ไฟล์ส่วนตัวในอนาคต เช่นรูปพนักงาน → bucket private แยก). ตั้ง allowed MIME types
+        (`image/jpeg, image/png, image/webp`) + ขนาด 5MB ที่ bucket ใน dashboard ด้วย
+  - [x] แยกโฟลเดอร์ตาม feature แทนตามเดือน: `hotels/<uuid>.png`, `room-types/<uuid>.png` — `?folder=` บน
+        `POST /api/admin/uploads/images` (บังคับ, `IMAGE_FOLDERS` ใน `@booking/shared`); `local` ก็ใช้โฟลเดอร์เดียวกันใน `uploads/`;
+        รูปเก่าที่ root ใช้ได้ต่อ
 - [ ] อีเมลแจ้งเตือนเมื่อยืนยันหรือยกเลิกการจอง ⚠️ ต้องใช้ service ใหม่ ต้องถามก่อน
 - [ ] Deployment:
   - [x] Docker image ของ api (branch `feat/api-dockerfile`): `apps/api/Dockerfile` (build จาก root), tsup รวมทุก dependency
@@ -558,7 +572,11 @@ Claude ตรวจและแก้เองทั้งหมด: เปิ�
 | 5 | นโยบายยกเลิก (ยกเลิกฟรีก่อนเข้าพัก X วัน? คืนเงินบางส่วน?) | Phase 4–5 — ✅ ตัดสินแล้ว: ยกเลิกได้ก่อนวัน check-in (PENDING/CONFIRMED); คืนเงินเต็มจำนวน (Phase 5) |
 | 6 | Payment gateway จริง | Phase 5 — ✅ Stripe (Payment Element), บัตรเท่านั้น, THB, test mode; live mode → Phase 10 |
 | 7 | เวลา check-in/check-out ของโรงแรม (ต้องเพิ่ม field ใน `Hotel`) | Phase 6 — ✅ `checkInTime`/`checkOutTime` บน Hotel (HH:mm, 14:00/12:00), แสดงอย่างเดียว ไม่บังคับใน booking |
-| 8 | ผู้ให้บริการเก็บรูปและส่งอีเมล | Phase 8 (ลืมรหัสผ่าน) หรือ Phase 10 |
+| 8 | ผู้ให้บริการเก็บรูปและส่งอีเมล | Phase 8 (ลืมรหัสผ่าน) หรือ Phase 10 — เก็บรูป ✅ Supabase Storage (2026-12-03); ส่งอีเมล ยังไม่เลือก |
+| 9 | จัดการรูปใน storage: เก็บกวาดรูปที่ไม่ถูกใช้ / แยก environment / โครงสร้างไฟล์ | Phase 10 (ก่อน deploy) — แยก env ✅ (หนึ่ง Supabase project ต่อ env: dev มีแล้ว, staging/production สร้างตอน deploy; bucket `images` ทุก env) + โฟลเดอร์ตาม feature ✅ (2026-12-04); เก็บกวาดรูป ยังไม่ตัดสิน |
+| 10 | ติดตาม refund ที่ยัง `pending` / ล้มเหลวทีหลัง (webhook `refund.updated`) — ต้องเพิ่มค่าใน `PaymentStatus` เช่น `REFUND_PENDING` (เปลี่ยน response shape + badge ใน UI) | Phase 10 (payments live mode) — ยังไม่ตัดสิน |
+| 11 | รูปโปรไฟล์พนักงาน (ดูไอเดียด้านล่าง) — ทำหรือไม่ | ไม่ผูกกับ phase — ยังไม่ตัดสิน |
+| 12 | Hosting (web, web-admin, api) + managed Postgres (ต้องรองรับ `btree_gist` — Supabase Postgres ใช้ได้) + store ของ rate limit ถ้ารัน API หลาย instance | Phase 10 (deployment) — ยังไม่ตัดสิน; ตัดสินแล้วว่า dev / staging / production ใช้คนละ Supabase project (2026-12-04) |
 
 ## ช่องโหว่ที่ค้างมาจาก schema v1
 
@@ -572,3 +590,10 @@ Claude ตรวจและแก้เองทั้งหมด: เปิ�
 - รายงาน no-show: booking ที่ CONFIRMED แต่เลยวัน check-in แล้วไม่มี `checkedInAt` ให้ admin ปิดได้
 - ส่งออก booking เป็น CSV สำหรับงานบัญชี
 - FE e2e test (เช่น Playwright) สำหรับ flow จอง → จ่าย → ยกเลิก ⚠️ ต้องเพิ่ม dependency ต้องถามก่อน
+- รูปโปรไฟล์พนักงาน (ตอนนี้ `User` ไม่มีช่องรูป) ⚠️ ต้องเปลี่ยน schema ต้องถามก่อน — ห้ามใช้ bucket `images` (public) ร่วมกับรูปโรงแรม
+  เพราะเป็นข้อมูลส่วนบุคคล (PDPA) และควรเห็นเฉพาะใน back-office:
+  - bucket แยกแบบ private เช่น `staff-photos`; API ออก signed URL ที่หมดอายุ (เช่น 1 ชม.) เฉพาะคนที่ login web-admin
+    หรือส่งรูปผ่าน API โดยตรวจ session ก่อน
+  - เก็บ `photoKey` (ชื่อไฟล์) ใน `User` ไม่ใช่ URL เต็ม เพราะ signed URL เปลี่ยนทุกครั้ง
+  - ลบไฟล์จริงใน storage ตอนเปลี่ยนรูป และพิจารณาลบตอนปิดบัญชีพนักงาน
+  - `SupabaseStorage` เพิ่ม `remove` + `signedUrl` (fetch แบบเดิม ไม่เพิ่ม dependency)
