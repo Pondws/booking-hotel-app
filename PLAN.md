@@ -483,7 +483,8 @@ Claude ตรวจและแก้เองทั้งหมด: เปิ�
   - `next-cache-components-adoption` → `next-cache-components-optimizer`
   - `next-partial-prefetching-adoption` → `next-partial-prefetching-optimizer`
 
-- [ ] ส่งอีเมลจริงสำหรับลืมรหัสผ่าน: flow ทำแล้วใน 11.8 แต่ `lib/mailer.ts` มีแค่ `ConsoleMailer` — ต้องเลือกผู้ให้บริการอีเมลก่อน (เรื่องที่ต้องตัดสินใจ #8)
+- [x] ส่งอีเมลจริงสำหรับลืมรหัสผ่าน: Resend (ผู้ใช้เลือก 2026-12-04, branch `feat/email-resend`) — `MAIL_PROVIDER=resend`
+      ดูรายการด้านล่าง "อีเมลแจ้งเตือน"
 - [ ] Rate limit ต่อบัญชี (Phase 8) ใช้ memory store: ย้ายไป store ที่แชร์กันได้ถ้ามีหลาย instance
 - [x] CI: lint, typecheck, test, build และ `prisma migrate deploy` + `db:check` บน Postgres ชั่วคราว (branch `feat/ci`: `.github/workflows/ci.yml`, service postgres:18-alpine ที่พอร์ต 5433, Node 24; glob ของ `npm test` ใส่ quote แล้วเพื่อให้ Linux หา test ครบ)
 - [x] DB CHECKs:
@@ -529,7 +530,13 @@ Claude ตรวจและแก้เองทั้งหมด: เปิ�
         (`assertStoredImages`; URL ที่แถวมีอยู่แล้วยังผ่าน เพื่อไม่ให้รูปเก่าบล็อกการแก้ฟอร์ม); web `next.config` อนุญาตแค่
         `*.supabase.co`. `local` เหลือไว้สำหรับ test / CI เท่านั้น. รูป seed เดิมใน DB dev ย้ายเข้า Supabase แล้ว (script ครั้งเดียว
         ไม่ได้ merge)
-- [ ] อีเมลแจ้งเตือนเมื่อยืนยันหรือยกเลิกการจอง ⚠️ ต้องใช้ service ใหม่ ต้องถามก่อน
+- [x] อีเมลแจ้งเตือน (ผู้ใช้เลือก Resend 2026-12-04, branch `feat/email-resend`): `ResendMailer` เรียก REST API ด้วย fetch
+      (ไม่เพิ่ม dependency); `MAIL_PROVIDER` = `console` (ค่าเริ่มต้น / test) | `resend` + `RESEND_API_KEY` + `MAIL_FROM`.
+      ส่ง 3 แบบ ถึง `guestEmail` เป็นภาษาไทย: ลืมรหัสผ่าน (เดิม — ส่งไม่สำเร็จก็ยังตอบ 204 ไม่ให้รู้ว่ามีบัญชี), ยืนยันการจอง
+      (จาก `settlePayment` ครั้งเดียวต่อการจอง แม้ webhook กับ sync แข่งกัน), ยกเลิกการจอง (ลูกค้าหรือแอดมิน เฉพาะที่จ่ายเงินแล้ว
+      บอกว่าคืนเงินแล้วหรือกำลังคืน; ไม่ใส่เหตุผลของแอดมินเพราะเป็นข้อมูลภายใน). ส่งไม่สำเร็จ = log รหัสการจอง + เหตุผล
+      ไม่ทำให้การจ่ายเงิน / ยกเลิกล้ม; ไม่มีการส่งซ้ำอัตโนมัติ
+  - [ ] ยืนยันโดเมนใน Resend + ตั้ง `MAIL_FROM` (ต้องทำเองใน dashboard ก่อนส่งถึงลูกค้าจริง)
 - [ ] Deployment:
   - [x] Docker image ของ api (branch `feat/api-dockerfile`): `apps/api/Dockerfile` (build จาก root), tsup รวมทุก dependency
     ไว้ใน `dist/` → runtime ไม่มี `node_modules` (~190MB, user `node`, HEALTHCHECK `/api/health`); target `migrate` =
@@ -580,7 +587,7 @@ Claude ตรวจและแก้เองทั้งหมด: เปิ�
 | 5 | นโยบายยกเลิก (ยกเลิกฟรีก่อนเข้าพัก X วัน? คืนเงินบางส่วน?) | Phase 4–5 — ✅ ตัดสินแล้ว: ยกเลิกได้ก่อนวัน check-in (PENDING/CONFIRMED); คืนเงินเต็มจำนวน (Phase 5) |
 | 6 | Payment gateway จริง | Phase 5 — ✅ Stripe (Payment Element), บัตรเท่านั้น, THB, test mode; live mode → Phase 10 |
 | 7 | เวลา check-in/check-out ของโรงแรม (ต้องเพิ่ม field ใน `Hotel`) | Phase 6 — ✅ `checkInTime`/`checkOutTime` บน Hotel (HH:mm, 14:00/12:00), แสดงอย่างเดียว ไม่บังคับใน booking |
-| 8 | ผู้ให้บริการเก็บรูปและส่งอีเมล | Phase 8 (ลืมรหัสผ่าน) หรือ Phase 10 — เก็บรูป ✅ Supabase Storage (2026-12-03); ส่งอีเมล ยังไม่เลือก |
+| 8 | ผู้ให้บริการเก็บรูปและส่งอีเมล | Phase 8 (ลืมรหัสผ่าน) หรือ Phase 10 — เก็บรูป ✅ Supabase Storage (2026-12-03); ส่งอีเมล ✅ Resend (2026-12-04) |
 | 9 | จัดการรูปใน storage: เก็บกวาดรูปที่ไม่ถูกใช้ / แยก environment / โครงสร้างไฟล์ | Phase 10 (ก่อน deploy) — แยก env ✅ (หนึ่ง Supabase project ต่อ env: dev มีแล้ว, staging/production สร้างตอน deploy; bucket `images` ทุก env) + โฟลเดอร์ตาม feature ✅ + เก็บกวาดรูปที่ไม่ถูกใช้ ✅ (2026-12-04) |
 | 10 | ติดตาม refund ที่ยัง `pending` / ล้มเหลวทีหลัง (webhook `refund.updated`) — ต้องเพิ่มค่าใน `PaymentStatus` เช่น `REFUND_PENDING` (เปลี่ยน response shape + badge ใน UI) | Phase 10 (payments live mode) — ยังไม่ตัดสิน |
 | 11 | รูปโปรไฟล์พนักงาน (ดูไอเดียด้านล่าง) — ทำหรือไม่ | ไม่ผูกกับ phase — ยังไม่ตัดสิน |

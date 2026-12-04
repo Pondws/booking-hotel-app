@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { after, before, beforeEach, describe, test } from "node:test";
 import type { PublicUser } from "@booking/shared";
 import { Prisma } from "../generated/prisma/client";
+import { setMailer, type MailMessage } from "../lib/mailer";
 import { MockProvider } from "../lib/payments/mock-provider";
 import { prisma } from "../lib/prisma";
 import {
@@ -20,6 +21,7 @@ describe("settlePayment", () => {
   let fx: CatalogFixture;
   let roomId = "";
   let mock: MockProvider;
+  const sent: MailMessage[] = [];
 
   /** A PENDING hold (expiring at `expiresAt`) with a PENDING ฿3,000 payment on a fresh mock intent. */
   const holdWithPayment = async (expiresAt: Date) => {
@@ -43,10 +45,12 @@ describe("settlePayment", () => {
     await cleanupCatalogFixtures(LABEL);
     fx = await createCatalogFixture(LABEL, { roomTypes: [{ capacity: 2, basePrice: 1500, rooms: 1 }] });
     roomId = fx.roomTypes[0]!.roomIds[0]!;
+    setMailer({ send: async (m) => void sent.push(m) });
   });
   beforeEach(async () => {
     await clearBookings(fx);
     mock = new MockProvider();
+    sent.length = 0;
   });
   after(async () => {
     await cleanupCatalogFixtures(LABEL);
@@ -85,8 +89,13 @@ describe("settlePayment", () => {
       settlePayment(ref, "SUCCEEDED", now, { provider: mock }),
     ]);
     assert.deepEqual(results.sort(), ["confirmed", "noop"]);
-    assert.equal((await bookingOf(bookingId)).status, "CONFIRMED");
+    const booking = await bookingOf(bookingId);
+    assert.equal(booking.status, "CONFIRMED");
     assert.deepEqual(mock.refunds, []);
+    // One confirmation email, from the settler that confirmed
+    assert.equal(sent.length, 1);
+    assert.equal(sent[0]?.to, "guest@test.local");
+    assert.match(sent[0]?.subject ?? "", new RegExp(`^ยืนยันการจอง ${booking.code}`));
   });
 
   test("marks FAILED", async () => {
@@ -108,6 +117,7 @@ describe("settlePayment", () => {
     assert.equal(payment.status, "REFUNDED");
     assert.deepEqual(payment.refundedAt, now);
     assert.deepEqual(mock.refunds, [ref]);
+    assert.equal(sent.length, 0, "no confirmation for a booking that wasn't confirmed");
   });
 
   test("refund retry is idempotent", async () => {
