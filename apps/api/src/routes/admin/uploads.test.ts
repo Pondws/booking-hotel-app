@@ -20,8 +20,12 @@ describe("POST /api/admin/uploads/images", () => {
   let webCookie = "";
   const uploaded: string[] = [];
 
-  const upload = (body: Buffer, type: string, cookie = staffCookie) =>
-    request(app).post("/api/admin/uploads/images").set("Cookie", cookie).set("Content-Type", type).send(body);
+  const upload = (body: Buffer, type: string, cookie = staffCookie, query = "?folder=hotels") =>
+    request(app)
+      .post(`/api/admin/uploads/images${query}`)
+      .set("Cookie", cookie)
+      .set("Content-Type", type)
+      .send(body);
 
   before(async () => {
     await cleanupCatalogFixtures(LABEL);
@@ -46,8 +50,8 @@ describe("POST /api/admin/uploads/images", () => {
       assert.equal(res.status, 201);
       const { url } = uploadedImageSchema.parse(res.body.data);
       const { pathname } = new URL(url);
-      assert.match(pathname, new RegExp(`^/uploads/[0-9a-f-]{36}\\${ext}$`));
-      uploaded.push(path.basename(pathname));
+      assert.match(pathname, new RegExp(`^/uploads/hotels/[0-9a-f-]{36}\\${ext}$`));
+      uploaded.push(pathname.slice("/uploads/".length));
 
       const served = await request(app).get(pathname);
       assert.equal(served.status, 200);
@@ -56,6 +60,23 @@ describe("POST /api/admin/uploads/images", () => {
       assert.deepEqual(Buffer.from(served.body as Buffer), body);
     });
   }
+
+  test("stores each feature under its own folder", async () => {
+    const res = await upload(PNG, "image/png", staffCookie, "?folder=room-types");
+    assert.equal(res.status, 201);
+    const { pathname } = new URL(uploadedImageSchema.parse(res.body.data).url);
+    assert.match(pathname, /^\/uploads\/room-types\/[0-9a-f-]{36}\.png$/);
+    uploaded.push(pathname.slice("/uploads/".length));
+    assert.equal((await request(app).get(pathname)).status, 200);
+  });
+
+  test("a missing or unknown folder → 400", async () => {
+    for (const query of ["", "?folder=avatars", "?folder=..%2Fhotels", "?folder=hotels%2Fx"]) {
+      const res = await upload(PNG, "image/png", staffCookie, query);
+      assert.equal(res.status, 400, query);
+      assert.equal(res.body.error.code, "VALIDATION_FAILED");
+    }
+  });
 
   test("a type outside the allow-list → 400", async () => {
     const res = await upload(Buffer.from("<svg/>"), "image/svg+xml");

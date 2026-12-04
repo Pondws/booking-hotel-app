@@ -1,5 +1,6 @@
 import path from "node:path";
 import { z } from "zod";
+import { bucketProblem } from "./lib/storage/bucket";
 
 const originList = z
   .string()
@@ -46,7 +47,8 @@ const envSchema = z.object({
   SUPABASE_URL: z.url().optional(),
   // Secret / service_role key: server only, never NEXT_PUBLIC_*.
   SUPABASE_SECRET_KEY: z.string().optional(),
-  SUPABASE_STORAGE_BUCKET: z.string().min(1).default("images"),
+  // One bucket per environment: images-dev / images-stg / images-prod (lib/storage/bucket.ts). No default on purpose.
+  SUPABASE_STORAGE_BUCKET: z.string().optional(),
 }).superRefine((v, ctx) => {
   if (v.STORAGE_PROVIDER === "supabase") {
     if (!v.SUPABASE_URL) {
@@ -54,6 +56,12 @@ const envSchema = z.object({
     }
     if (!v.SUPABASE_SECRET_KEY) {
       ctx.addIssue({ code: "custom", path: ["SUPABASE_SECRET_KEY"], message: "SUPABASE_SECRET_KEY is required" });
+    }
+    const problem = v.SUPABASE_STORAGE_BUCKET
+      ? bucketProblem(v.SUPABASE_STORAGE_BUCKET, v.NODE_ENV)
+      : "is required (images-dev / images-stg / images-prod)";
+    if (problem) {
+      ctx.addIssue({ code: "custom", path: ["SUPABASE_STORAGE_BUCKET"], message: `SUPABASE_STORAGE_BUCKET ${problem}` });
     }
   }
   if (v.PAYMENT_PROVIDER === "mock" && v.NODE_ENV === "production") {

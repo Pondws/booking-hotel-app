@@ -15,7 +15,7 @@ export function getImageStorage(): ImageStorage {
         ? new SupabaseStorage({
             url: env.SUPABASE_URL ?? "",
             secretKey: env.SUPABASE_SECRET_KEY ?? "",
-            bucket: env.SUPABASE_STORAGE_BUCKET,
+            bucket: env.SUPABASE_STORAGE_BUCKET ?? "",
           })
         : new LocalStorage(env.UPLOAD_DIR);
   }

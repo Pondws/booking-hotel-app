@@ -98,7 +98,7 @@ export function RoomTypeForm({ hotelId, currency, roomType, heading, tabs, child
   const fields = (
     <form id={formId} onSubmit={onSubmit} noValidate className="space-y-6">
       <DetailsSection currency={currency} />
-      <ImagesSection />
+      <ImagesSection folder="room-types" />
       <AmenitiesSection scope="ROOM" />
     </form>
   );

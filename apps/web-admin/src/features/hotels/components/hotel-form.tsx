@@ -107,7 +107,7 @@ export function HotelForm({ hotel, heading, tabs, children }: HotelFormProps) {
   const fields = (
     <form id={formId} onSubmit={onSubmit} noValidate className="space-y-6">
       <DetailsSection />
-      <ImagesSection />
+      <ImagesSection folder="hotels" />
       <AmenitiesSection scope="HOTEL" />
     </form>
   );

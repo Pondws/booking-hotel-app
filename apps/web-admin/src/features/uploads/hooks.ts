@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation } from "@tanstack/react-query";
-import { IMAGE_UPLOAD_MAX_BYTES, IMAGE_UPLOAD_TYPES } from "@booking/shared";
+import { IMAGE_UPLOAD_MAX_BYTES, IMAGE_UPLOAD_TYPES, type ImageFolder } from "@booking/shared";
 import { toThai } from "@/lib/messages-th";
 import { uploadImage } from "./api";
 
@@ -24,14 +24,14 @@ function checkFile(file: File): string | null {
  * Uploads one or many files (in parallel). Resolves with the URLs that made it, in the picked
  * order, plus the files that didn't — one bad file doesn't drop the rest.
  */
-export function useUploadImages() {
+export function useUploadImages(folder: ImageFolder) {
   return useMutation({
     mutationFn: async (files: File[]): Promise<UploadResult> => {
       const results = await Promise.allSettled(
         files.map(async (file) => {
           const problem = checkFile(file);
           if (problem) throw new Error(problem);
-          return (await uploadImage(file)).url;
+          return (await uploadImage(file, folder)).url;
         }),
       );
       const urls: string[] = [];
