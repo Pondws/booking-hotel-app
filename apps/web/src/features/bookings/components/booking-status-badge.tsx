@@ -9,6 +9,7 @@ const BADGES: Record<Booking["status"], { label: string; variant: Variant }> = {
   CANCELLED: { label: "ยกเลิกแล้ว", variant: "outline" },
   EXPIRED: { label: "หมดเวลา", variant: "outline" },
   COMPLETED: { label: "เข้าพักแล้ว", variant: "outline" },
+  NO_SHOW: { label: "ไม่ได้เข้าพัก", variant: "outline" },
 };
 
 export function BookingStatusBadge({ status }: { status: Booking["status"] }) {

@@ -88,7 +88,8 @@ apps/
                          # admin-rate-period.service.ts — overlap pre-check → 409, rate_periods_no_overlap backstop,
                          # admin-booking.service.ts — list/detail, CSV export (GET /api/admin/bookings/export = the list's
                          # filters, ≤ ADMIN_BOOKING_EXPORT_MAX rows, the ONLY endpoint without the { data } envelope —
-                         # lib/csv.ts toCsv: BOM + formula-injection guard), check-in/out, cancel + refund, move room (each one
+                         # lib/csv.ts toCsv: BOM + formula-injection guard), check-in/out, no-show (NO_SHOW: after the check-in day,
+                         # not checked in; no refund, frees the room), cancel + refund, move room (each one
                          # conditional updateMany; checked in = CONFIRMED + checkedInAt, there is no CHECKED_IN status),
                          # admin-dashboard.service.ts — today lists, occupancy + revenue per stayed night (CONFIRMED/COMPLETED),
                          # amenity.service.ts assertAmenityScope — the DB doesn't check amenity scope,

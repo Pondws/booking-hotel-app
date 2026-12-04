@@ -10,6 +10,7 @@ export const STAGE_LABELS: Record<BookingStage, string> = {
   COMPLETED: "เช็คเอาท์แล้ว",
   CANCELLED: "ยกเลิกแล้ว",
   EXPIRED: "หมดเวลาชำระ",
+  NO_SHOW: "ไม่มาเข้าพัก",
 };
 
 const STAGE_VARIANTS: Record<BookingStage, "default" | "secondary" | "outline"> = {
@@ -19,6 +20,7 @@ const STAGE_VARIANTS: Record<BookingStage, "default" | "secondary" | "outline"> 
   COMPLETED: "outline",
   CANCELLED: "outline",
   EXPIRED: "outline",
+  NO_SHOW: "outline",
 };
 
 /** "Checked in" isn't a DB status: it is CONFIRMED with `checkedInAt`. */

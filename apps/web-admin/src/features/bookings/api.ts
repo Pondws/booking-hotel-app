@@ -35,6 +35,10 @@ export function checkOutBooking(code: string) {
   return request(adminBookingSchema, { method: "POST", url: `${one(code)}/check-out` });
 }
 
+export function markBookingNoShow(code: string) {
+  return request(adminBookingSchema, { method: "POST", url: `${one(code)}/no-show` });
+}
+
 export function cancelBooking(code: string, input: CancelBookingInput) {
   return request(adminBookingSchema, { method: "POST", url: `${one(code)}/cancel`, data: input });
 }

@@ -49,6 +49,10 @@ export async function checkOut(req: Request, res: CodeRes) {
   ok(res, await adminBookingService.checkOutBooking(currentUser(req), res.locals.params.code));
 }
 
+export async function markNoShow(req: Request, res: CodeRes) {
+  ok(res, await adminBookingService.markNoShow(currentUser(req), res.locals.params.code));
+}
+
 export async function cancelBooking(req: Body<CancelBookingData>, res: CodeRes) {
   ok(res, await adminBookingService.cancelAdminBooking(currentUser(req), res.locals.params.code, req.body.reason));
 }

@@ -124,12 +124,13 @@ describe("admin bookings API", () => {
     });
 
     test("another hotel's booking → 404 on every endpoint", async () => {
-      const b = await book(other, roomOf(other), today, day(2));
+      const b = await book(other, roomOf(other), day(-1), day(2));
       const calls = [
         send("get", url(b.code)),
         send("get", url(b.code, "/rooms")),
         send("post", url(b.code, "/check-in")),
         send("post", url(b.code, "/check-out")),
+        send("post", url(b.code, "/no-show")),
         send("post", url(b.code, "/cancel"), { reason: "x" }),
         send("put", url(b.code, "/room"), { roomId: roomOf(other, 0, 1) }),
       ];
@@ -255,7 +256,10 @@ describe("admin bookings API", () => {
     assert.equal(d.room.number, "101");
     assert.equal(d.nights, 2);
     assert.equal(d.hotel.id, mine.hotelId);
-    assert.deepEqual([d.canCheckIn, d.canCheckOut, d.canCancel, d.canMoveRoom], [true, false, true, true]);
+    assert.deepEqual(
+      [d.canCheckIn, d.canCheckOut, d.canCancel, d.canMoveRoom, d.canMarkNoShow],
+      [true, false, true, true, false],
+    );
   });
 
   test("room options: current, occupied and inactive rooms are not available", async () => {
@@ -310,6 +314,44 @@ describe("admin bookings API", () => {
       assert.deepEqual([d.canCheckOut, d.canCancel, d.canMoveRoom], [false, false, false]);
       // Early check-out frees the room: the exclusion constraint accepts a new stay on it.
       await book(mine, roomOf(mine), day(1), day(3));
+    });
+  });
+
+  describe("no-show", () => {
+    test("after the check-in day: NO_SHOW, the payment is kept and the room is free again", async () => {
+      const b = await book(mine, roomOf(mine), day(-1), day(2));
+      await prisma.payment.create({
+        data: { bookingId: b.id, amount: new Prisma.Decimal(3000), currency: "THB", status: "SUCCEEDED", provider: "mock" },
+      });
+      assert.equal(adminBookingSchema.parse((await send("get", url(b.code))).body.data).canMarkNoShow, true);
+
+      const res = await send("post", url(b.code, "/no-show"));
+      assert.equal(res.status, 200, JSON.stringify(res.body));
+      const d = adminBookingSchema.parse(res.body.data);
+      assert.equal(d.status, "NO_SHOW");
+      assert.equal(d.payment?.status, "SUCCEEDED");
+      assert.deepEqual(
+        [d.canCheckIn, d.canCheckOut, d.canCancel, d.canMoveRoom, d.canMarkNoShow],
+        [false, false, false, false, false],
+      );
+      assert.equal((await send("post", url(b.code, "/no-show"))).status, 409);
+      // The exclusion constraint no longer counts it: a new stay fits on the same room tonight.
+      await book(mine, roomOf(mine), today, day(2));
+
+      const audit = await prisma.auditLog.findFirst({ where: { entityType: "BOOKING", entityId: b.code } });
+      assert.ok(audit, "the change is in the booking's history");
+    });
+
+    test("on the check-in day, checked in, unpaid or ended → 409", async () => {
+      const arriving = await book(mine, roomOf(mine), today, day(1));
+      const inHouse = await book(mine, roomOf(mine, 0, 1), day(-1), day(1), "CONFIRMED", { checkedInAt: new Date() });
+      const hold = await book(mine, roomOf(mine, 1), day(-1), day(1), "PENDING", {
+        expiresAt: new Date(Date.now() + 600_000),
+      });
+      const cancelled = await book(mine, roomOf(mine), day(-3), day(-1), "CANCELLED");
+      for (const code of [arriving.code, inHouse.code, hold.code, cancelled.code]) {
+        assert.equal((await send("post", url(code, "/no-show"))).status, 409, code);
+      }
     });
   });
 

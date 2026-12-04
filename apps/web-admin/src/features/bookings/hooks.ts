@@ -21,6 +21,7 @@ import {
   fetchAdminBooking,
   fetchAdminBookings,
   fetchBookingRoomOptions,
+  markBookingNoShow,
   moveBookingRoom,
 } from "./api";
 import { adminDashboardKeys } from "@/features/dashboard/hooks";
@@ -84,6 +85,10 @@ export function useCheckIn(code: string) {
 
 export function useCheckOut(code: string) {
   return useBookingAction(code, () => checkOutBooking(code));
+}
+
+export function useMarkNoShow(code: string) {
+  return useBookingAction(code, () => markBookingNoShow(code));
 }
 
 export function useCancelBooking(code: string) {

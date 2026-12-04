@@ -14,6 +14,7 @@ import {
   getBooking,
   listBookings,
   listRoomOptions,
+  markNoShow,
   moveRoom,
 } from "../../controllers/admin-booking.controller";
 import { validate } from "../../middleware/validate";
@@ -33,5 +34,6 @@ adminBookingsRouter.get("/:code", validate(params), getBooking);
 adminBookingsRouter.get("/:code/rooms", validate(params), listRoomOptions);
 adminBookingsRouter.post("/:code/check-in", validate(params), checkIn);
 adminBookingsRouter.post("/:code/check-out", validate(params), checkOut);
+adminBookingsRouter.post("/:code/no-show", validate(params), markNoShow);
 adminBookingsRouter.post("/:code/cancel", validate({ ...params, body: cancelBookingInputSchema }), cancelBooking);
 adminBookingsRouter.put("/:code/room", validate({ ...params, body: moveBookingRoomInputSchema }), moveRoom);

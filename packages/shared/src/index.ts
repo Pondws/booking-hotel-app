@@ -783,7 +783,8 @@ export const createBookingSchema = z
 export type CreateBookingInput = z.input<typeof createBookingSchema>;
 export type CreateBookingData = z.output<typeof createBookingSchema>;
 
-export const bookingStatusSchema = z.enum(["PENDING", "CONFIRMED", "CANCELLED", "EXPIRED", "COMPLETED"]);
+/** NO_SHOW = confirmed and paid, but the guest never checked in (set by staff after the check-in day; no refund). */
+export const bookingStatusSchema = z.enum(["PENDING", "CONFIRMED", "CANCELLED", "EXPIRED", "COMPLETED", "NO_SHOW"]);
 export type BookingStatus = z.infer<typeof bookingStatusSchema>;
 
 export const paymentStatusSchema = z.enum(["PENDING", "SUCCEEDED", "FAILED", "REFUNDED"]);
@@ -913,6 +914,7 @@ export const ADMIN_BOOKING_STATUS_FILTERS = [
   "COMPLETED",
   "CANCELLED",
   "EXPIRED",
+  "NO_SHOW",
 ] as const;
 export type AdminBookingStatusFilter = (typeof ADMIN_BOOKING_STATUS_FILTERS)[number];
 
@@ -994,6 +996,8 @@ export const adminBookingSchema = adminBookingSummarySchema.extend({
   canCheckOut: z.boolean(),
   canCancel: z.boolean(),
   canMoveRoom: z.boolean(),
+  /** CONFIRMED, not checked in, and the check-in day has passed. */
+  canMarkNoShow: z.boolean(),
 });
 export type AdminBooking = z.infer<typeof adminBookingSchema>;
 

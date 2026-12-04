@@ -602,7 +602,11 @@ Claude ตรวจและแก้เองทั้งหมด: เปิ�
 
 ## ไอเดียที่ยังไม่จัดเข้า phase
 
-- รายงาน no-show: booking ที่ CONFIRMED แต่เลยวัน check-in แล้วไม่มี `checkedInAt` ให้ admin ปิดได้
+- ~~รายงาน no-show~~ ✅ ทำแล้ว (2026-12-05, branch `feat/booking-no-show`): สถานะใหม่ `NO_SHOW` (migration เพิ่มค่าใน enum
+  อย่างเดียว) — ปุ่ม "ไม่มาเข้าพัก" ในหน้าการจองของ web-admin (`POST /api/admin/bookings/:code/no-show`, `canMarkNoShow`)
+  ได้เมื่อ CONFIRMED, ยังไม่เช็คอิน และเลยวันเช็คอินแล้ว (วันเช็คอินเองยังรอลูกค้ามาสายได้); ไม่คืนเงิน ไม่ส่งอีเมล; ปล่อยห้อง
+  (`bookings_no_overlap` นับแค่ PENDING / CONFIRMED); มีใน audit log; กรองในรายการ / CSV ได้; แต้มที่ใช้แลกถือว่าใช้ไปแล้ว
+  ไม่ได้แต้มเพิ่ม; ไม่นับเป็นรายได้ / occupancy ใน dashboard (นับแค่ CONFIRMED / COMPLETED); ลูกค้าเห็นป้าย "ไม่ได้เข้าพัก"
 - ~~ส่งออก booking เป็น CSV สำหรับงานบัญชี~~ ✅ ทำแล้ว (2026-12-04, branch `feat/admin-bookings-csv`): ปุ่ม "ส่งออก CSV" ในหน้า
   การจองของ web-admin → `GET /api/admin/bookings/export` ใช้ตัวกรองเดียวกับหน้ารายการ (STAFF เห็นเฉพาะโรงแรมตัวเอง),
   สูงสุด 5000 แถว (เกิน → 400 ให้จำกัดตัวกรอง); UTF-8 + BOM เปิดใน Excel ได้ภาษาไทย; กัน CSV/formula injection;
