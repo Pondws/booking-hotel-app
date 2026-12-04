@@ -34,6 +34,8 @@ const envSchema = z.object({
   STRIPE_WEBHOOK_SECRET: z.string().optional(),
   // How often the maintenance job runs (expire lapsed holds, delete expired sessions/reset tokens). 0 = off.
   MAINTENANCE_INTERVAL_MS: z.coerce.number().int().min(0).default(60000),
+  // How often unused uploaded images (older than 24 h, referenced by no hotel / room type) are deleted. 0 = off.
+  IMAGE_CLEANUP_INTERVAL_MS: z.coerce.number().int().min(0).default(3_600_000),
   // Where uploaded images are written (served at /uploads/*). Relative to the API's working directory.
   UPLOAD_DIR: z
     .string()

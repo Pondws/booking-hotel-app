@@ -507,12 +507,14 @@ Claude ตรวจและแก้เองทั้งหมด: เปิ�
       เรียก REST API ด้วย fetch จึงไม่ต้องเพิ่ม dependency; `local` ยังเป็นค่าเริ่มต้นสำหรับ dev และ test; web `next.config`
       อนุญาต `*.supabase.co/storage/v1/object/public/**`. ลองกับโปรเจกต์ Supabase จริงแล้ว (2026-12-03): อัปโหลดผ่าน API ได้ 201,
       URL สาธารณะเปิดได้ และ `/_next/image` ของ web แสดงได้ — แก้ `images` ใน `next.config` แล้วต้องรีสตาร์ท `next dev` เอง
-- [ ] จัดการรูปใน storage ⚠️ รอตัดสินใจ (เรื่องที่ต้องตัดสินใจ #9):
-  - [ ] เก็บกวาดรูปที่อัปโหลดแต่ไม่ถูกใช้ — web-admin อัปโหลดทันทีที่เลือกไฟล์ (ก่อนกดบันทึก) และไม่มีโค้ดไหนลบไฟล์ใน storage
-        → ไฟล์ค้างตลอดไปเมื่อ: ยกเลิกฟอร์ม/ออกจากหน้าโดยไม่บันทึก, ลบรูปออกจากรายการ, ลบประเภทห้อง, เปลี่ยนรูปใหม่.
-        แผน: งานใน maintenance job (วันละครั้งหรือทุกชั่วโมง) list ไฟล์ใน bucket แล้วลบไฟล์ที่เก่ากว่า 24 ชม. และไม่มี URL อยู่ใน
-        `HotelImage` / `RoomTypeImage` (24 ชม. กันลบรูปของฟอร์มที่กรอกค้างอยู่); ใช้กับ `local` (`uploads/`) ได้ด้วย;
-        ไม่ต้องเปลี่ยน schema / ไม่เพิ่ม dependency (ทางเลือก: ตาราง `Upload` ติดตามการใช้งาน — แม่นกว่าแต่ต้อง migration)
+- [x] จัดการรูปใน storage (เรื่องที่ต้องตัดสินใจ #9):
+  - [x] เก็บกวาดรูปที่อัปโหลดแต่ไม่ถูกใช้ (branch `feat/orphan-image-cleanup`) — web-admin อัปโหลดทันทีที่เลือกไฟล์ (ก่อนกดบันทึก)
+        จึงมีไฟล์ค้างเมื่อ: ยกเลิกฟอร์ม, ลบรูปออกจากรายการ, ลบประเภทห้อง, เปลี่ยนรูปใหม่. `image-cleanup.service.ts`
+        `deleteOrphanImages` (job แยกทุก `IMAGE_CLEANUP_INTERVAL_MS`, ค่าเริ่มต้น 1 ชม.) list ไฟล์ทั้งหมดแล้วลบไฟล์ที่เก่ากว่า 24 ชม.
+        และไม่มี URL อยู่ใน `HotelImage` / `RoomTypeImage` (24 ชม. กันลบรูปของฟอร์มที่กรอกค้างอยู่); เทียบ URL ด้วย path เท่านั้น
+        (`keyOf`) ไม่สน host; ใช้ได้ทั้ง `local` และ `supabase` (`list` / `remove` ผ่าน REST); ไม่เปลี่ยน schema / ไม่เพิ่ม
+        dependency. ลองกับ bucket dev จริงแล้ว (2026-12-04): list แยก in-use ถูกต้อง, remove ลบได้. ถ้าภายหลังมีตารางอื่นเก็บ URL รูป
+        ต้องเพิ่มใน `deleteOrphanImages` ด้วย ไม่งั้นรูปจะถูกลบ
   - [x] แยก environment (ผู้ใช้เลือก 2026-12-04, best practice): หนึ่ง Supabase project ต่อ env (key + ฐานข้อมูลแยกกัน) —
         dev = project ที่มีอยู่ (`STORAGE_PROVIDER=supabase` บนเครื่อง dev; test ยังใช้ `local`); staging และ production ยังไม่มี
         สร้างคนละ project ตอน deploy (ข้อ #12). bucket ชื่อเดียวกันทุก env: `images` (Public); แยก bucket ตามสิทธิ์การเข้าถึง
@@ -573,7 +575,7 @@ Claude ตรวจและแก้เองทั้งหมด: เปิ�
 | 6 | Payment gateway จริง | Phase 5 — ✅ Stripe (Payment Element), บัตรเท่านั้น, THB, test mode; live mode → Phase 10 |
 | 7 | เวลา check-in/check-out ของโรงแรม (ต้องเพิ่ม field ใน `Hotel`) | Phase 6 — ✅ `checkInTime`/`checkOutTime` บน Hotel (HH:mm, 14:00/12:00), แสดงอย่างเดียว ไม่บังคับใน booking |
 | 8 | ผู้ให้บริการเก็บรูปและส่งอีเมล | Phase 8 (ลืมรหัสผ่าน) หรือ Phase 10 — เก็บรูป ✅ Supabase Storage (2026-12-03); ส่งอีเมล ยังไม่เลือก |
-| 9 | จัดการรูปใน storage: เก็บกวาดรูปที่ไม่ถูกใช้ / แยก environment / โครงสร้างไฟล์ | Phase 10 (ก่อน deploy) — แยก env ✅ (หนึ่ง Supabase project ต่อ env: dev มีแล้ว, staging/production สร้างตอน deploy; bucket `images` ทุก env) + โฟลเดอร์ตาม feature ✅ (2026-12-04); เก็บกวาดรูป ยังไม่ตัดสิน |
+| 9 | จัดการรูปใน storage: เก็บกวาดรูปที่ไม่ถูกใช้ / แยก environment / โครงสร้างไฟล์ | Phase 10 (ก่อน deploy) — แยก env ✅ (หนึ่ง Supabase project ต่อ env: dev มีแล้ว, staging/production สร้างตอน deploy; bucket `images` ทุก env) + โฟลเดอร์ตาม feature ✅ + เก็บกวาดรูปที่ไม่ถูกใช้ ✅ (2026-12-04) |
 | 10 | ติดตาม refund ที่ยัง `pending` / ล้มเหลวทีหลัง (webhook `refund.updated`) — ต้องเพิ่มค่าใน `PaymentStatus` เช่น `REFUND_PENDING` (เปลี่ยน response shape + badge ใน UI) | Phase 10 (payments live mode) — ยังไม่ตัดสิน |
 | 11 | รูปโปรไฟล์พนักงาน (ดูไอเดียด้านล่าง) — ทำหรือไม่ | ไม่ผูกกับ phase — ยังไม่ตัดสิน |
 | 12 | Hosting (web, web-admin, api) + managed Postgres (ต้องรองรับ `btree_gist` — Supabase Postgres ใช้ได้) + store ของ rate limit ถ้ารัน API หลาย instance | Phase 10 (deployment) — ยังไม่ตัดสิน; ตัดสินแล้วว่า dev / staging / production ใช้คนละ Supabase project (2026-12-04) |
