@@ -39,7 +39,8 @@ export default function Home() {
   return (
     <main>
       {/*
-        Hero band: a muted, looping background video under a navy scrim (keeps the white headline readable),
+        Hero band: a muted, looping background video in full colour, with a light dark gradient from the left
+        only behind the (left-aligned) white headline so it stays readable,
         search card overlapping its bottom edge. Navy stays as the fallback while the video loads, if the file
         is missing, and for prefers-reduced-motion (video hidden).
       */}
@@ -55,12 +56,12 @@ export default function Home() {
         >
           <source src={HERO_VIDEO} type="video/mp4" />
         </video>
-        <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-b from-primary/80 via-primary/55 to-primary/80" />
+        <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-r from-black/60 via-black/25 to-transparent" />
         <div className="mx-auto w-full max-w-6xl space-y-3 px-4 pt-16 pb-28 sm:pt-24 sm:pb-36">
-          <h1 id="hero-heading" className="text-3xl font-bold tracking-tight sm:text-5xl">
+          <h1 id="hero-heading" className="text-3xl font-bold tracking-tight drop-shadow-md sm:text-5xl">
             หาที่พักที่ใช่ ในราคาที่เห็นจริง
           </h1>
-          <p className="max-w-2xl text-base opacity-90 sm:text-lg">
+          <p className="max-w-2xl text-base opacity-90 drop-shadow sm:text-lg">
             ค้นหาตามเมืองและวันที่ ดูห้องว่างและราคารวมทุกคืนก่อนจอง ยกเลิกได้ก่อนวันเช็คอิน
           </p>
         </div>
