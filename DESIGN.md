@@ -46,8 +46,10 @@ variants only where shadcn components already do.
 - Font: Geist Sans (`font-sans`) for everything; Geist Mono (`font-mono`) only for codes/IDs (booking refs).
   Both apps are Thai UI and set `font-sans` in their `globals.css`: web = Anuphan (variable, Thai + Latin),
   web-admin = IBM Plex Sans Thai.
-- web theme (ref: Booking.com / Airbnb / Expedia): its `globals.css` sets a deep sea-teal `primary` (search, book, pay,
-  rating score badge, hero band) on near-white neutrals, `--radius` 0.75rem. Home + `/hotels` open with a
+- web theme (ref: Booking.com / Airbnb / Expedia): its `globals.css` sets a navy `#1B3A6B` `primary` (search, book, pay,
+  rating score badge, hero band) on near-white, navy-tinted neutrals, `--radius` 0.75rem. Gold `#C9A227` is the
+  web-only `highlight` token (+ `highlight-foreground`) and the focus `ring`: rating stars use `fill-highlight
+  text-highlight`; `secondary` is a pale gold tint. Gold is a fill, never text on white (too low contrast). Home + `/hotels` open with a
   `bg-primary` band holding the search card; hotel detail = photo mosaic (md+, ≥5 photos) + content in
   `lg:col-span-2` beside a sticky summary card. Ratings show as a `bg-primary` score + word (`ratingWord`) + count.
   Features not built yet get a `ComingSoon` page (no dead controls); copy is written in Thai, never machine-literal.

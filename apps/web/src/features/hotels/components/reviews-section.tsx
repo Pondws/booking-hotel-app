@@ -25,7 +25,7 @@ export function ReviewsSection({ slug, ratingAvg, reviewCount }: Props) {
         </h2>
         {reviewCount > 0 && (
           <p className="flex items-center gap-1.5 text-sm">
-            <Star aria-hidden className="size-4 fill-primary text-primary" />
+            <Star aria-hidden className="size-4 fill-highlight text-highlight" />
             <span className="font-semibold tabular-nums">{ratingAvg.toFixed(1)}</span>
             <span className="text-muted-foreground">
               {ratingWord(ratingAvg)} · {reviewsLabel(reviewCount)}
@@ -84,7 +84,7 @@ function ReviewItem({ review }: { review: PublicReview }) {
           {RATINGS.map((n) => (
             <Star
               key={n}
-              className={cn("size-4", n <= review.rating ? "fill-primary text-primary" : "text-muted-foreground")}
+              className={cn("size-4", n <= review.rating ? "fill-highlight text-highlight" : "text-muted-foreground")}
             />
           ))}
         </span>
