@@ -47,7 +47,7 @@ const bookings = {
     roomPrice: "Room price",
     discount: "Discount",
     pointsUsed: "{points} points used",
-    pointsEarned: "You earned {points} points from this stay",
+    pointsEarned: "You earned {points, plural, one {# point} other {# points}} from this stay",
     total: "Total",
   },
   book: {
@@ -110,10 +110,11 @@ const bookings = {
     using: "Using <b>{points}</b> points",
     remove: "Don't use points",
     tooMany: "You can use at most {max} points on this booking",
-    notEnough: "You have {balance} points. You can use them as a discount once you have at least {min}.",
+    notEnough:
+      "You have {balance, plural, one {# point} other {# points}}. You can use them as a discount once you have at least {min}.",
     invalid: "Enter {min}–{max} points",
     label: "Use points as a discount",
-    hint: "You have {balance} points · up to {max} usable (1 point = ฿1)",
+    hint: "You have {balance, plural, one {# point} other {# points}} · up to {max} usable (1 point = ฿1)",
     max: "Max",
     apply: "Use points",
   },

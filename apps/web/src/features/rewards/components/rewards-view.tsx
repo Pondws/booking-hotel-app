@@ -84,12 +84,8 @@ function TierCard({ rewards }: { rewards: RewardsSummary }) {
         />
         <p className="text-sm">
           {nextTier
-            ? t("toNext", {
-                points: points(nextTier.pointsToGo),
-                tier: t(`tiers.${nextTier.tier}`),
-                lifetime: points(lifetimePoints),
-              })
-            : t("topTier", { lifetime: points(lifetimePoints) })}
+            ? t("toNext", { points: nextTier.pointsToGo, tier: t(`tiers.${nextTier.tier}`), lifetime: lifetimePoints })
+            : t("topTier", { lifetime: lifetimePoints })}
         </p>
       </div>
     </section>
@@ -126,7 +122,7 @@ function History({ rewards }: { rewards: RewardsSummary }) {
               </div>
               <div className="space-y-0.5 text-right text-sm tabular-nums">
                 {item.pointsEarned > 0 && (
-                  <p className="font-medium text-primary">{t("earned", { points: format.number(item.pointsEarned) })}</p>
+                  <p className="font-medium text-primary">{t("earned", { points: item.pointsEarned })}</p>
                 )}
                 {item.pointsRedeemed > 0 && (
                   <p
@@ -134,7 +130,7 @@ function History({ rewards }: { rewards: RewardsSummary }) {
                       ["CANCELLED", "EXPIRED"].includes(item.status) && "text-muted-foreground line-through",
                     )}
                   >
-                    {t("redeemed", { points: format.number(item.pointsRedeemed) })}
+                    {t("redeemed", { points: item.pointsRedeemed })}
                   </p>
                 )}
               </div>
@@ -149,7 +145,6 @@ function History({ rewards }: { rewards: RewardsSummary }) {
 /** How the program works — shown to everyone, signed in or not. */
 export function RewardsTiers() {
   const t = useTranslations("rewards");
-  const points = useFormat().number;
   return (
     <ul className="grid gap-4 sm:grid-cols-3">
       {REWARD_TIERS.map((tier) => (
@@ -161,7 +156,7 @@ export function RewardsTiers() {
           <p className="text-sm text-muted-foreground">
             {REWARD_TIER_RULES[tier].minPoints === 0
               ? t("startsNow")
-              : t("reach", { points: points(REWARD_TIER_RULES[tier].minPoints) })}
+              : t("reach", { points: REWARD_TIER_RULES[tier].minPoints })}
           </p>
           <p className="text-sm">{t("rate", { points: REWARD_TIER_RULES[tier].pointsPer100 })}</p>
         </li>

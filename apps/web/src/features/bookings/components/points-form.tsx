@@ -68,7 +68,7 @@ export function PointsForm({ current, total }: Props) {
   if (max === 0) {
     return (
       <p className="text-sm text-muted-foreground">
-        {t("notEnough", { balance: fmt(balance), min: fmt(POINTS_MIN_REDEEM) })}
+        {t("notEnough", { balance, min: fmt(POINTS_MIN_REDEEM) })}
       </p>
     );
   }
@@ -91,7 +91,7 @@ export function PointsForm({ current, total }: Props) {
     >
       <Label htmlFor="points">{t("label")}</Label>
       <p id="points-hint" className="text-sm text-muted-foreground">
-        {t("hint", { balance: fmt(balance), max: fmt(max) })}
+        {t("hint", { balance, max: fmt(max) })}
       </p>
       <div className="flex gap-2">
         <Input

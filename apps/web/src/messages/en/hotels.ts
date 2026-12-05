@@ -100,7 +100,7 @@ const hotels = {
     beforeDiscount: "Price before discount ",
     total: "total · {nights}",
     lastRoom: "Last room left!",
-    roomsLeft: "Only {count} rooms left",
+    roomsLeft: "{count, plural, one {Only # room left} other {Only # rooms left}}",
     nightly: "Price per night",
   },
   gallery: {

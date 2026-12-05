@@ -195,7 +195,7 @@ function BookingView({ booking, refetch, onStillPending }: ViewProps) {
           </dl>
         )}
         {booking.pointsEarned > 0 && (
-          <p className="text-sm text-primary">{t("pointsEarned", { points: format.number(booking.pointsEarned) })}</p>
+          <p className="text-sm text-primary">{t("pointsEarned", { points: booking.pointsEarned })}</p>
         )}
         <p className="flex justify-between gap-4 border-t pt-3 text-base font-semibold tabular-nums">
           <span>{t("total")}</span>
