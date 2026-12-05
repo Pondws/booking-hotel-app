@@ -18,6 +18,7 @@ import { Input } from "@booking/ui/components/input";
 import { Label } from "@booking/ui/components/label";
 import { Skeleton } from "@booking/ui/components/skeleton";
 import { cn } from "@booking/ui/lib/utils";
+import { MODAL_SLIDE_UP } from "@/components/modal-motion";
 import { applyServerFieldErrors, formErrorMessage } from "@/lib/form-errors";
 import { thaiResolver } from "@/lib/messages-th";
 import { useCreateWishlist, useToggleSaved, useWishlists } from "../hooks";
@@ -36,7 +37,7 @@ export function SaveToWishlistDialog({ hotelId, hotelName, open, onOpenChange }:
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[85dvh] overflow-y-auto">
+      <DialogContent className={cn("max-h-[85dvh] overflow-y-auto", MODAL_SLIDE_UP)}>
         <DialogHeader>
           <DialogTitle>บันทึกลงรายการโปรด</DialogTitle>
           <DialogDescription>{hotelName}</DialogDescription>
