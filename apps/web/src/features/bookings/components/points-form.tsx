@@ -1,12 +1,15 @@
 "use client";
 
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { POINTS_MIN_REDEEM, maxRedeemablePoints } from "@booking/shared";
 import { Button } from "@booking/ui/components/button";
 import { Input } from "@booking/ui/components/input";
 import { Label } from "@booking/ui/components/label";
+import { useFormat } from "@/features/hotels/format";
 import { useMyRewards } from "@/features/rewards/hooks";
+import { usePathname, useRouter } from "@/i18n/navigation";
 
 type Props = {
   /** Points in the URL (`points`); 0 = none. */
@@ -15,10 +18,10 @@ type Props = {
   total: number | undefined;
 };
 
-const fmt = (n: number) => n.toLocaleString("th-TH");
-
 /** "Use points" box on /book. The amount lives in the URL so the hold sends it; the API re-checks everything. */
 export function PointsForm({ current, total }: Props) {
+  const t = useTranslations("bookings.points");
+  const fmt = useFormat().number;
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -44,15 +47,18 @@ export function PointsForm({ current, total }: Props) {
       <div className="space-y-1 rounded-md border p-3 text-sm">
         <div className="flex items-center justify-between gap-3">
           <span>
-            ใช้ <span className="font-medium tabular-nums">{fmt(current)}</span> แต้ม
+            {t.rich("using", {
+              points: fmt(current),
+              b: (chunks) => <span className="font-medium tabular-nums">{chunks}</span>,
+            })}
           </span>
           <Button type="button" variant="link" size="sm" className="h-auto px-0" onClick={() => setPoints(0)}>
-            ไม่ใช้แต้ม
+            {t("remove")}
           </Button>
         </div>
         {tooMany && (
           <p role="alert" className="text-destructive">
-            ใช้ได้สูงสุด {fmt(max)} แต้มสำหรับการจองนี้
+            {t("tooMany", { max: fmt(max) })}
           </p>
         )}
       </div>
@@ -62,7 +68,7 @@ export function PointsForm({ current, total }: Props) {
   if (max === 0) {
     return (
       <p className="text-sm text-muted-foreground">
-        คุณมี {fmt(balance)} แต้ม ใช้เป็นส่วนลดได้เมื่อมีอย่างน้อย {fmt(POINTS_MIN_REDEEM)} แต้ม
+        {t("notEnough", { balance: fmt(balance), min: fmt(POINTS_MIN_REDEEM) })}
       </p>
     );
   }
@@ -75,7 +81,7 @@ export function PointsForm({ current, total }: Props) {
         event.preventDefault();
         const n = Number(value);
         if (!Number.isInteger(n) || n < POINTS_MIN_REDEEM || n > max) {
-          setError(`กรอก ${fmt(POINTS_MIN_REDEEM)}–${fmt(max)} แต้ม`);
+          setError(t("invalid", { min: fmt(POINTS_MIN_REDEEM), max: fmt(max) }));
           return;
         }
         setError(null);
@@ -83,9 +89,9 @@ export function PointsForm({ current, total }: Props) {
         setPoints(n);
       }}
     >
-      <Label htmlFor="points">ใช้แต้มเป็นส่วนลด</Label>
+      <Label htmlFor="points">{t("label")}</Label>
       <p id="points-hint" className="text-sm text-muted-foreground">
-        มี {fmt(balance)} แต้ม · ใช้ได้สูงสุด {fmt(max)} แต้ม (1 แต้ม = ฿1)
+        {t("hint", { balance: fmt(balance), max: fmt(max) })}
       </p>
       <div className="flex gap-2">
         <Input
@@ -100,10 +106,10 @@ export function PointsForm({ current, total }: Props) {
           onChange={(event) => setValue(event.target.value)}
         />
         <Button type="button" variant="ghost" onClick={() => setValue(String(max))}>
-          สูงสุด
+          {t("max")}
         </Button>
         <Button type="submit" variant="outline">
-          ใช้แต้ม
+          {t("apply")}
         </Button>
       </div>
       {error && (

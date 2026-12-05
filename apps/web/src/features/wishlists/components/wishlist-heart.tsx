@@ -1,12 +1,13 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { Heart } from "lucide-react";
 import { Button } from "@booking/ui/components/button";
 import { cn } from "@booking/ui/lib/utils";
 import { rememberReturnPath } from "@/features/auth/auth-navigation";
 import { useMe } from "@/features/auth/hooks";
+import { useRouter } from "@/i18n/navigation";
 import { useSavedHotelIds } from "../hooks";
 import { SaveToWishlistDialog } from "./save-to-wishlist-dialog";
 
@@ -23,6 +24,7 @@ type Props = {
  * Must sit outside the card's <Link> (no interactive element inside a link).
  */
 export function WishlistHeart({ hotelId, hotelName, variant = "overlay", className }: Props) {
+  const t = useTranslations("wishlists.heart");
   const router = useRouter();
   const { data: me } = useMe();
   const saved = useSavedHotelIds().has(hotelId);
@@ -38,7 +40,7 @@ export function WishlistHeart({ hotelId, hotelName, variant = "overlay", classNa
     setOpen(true);
   };
 
-  const label = saved ? `${hotelName} อยู่ในรายการโปรดแล้ว จัดการรายการ` : `บันทึก ${hotelName} ลงรายการโปรด`;
+  const label = saved ? t("saved", { hotel: hotelName }) : t("save", { hotel: hotelName });
   const icon = <Heart aria-hidden className={cn("size-5", saved && "fill-primary text-primary")} />;
 
   return (
@@ -65,7 +67,7 @@ export function WishlistHeart({ hotelId, hotelName, variant = "overlay", classNa
           className={className}
         >
           {icon}
-          {saved ? "บันทึกแล้ว" : "บันทึก"}
+          {saved ? t("savedShort") : t("saveShort")}
         </Button>
       )}
       {me && <SaveToWishlistDialog hotelId={hotelId} hotelName={hotelName} open={open} onOpenChange={setOpen} />}

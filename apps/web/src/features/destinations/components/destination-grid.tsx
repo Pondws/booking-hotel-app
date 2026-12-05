@@ -1,12 +1,13 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { Button } from "@booking/ui/components/button";
 import { Skeleton } from "@booking/ui/components/skeleton";
 import { cn } from "@booking/ui/lib/utils";
-import { formatMoney } from "@/features/hotels/format";
+import { useFormat } from "@/features/hotels/format";
 import { searchHref } from "@/features/hotels/search-params";
+import { Link } from "@/i18n/navigation";
 import { useDestinations } from "../hooks";
 
 type Props = {
@@ -19,11 +20,14 @@ const GRID = "grid grid-cols-2 gap-4 lg:grid-cols-4";
 
 /** City tiles (Booking.com "trending destinations"): photo, name, hotel count, starting price → search. */
 export function DestinationGrid({ limit, className }: Props) {
+  const t = useTranslations("explore.destinations");
+  const tc = useTranslations("common.actions");
+  const format = useFormat();
   const { data, isPending, isError, refetch, isFetching } = useDestinations();
 
   if (isPending) {
     return (
-      <div className={cn(GRID, className)} role="status" aria-busy="true" aria-label="กำลังโหลดจุดหมายปลายทาง">
+      <div className={cn(GRID, className)} role="status" aria-busy="true" aria-label={t("loading")}>
         {Array.from({ length: limit ?? 8 }, (_, i) => (
           <Skeleton key={i} className="aspect-[4/3] w-full rounded-xl" />
         ))}
@@ -34,9 +38,9 @@ export function DestinationGrid({ limit, className }: Props) {
   if (isError) {
     return (
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border p-4">
-        <p className="text-sm">โหลดจุดหมายปลายทางไม่ได้ในขณะนี้</p>
+        <p className="text-sm">{t("error")}</p>
         <Button variant="outline" onClick={() => void refetch()} disabled={isFetching}>
-          {isFetching ? "กำลังลองใหม่…" : "ลองใหม่"}
+          {isFetching ? t("retrying") : tc("retry")}
         </Button>
       </div>
     );
@@ -44,7 +48,7 @@ export function DestinationGrid({ limit, className }: Props) {
 
   const cities = limit === undefined ? data : data.slice(0, limit);
   if (cities.length === 0) {
-    return <p className="text-sm text-muted-foreground">ยังไม่มีโรงแรมในระบบ แวะกลับมาดูอีกครั้งเร็ว ๆ นี้</p>;
+    return <p className="text-sm text-muted-foreground">{t("empty")}</p>;
   }
 
   return (
@@ -69,8 +73,8 @@ export function DestinationGrid({ limit, className }: Props) {
             <span className="absolute inset-x-0 bottom-0 space-y-0.5 bg-gradient-to-t from-foreground/80 to-transparent p-3 pt-10 text-background">
               <span className="block text-lg font-semibold">{city.city}</span>
               <span className="block text-xs">
-                {city.hotelCount.toLocaleString("th-TH")} โรงแรม
-                {city.fromPrice !== null && ` · เริ่มต้น ${formatMoney(city.fromPrice, city.currency)}`}
+                {t("hotels", { count: city.hotelCount })}
+                {city.fromPrice !== null && ` · ${t("from", { price: format.money(city.fromPrice, city.currency) })}`}
               </span>
             </span>
           </Link>

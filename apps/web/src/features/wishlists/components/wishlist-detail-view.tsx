@@ -1,10 +1,9 @@
 "use client";
 
-import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useTranslations } from "next-intl";
 import { ArrowLeft, Heart, Pencil } from "lucide-react";
 import { wishlistInputSchema, type WishlistDetail, type WishlistInput } from "@booking/shared";
 import {
@@ -24,25 +23,30 @@ import { Label } from "@booking/ui/components/label";
 import { Skeleton } from "@booking/ui/components/skeleton";
 import { MODAL_SLIDE_UP } from "@/components/modal-motion";
 import { HotelCard, HotelCardSkeleton } from "@/features/hotels/components/hotel-card";
+import { Link, useRouter } from "@/i18n/navigation";
 import { ApiError } from "@/lib/api";
-import { applyServerFieldErrors, formErrorMessage } from "@/lib/form-errors";
-import { thaiResolver } from "@/lib/messages-th";
+import { useFormErrors } from "@/lib/form-errors";
 import { useDeleteWishlist, useRenameWishlist, useWishlist } from "../hooks";
 
 const GRID = "grid gap-5 sm:grid-cols-2 lg:grid-cols-3";
 const NO_STAY = {};
 
-const BackLink = () => (
-  <Link
-    href="/wishlist"
-    className="inline-flex min-h-6 items-center gap-1 text-sm text-muted-foreground underline-offset-4 hover:underline"
-  >
-    <ArrowLeft aria-hidden className="size-4" />
-    รายการโปรดทั้งหมด
-  </Link>
-);
+function BackLink() {
+  const t = useTranslations("wishlists.detail");
+  return (
+    <Link
+      href="/wishlist"
+      className="inline-flex min-h-6 items-center gap-1 text-sm text-muted-foreground underline-offset-4 hover:underline"
+    >
+      <ArrowLeft aria-hidden className="size-4" />
+      {t("back")}
+    </Link>
+  );
+}
 
 export function WishlistDetailView({ wishlistId }: { wishlistId: string }) {
+  const t = useTranslations("wishlists");
+  const tc = useTranslations("common.actions");
   const { data: list, isPending, isError, error, refetch, isFetching } = useWishlist(wishlistId);
 
   if (isPending) return <WishlistDetailSkeleton />;
@@ -50,8 +54,8 @@ export function WishlistDetailView({ wishlistId }: { wishlistId: string }) {
     if (error instanceof ApiError && error.status === 404) {
       return (
         <div className="space-y-2">
-          <h1 className="text-2xl font-semibold tracking-tight">ไม่พบรายการโปรด</h1>
-          <p className="text-sm text-muted-foreground">รายการนี้อาจถูกลบไปแล้ว</p>
+          <h1 className="text-2xl font-semibold tracking-tight">{t("detail.notFound")}</h1>
+          <p className="text-sm text-muted-foreground">{t("detail.notFoundHint")}</p>
           <BackLink />
         </div>
       );
@@ -60,9 +64,9 @@ export function WishlistDetailView({ wishlistId }: { wishlistId: string }) {
       <div className="space-y-3">
         <BackLink />
         <div className="space-y-3 rounded-xl border p-6 text-center">
-          <p className="text-sm">โหลดรายการโปรดไม่ได้ในขณะนี้</p>
+          <p className="text-sm">{t("error")}</p>
           <Button variant="outline" onClick={() => void refetch()} disabled={isFetching}>
-            {isFetching ? "กำลังลองใหม่…" : "ลองใหม่"}
+            {isFetching ? t("retrying") : tc("retry")}
           </Button>
         </div>
       </div>
@@ -79,14 +83,14 @@ export function WishlistDetailView({ wishlistId }: { wishlistId: string }) {
       {list.hotels.length === 0 ? (
         <div className="space-y-2 rounded-xl border p-8 text-center">
           <Heart aria-hidden className="mx-auto size-8 text-muted-foreground" />
-          <p className="font-medium">ยังไม่มีที่พักในรายการนี้</p>
-          <p className="text-sm text-muted-foreground">กดหัวใจบนโรงแรมที่ถูกใจแล้วเลือกรายการนี้</p>
+          <p className="font-medium">{t("detail.emptyTitle")}</p>
+          <p className="text-sm text-muted-foreground">{t("detail.emptyHint")}</p>
           <Link href="/hotels" className="inline-flex min-h-6 items-center text-sm underline underline-offset-4">
-            ค้นหาที่พัก
+            {t("empty.findStays")}
           </Link>
         </div>
       ) : (
-        <ul className={GRID} aria-label={`ที่พักใน ${list.name}`}>
+        <ul className={GRID} aria-label={t("detail.staysIn", { name: list.name })}>
           {list.hotels.map((hotel, i) => (
             <li key={hotel.id}>
               <HotelCard hotel={hotel} stay={NO_STAY} priority={i < 3} />
@@ -99,18 +103,19 @@ export function WishlistDetailView({ wishlistId }: { wishlistId: string }) {
 }
 
 function WishlistHeader({ list }: { list: WishlistDetail }) {
+  const t = useTranslations("wishlists");
   const [editing, setEditing] = useState(false);
   if (editing) return <RenameForm list={list} onDone={() => setEditing(false)} />;
   return (
     <div className="flex flex-wrap items-center justify-between gap-3">
       <div className="min-w-0">
         <h1 className="truncate text-2xl font-semibold tracking-tight">{list.name}</h1>
-        <p className="text-sm text-muted-foreground">{list.hotels.length} ที่พัก</p>
+        <p className="text-sm text-muted-foreground">{t("stays", { count: list.hotels.length })}</p>
       </div>
       <div className="flex gap-2">
         <Button variant="outline" size="sm" onClick={() => setEditing(true)}>
           <Pencil aria-hidden className="size-4" />
-          เปลี่ยนชื่อ
+          {t("detail.rename")}
         </Button>
         <DeleteWishlistDialog list={list} />
       </div>
@@ -119,6 +124,9 @@ function WishlistHeader({ list }: { list: WishlistDetail }) {
 }
 
 function RenameForm({ list, onDone }: { list: WishlistDetail; onDone: () => void }) {
+  const t = useTranslations("wishlists.detail");
+  const tc = useTranslations("common.actions");
+  const formErrors = useFormErrors();
   const rename = useRenameWishlist(list.id);
   const [formError, setFormError] = useState<string | null>(null);
   const {
@@ -127,7 +135,7 @@ function RenameForm({ list, onDone }: { list: WishlistDetail; onDone: () => void
     setError,
     formState: { errors },
   } = useForm<WishlistInput>({
-    resolver: thaiResolver(zodResolver(wishlistInputSchema)),
+    resolver: formErrors.resolver(zodResolver(wishlistInputSchema)),
     defaultValues: { name: list.name },
   });
 
@@ -136,14 +144,14 @@ function RenameForm({ list, onDone }: { list: WishlistDetail; onDone: () => void
     rename.mutate(values, {
       onSuccess: onDone,
       onError: (error) => {
-        if (!applyServerFieldErrors(error, setError, ["name"])) setFormError(formErrorMessage(error));
+        if (!formErrors.applyFieldErrors(error, setError, ["name"])) setFormError(formErrors.message(error));
       },
     });
   });
 
   return (
-    <form onSubmit={onSubmit} noValidate aria-label="เปลี่ยนชื่อรายการ" className="max-w-sm space-y-2">
-      <Label htmlFor="wishlist-rename">ชื่อรายการ</Label>
+    <form onSubmit={onSubmit} noValidate aria-label={t("renameLabel")} className="max-w-sm space-y-2">
+      <Label htmlFor="wishlist-rename">{t("nameLabel")}</Label>
       <Input id="wishlist-rename" autoFocus aria-invalid={!!errors.name} {...register("name")} />
       {errors.name && <p className="text-sm text-destructive">{errors.name.message}</p>}
       {formError && (
@@ -153,10 +161,10 @@ function RenameForm({ list, onDone }: { list: WishlistDetail; onDone: () => void
       )}
       <div className="flex gap-2">
         <Button type="submit" size="sm" disabled={rename.isPending}>
-          {rename.isPending ? "กำลังบันทึก…" : "บันทึก"}
+          {rename.isPending ? t("saving") : tc("save")}
         </Button>
         <Button type="button" variant="ghost" size="sm" onClick={onDone} disabled={rename.isPending}>
-          ยกเลิก
+          {tc("cancel")}
         </Button>
       </div>
     </form>
@@ -164,6 +172,9 @@ function RenameForm({ list, onDone }: { list: WishlistDetail; onDone: () => void
 }
 
 function DeleteWishlistDialog({ list }: { list: WishlistDetail }) {
+  const t = useTranslations("wishlists.detail");
+  const tc = useTranslations("common.actions");
+  const formErrors = useFormErrors();
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const remove = useDeleteWishlist(list.id);
@@ -178,23 +189,21 @@ function DeleteWishlistDialog({ list }: { list: WishlistDetail }) {
     >
       <AlertDialogTrigger asChild>
         <Button variant="outline" size="sm" className="text-destructive">
-          ลบรายการ
+          {t("delete")}
         </Button>
       </AlertDialogTrigger>
       <AlertDialogContent className={MODAL_SLIDE_UP}>
         <AlertDialogHeader>
-          <AlertDialogTitle>ลบ “{list.name}”?</AlertDialogTitle>
-          <AlertDialogDescription>
-            ที่พัก {list.hotels.length} แห่งในรายการนี้จะถูกเอาออกจากรายการด้วย การจองที่มีอยู่ไม่ได้รับผลกระทบ
-          </AlertDialogDescription>
+          <AlertDialogTitle>{t("deleteTitle", { name: list.name })}</AlertDialogTitle>
+          <AlertDialogDescription>{t("deleteBody", { count: list.hotels.length })}</AlertDialogDescription>
         </AlertDialogHeader>
         {remove.isError && (
           <p role="alert" className="text-sm font-medium text-destructive">
-            {formErrorMessage(remove.error)}
+            {formErrors.message(remove.error)}
           </p>
         )}
         <AlertDialogFooter>
-          <AlertDialogCancel disabled={remove.isPending}>ยกเลิก</AlertDialogCancel>
+          <AlertDialogCancel disabled={remove.isPending}>{tc("cancel")}</AlertDialogCancel>
           <AlertDialogAction
             disabled={remove.isPending}
             variant="destructive"
@@ -204,7 +213,7 @@ function DeleteWishlistDialog({ list }: { list: WishlistDetail }) {
               remove.mutate(undefined, { onSuccess: () => router.replace("/wishlist") });
             }}
           >
-            {remove.isPending ? "กำลังลบ…" : "ลบรายการ"}
+            {remove.isPending ? t("deleting") : t("delete")}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
@@ -213,8 +222,9 @@ function DeleteWishlistDialog({ list }: { list: WishlistDetail }) {
 }
 
 export function WishlistDetailSkeleton() {
+  const t = useTranslations("wishlists");
   return (
-    <div className="space-y-6" role="status" aria-busy="true" aria-label="กำลังโหลดรายการโปรด">
+    <div className="space-y-6" role="status" aria-busy="true" aria-label={t("loading")}>
       <Skeleton className="h-4 w-32" />
       <Skeleton className="h-8 w-1/3" />
       <div className={GRID}>

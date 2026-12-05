@@ -1,42 +1,44 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { Ticket } from "lucide-react";
-import type { Deal, PromotionType } from "@booking/shared";
+import type { Deal } from "@booking/shared";
 import { Badge } from "@booking/ui/components/badge";
 import { Button } from "@booking/ui/components/button";
 import { Skeleton } from "@booking/ui/components/skeleton";
 import { RatingLine } from "@/features/hotels/components/hotel-card";
-import { formatDate, formatMoney } from "@/features/hotels/format";
+import { useFormat } from "@/features/hotels/format";
+import { Link } from "@/i18n/navigation";
 import { useDeals } from "../hooks";
 
-export const DEAL_TYPE_LABEL: Record<PromotionType, string> = {
-  EARLY_BIRD: "จองล่วงหน้า",
-  LAST_MINUTE: "นาทีสุดท้าย",
-  LONG_STAY: "พักยาว",
-  CODE: "โค้ดส่วนลด",
-};
+type DealTerms = Pick<Deal, "minNights" | "minDaysAhead" | "maxDaysAhead" | "validUntil">;
 
-/** The conditions in one line, e.g. "เข้าพักอีก 30 วันขึ้นไป · พัก 4 คืนขึ้นไป". */
-export function dealConditions(deal: Pick<Deal, "minNights" | "minDaysAhead" | "maxDaysAhead" | "validUntil">) {
-  const parts: string[] = [];
-  if (deal.minDaysAhead !== null) parts.push(`จองก่อนเข้าพัก ${deal.minDaysAhead} วันขึ้นไป`);
-  if (deal.maxDaysAhead !== null) parts.push(`เข้าพักภายใน ${deal.maxDaysAhead} วัน`);
-  if (deal.minNights > 1) parts.push(`พัก ${deal.minNights} คืนขึ้นไป`);
-  if (deal.validUntil !== null) parts.push(`จองได้ถึง ${formatDate(deal.validUntil)}`);
-  return parts.length > 0 ? parts.join(" · ") : "ใช้ได้กับทุกการเข้าพัก";
+/** The conditions in one line, e.g. "Book 30 days or more ahead · Stay 4 nights or more". */
+function useDealConditions(): (deal: DealTerms) => string {
+  const t = useTranslations("deals.conditions");
+  const format = useFormat();
+  return (deal) => {
+    const parts: string[] = [];
+    if (deal.minDaysAhead !== null) parts.push(t("minDaysAhead", { days: deal.minDaysAhead }));
+    if (deal.maxDaysAhead !== null) parts.push(t("maxDaysAhead", { days: deal.maxDaysAhead }));
+    if (deal.minNights > 1) parts.push(t("minNights", { nights: deal.minNights }));
+    if (deal.validUntil !== null) parts.push(t("validUntil", { date: format.date(deal.validUntil) }));
+    return parts.length > 0 ? parts.join(" · ") : t("any");
+  };
 }
 
 const GRID = "grid gap-4 sm:grid-cols-2 lg:grid-cols-3";
 
 /** `/deals`: every bookable deal, best first, with the before/after "from" price. */
 export function DealList() {
+  const t = useTranslations("deals");
+  const tc = useTranslations("common.actions");
   const { data, isPending, isError, refetch, isFetching } = useDeals();
 
   if (isPending) {
     return (
-      <div className={GRID} role="status" aria-busy="true" aria-label="กำลังโหลดดีล">
+      <div className={GRID} role="status" aria-busy="true" aria-label={t("loading")}>
         {Array.from({ length: 6 }, (_, i) => (
           <Skeleton key={i} className="h-80 w-full rounded-xl" />
         ))}
@@ -47,9 +49,9 @@ export function DealList() {
   if (isError) {
     return (
       <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border p-4">
-        <p className="text-sm">โหลดดีลไม่ได้ในขณะนี้</p>
+        <p className="text-sm">{t("error")}</p>
         <Button variant="outline" onClick={() => void refetch()} disabled={isFetching}>
-          {isFetching ? "กำลังลองใหม่…" : "ลองใหม่"}
+          {isFetching ? t("retrying") : tc("retry")}
         </Button>
       </div>
     );
@@ -58,10 +60,10 @@ export function DealList() {
   if (data.length === 0) {
     return (
       <div className="space-y-3 rounded-xl border p-6 text-center">
-        <p className="font-medium">ยังไม่มีดีลในตอนนี้</p>
-        <p className="text-sm text-muted-foreground">แวะกลับมาดูใหม่ หรือค้นหาที่พักในราคาปกติไปก่อน</p>
+        <p className="font-medium">{t("empty")}</p>
+        <p className="text-sm text-muted-foreground">{t("emptyHint")}</p>
         <Button asChild variant="outline">
-          <Link href="/hotels">ค้นหาที่พัก</Link>
+          <Link href="/hotels">{t("findStays")}</Link>
         </Button>
       </div>
     );
@@ -79,6 +81,9 @@ export function DealList() {
 }
 
 function DealCard({ deal, priority }: { deal: Deal; priority: boolean }) {
+  const t = useTranslations("deals");
+  const format = useFormat();
+  const conditions = useDealConditions();
   const { hotel } = deal;
   return (
     <article className="flex h-full flex-col overflow-hidden rounded-xl border bg-card">
@@ -96,11 +101,11 @@ function DealCard({ deal, priority }: { deal: Deal; priority: boolean }) {
             className="object-cover"
           />
         )}
-        <Badge className="absolute top-3 left-3 text-sm">ลด {deal.percentOff}%</Badge>
+        <Badge className="absolute top-3 left-3 text-sm">{t("percentOff", { percent: deal.percentOff })}</Badge>
       </Link>
       <div className="flex flex-1 flex-col gap-3 p-4">
         <div className="space-y-1">
-          <p className="text-xs font-medium text-primary">{DEAL_TYPE_LABEL[deal.type]}</p>
+          <p className="text-xs font-medium text-primary">{t(`types.${deal.type}`)}</p>
           <h2 className="font-semibold">
             <Link href={`/hotels/${encodeURIComponent(hotel.slug)}`} className="hover:underline">
               {hotel.name}
@@ -111,24 +116,29 @@ function DealCard({ deal, priority }: { deal: Deal; priority: boolean }) {
         </div>
         <div className="space-y-1 text-sm">
           <p className="font-medium">{deal.name}</p>
-          <p className="text-muted-foreground">{dealConditions(deal)}</p>
+          <p className="text-muted-foreground">{conditions(deal)}</p>
           {deal.code && (
             <p className="inline-flex items-center gap-1.5 rounded-md border border-dashed px-2 py-1">
               <Ticket aria-hidden className="size-4" />
-              ใช้โค้ด <span className="font-semibold tracking-wide">{deal.code}</span> ตอนจอง
+              <span>
+                {t.rich("useCode", {
+                  code: deal.code,
+                  b: (chunks) => <span className="font-semibold tracking-wide">{chunks}</span>,
+                })}
+              </span>
             </p>
           )}
         </div>
         <p className="mt-auto text-sm">
-          <span className="text-muted-foreground">เริ่มต้น </span>
+          <span className="text-muted-foreground">{t("from")} </span>
           <s className="text-muted-foreground tabular-nums">
-            <span className="sr-only">ราคาปกติ </span>
-            {formatMoney(hotel.fromPrice, hotel.currency)}
+            <span className="sr-only">{t("regularPrice")} </span>
+            {format.money(hotel.fromPrice, hotel.currency)}
           </s>{" "}
           <span className="text-lg font-semibold tabular-nums">
-            {formatMoney(hotel.discountedFromPrice, hotel.currency)}
+            {format.money(hotel.discountedFromPrice, hotel.currency)}
           </span>
-          <span className="text-muted-foreground"> / คืน</span>
+          <span className="text-muted-foreground"> {t("perNight")}</span>
         </p>
       </div>
     </article>

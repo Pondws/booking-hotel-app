@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useRef, type KeyboardEvent, type PointerEvent } from "react";
+import { useTranslations } from "next-intl";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import type { HotelDetail } from "@booking/shared";
 import { Button } from "@booking/ui/components/button";
@@ -24,6 +25,7 @@ const SWIPE_PX = 50;
 
 /** Full-screen photo viewer: ← → keys, swipe, wrap-around, thumbnail strip; Esc closes (Radix). */
 export function PhotoLightbox({ images, name, index, onIndexChange, onClose, returnFocusTo }: Props) {
+  const t = useTranslations("hotels.gallery");
   const count = images.length;
   const current = index === null ? null : (images[index] ?? null);
   const swipeStart = useRef<number | null>(null);
@@ -81,14 +83,14 @@ export function PhotoLightbox({ images, name, index, onIndexChange, onClose, ret
                   {index + 1} / {count}
                 </p>
                 <DialogClose asChild>
-                  <Button type="button" variant="ghost" size="icon" aria-label="ปิด">
+                  <Button type="button" variant="ghost" size="icon" aria-label={t("close")}>
                     <X aria-hidden className="size-5" />
                   </Button>
                 </DialogClose>
               </div>
             </div>
             <DialogDescription className="sr-only">
-              รูปที่ {index + 1} จาก {count} ใช้ปุ่มลูกศรซ้ายขวาเพื่อเปลี่ยนรูป กด Esc เพื่อปิด
+              {t("lightboxHint", { index: index + 1, count })}
             </DialogDescription>
 
             <div
@@ -111,7 +113,7 @@ export function PhotoLightbox({ images, name, index, onIndexChange, onClose, ret
                     type="button"
                     variant="outline"
                     size="icon"
-                    aria-label="รูปก่อนหน้า"
+                    aria-label={t("previous")}
                     className="absolute top-1/2 left-3 -translate-y-1/2 rounded-full bg-background/90"
                     onClick={() => go(-1)}
                   >
@@ -121,7 +123,7 @@ export function PhotoLightbox({ images, name, index, onIndexChange, onClose, ret
                     type="button"
                     variant="outline"
                     size="icon"
-                    aria-label="รูปถัดไป"
+                    aria-label={t("next")}
                     className="absolute top-1/2 right-3 -translate-y-1/2 rounded-full bg-background/90"
                     onClick={() => go(1)}
                   >
@@ -132,14 +134,14 @@ export function PhotoLightbox({ images, name, index, onIndexChange, onClose, ret
             </div>
 
             {count > 1 && (
-              <ul className="flex gap-2 overflow-x-auto px-4 py-3" aria-label="รูปภาพทั้งหมด">
+              <ul className="flex gap-2 overflow-x-auto px-4 py-3" aria-label={t("allPhotos")}>
                 {images.map((image, i) => (
                   <li key={image.url} className="shrink-0">
                     <button
                       ref={i === index ? activeThumb : undefined}
                       type="button"
                       onClick={() => onIndexChange(i)}
-                      aria-label={`รูปที่ ${i + 1} จาก ${count}`}
+                      aria-label={t("photo", { index: i + 1, count })}
                       aria-current={i === index ? "true" : undefined}
                       className={cn(
                         "relative block aspect-[4/3] w-20 overflow-hidden rounded-md bg-muted outline-none transition-opacity focus-visible:ring-[3px] focus-visible:ring-ring/50",

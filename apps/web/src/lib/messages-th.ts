@@ -1,8 +1,8 @@
 import type { FieldValues, Resolver } from "react-hook-form";
 
 /**
- * The customer site is Thai, but `@booking/shared` schemas and the API speak English (web-admin translates
- * its own copy). Known messages are translated here; anything unknown falls back to the original.
+ * `@booking/shared` schemas and the API speak English. On the Thai site (lib/form-errors.ts useFormErrors)
+ * known messages are translated here; anything unknown falls back to the original.
  */
 const EXACT: Record<string, string> = {
   // @booking/shared validation
@@ -79,20 +79,23 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
 }
 
-function translateErrors(node: unknown): void {
+function translateErrors(node: unknown, translate: (message: string) => string): void {
   if (!isRecord(node)) return;
   for (const [key, value] of Object.entries(node)) {
     if (key === "ref") continue; // DOM element
-    if (key === "message" && typeof value === "string") node[key] = toThai(value);
-    else translateErrors(value);
+    if (key === "message" && typeof value === "string") node[key] = translate(value);
+    else translateErrors(value, translate);
   }
 }
 
-/** Wraps a resolver (e.g. `zodResolver(schema)`) so its field messages come out in Thai. */
-export function thaiResolver<T extends FieldValues, C, O>(resolver: Resolver<T, C, O>): Resolver<T, C, O> {
+/** Wraps a resolver (e.g. `zodResolver(schema)`) so its field messages go through `translate`. */
+export function localizedResolver<T extends FieldValues, C, O>(
+  resolver: Resolver<T, C, O>,
+  translate: (message: string) => string,
+): Resolver<T, C, O> {
   return async (values, context, options) => {
     const result = await resolver(values, context, options);
-    translateErrors(result.errors);
+    translateErrors(result.errors, translate);
     return result;
   };
 }

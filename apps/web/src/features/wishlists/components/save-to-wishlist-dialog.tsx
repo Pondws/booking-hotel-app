@@ -1,9 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useTranslations } from "next-intl";
 import { Check, Plus } from "lucide-react";
 import { wishlistInputSchema, type WishlistInput } from "@booking/shared";
 import { Button } from "@booking/ui/components/button";
@@ -19,8 +19,8 @@ import { Label } from "@booking/ui/components/label";
 import { Skeleton } from "@booking/ui/components/skeleton";
 import { cn } from "@booking/ui/lib/utils";
 import { MODAL_SLIDE_UP } from "@/components/modal-motion";
-import { applyServerFieldErrors, formErrorMessage } from "@/lib/form-errors";
-import { thaiResolver } from "@/lib/messages-th";
+import { Link } from "@/i18n/navigation";
+import { useFormErrors } from "@/lib/form-errors";
 import { useCreateWishlist, useToggleSaved, useWishlists } from "../hooks";
 
 type Props = {
@@ -32,6 +32,9 @@ type Props = {
 
 /** Airbnb-style: tick the lists this hotel belongs to, or make a new list (which saves it there too). */
 export function SaveToWishlistDialog({ hotelId, hotelName, open, onOpenChange }: Props) {
+  const t = useTranslations("wishlists");
+  const tc = useTranslations("common.actions");
+  const formErrors = useFormErrors();
   const { data: lists, isPending, isError, refetch, isFetching } = useWishlists();
   const toggle = useToggleSaved();
 
@@ -39,28 +42,28 @@ export function SaveToWishlistDialog({ hotelId, hotelName, open, onOpenChange }:
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className={cn("max-h-[85dvh] overflow-y-auto", MODAL_SLIDE_UP)}>
         <DialogHeader>
-          <DialogTitle>บันทึกลงรายการโปรด</DialogTitle>
+          <DialogTitle>{t("dialog.title")}</DialogTitle>
           <DialogDescription>{hotelName}</DialogDescription>
         </DialogHeader>
 
         {isPending ? (
-          <div className="space-y-2" role="status" aria-busy="true" aria-label="กำลังโหลดรายการโปรด">
+          <div className="space-y-2" role="status" aria-busy="true" aria-label={t("loading")}>
             <Skeleton className="h-11 w-full" />
             <Skeleton className="h-11 w-full" />
           </div>
         ) : isError ? (
           <div className="space-y-2">
-            <p className="text-sm">โหลดรายการโปรดไม่ได้</p>
+            <p className="text-sm">{t("errorShort")}</p>
             <Button variant="outline" size="sm" onClick={() => void refetch()} disabled={isFetching}>
-              {isFetching ? "กำลังลองใหม่…" : "ลองใหม่"}
+              {isFetching ? t("retrying") : tc("retry")}
             </Button>
           </div>
         ) : (
           <>
             {lists.length === 0 ? (
-              <p className="text-sm text-muted-foreground">ยังไม่มีรายการ สร้างรายการแรกด้านล่างได้เลย</p>
+              <p className="text-sm text-muted-foreground">{t("dialog.empty")}</p>
             ) : (
-              <ul className="space-y-2" aria-label="รายการโปรดของคุณ">
+              <ul className="space-y-2" aria-label={t("yourLists")}>
                 {lists.map((list) => {
                   const saved = list.hotelIds.includes(hotelId);
                   return (
@@ -76,7 +79,9 @@ export function SaveToWishlistDialog({ hotelId, hotelName, open, onOpenChange }:
                       >
                         <span className="min-w-0">
                           <span className="block truncate font-medium">{list.name}</span>
-                          <span className="text-xs text-muted-foreground">{list.hotelIds.length} ที่พัก</span>
+                          <span className="text-xs text-muted-foreground">
+                            {t("stays", { count: list.hotelIds.length })}
+                          </span>
                         </span>
                         <span
                           aria-hidden
@@ -95,7 +100,7 @@ export function SaveToWishlistDialog({ hotelId, hotelName, open, onOpenChange }:
             )}
             {toggle.isError && (
               <p role="alert" className="text-sm text-destructive">
-                {formErrorMessage(toggle.error)}
+                {formErrors.message(toggle.error)}
               </p>
             )}
             <NewListForm hotelId={hotelId} />
@@ -103,7 +108,7 @@ export function SaveToWishlistDialog({ hotelId, hotelName, open, onOpenChange }:
               href="/wishlist"
               className="inline-flex min-h-6 items-center text-sm text-muted-foreground underline-offset-4 hover:underline"
             >
-              ดูรายการโปรดทั้งหมด
+              {t("dialog.seeAll")}
             </Link>
           </>
         )}
@@ -113,6 +118,8 @@ export function SaveToWishlistDialog({ hotelId, hotelName, open, onOpenChange }:
 }
 
 function NewListForm({ hotelId }: { hotelId: string }) {
+  const t = useTranslations("wishlists.create");
+  const formErrors = useFormErrors();
   const create = useCreateWishlist();
   const toggle = useToggleSaved();
   const [formError, setFormError] = useState<string | null>(null);
@@ -122,7 +129,10 @@ function NewListForm({ hotelId }: { hotelId: string }) {
     setError,
     reset,
     formState: { errors },
-  } = useForm<WishlistInput>({ resolver: thaiResolver(zodResolver(wishlistInputSchema)), defaultValues: { name: "" } });
+  } = useForm<WishlistInput>({
+    resolver: formErrors.resolver(zodResolver(wishlistInputSchema)),
+    defaultValues: { name: "" },
+  });
 
   const onSubmit = handleSubmit((values) => {
     setFormError(null);
@@ -132,24 +142,24 @@ function NewListForm({ hotelId }: { hotelId: string }) {
         toggle.mutate({ wishlistId: list.id, hotelId, saved: true });
       },
       onError: (error) => {
-        if (!applyServerFieldErrors(error, setError, ["name"])) setFormError(formErrorMessage(error));
+        if (!formErrors.applyFieldErrors(error, setError, ["name"])) setFormError(formErrors.message(error));
       },
     });
   });
 
   return (
-    <form onSubmit={onSubmit} noValidate aria-label="สร้างรายการใหม่" className="space-y-2 border-t pt-4">
-      <Label htmlFor={`new-wishlist-${hotelId}`}>สร้างรายการใหม่</Label>
+    <form onSubmit={onSubmit} noValidate aria-label={t("label")} className="space-y-2 border-t pt-4">
+      <Label htmlFor={`new-wishlist-${hotelId}`}>{t("label")}</Label>
       <div className="flex gap-2">
         <Input
           id={`new-wishlist-${hotelId}`}
-          placeholder="เช่น ทริปเชียงใหม่"
+          placeholder={t("placeholderDialog")}
           aria-invalid={!!errors.name}
           {...register("name")}
         />
         <Button type="submit" disabled={create.isPending}>
           <Plus aria-hidden className="size-4" />
-          {create.isPending ? "กำลังสร้าง…" : "สร้าง"}
+          {create.isPending ? t("creating") : t("submit")}
         </Button>
       </div>
       {errors.name && <p className="text-sm text-destructive">{errors.name.message}</p>}

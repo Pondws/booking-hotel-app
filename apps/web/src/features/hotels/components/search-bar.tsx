@@ -1,8 +1,8 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useTranslations } from "next-intl";
 import { CalendarDays, MapPin, Search, Users } from "lucide-react";
 import type { z } from "zod";
 import { hotelSearchQuerySchema, type HotelSearchQuery } from "@booking/shared";
@@ -10,7 +10,8 @@ import { Button } from "@booking/ui/components/button";
 import { Input } from "@booking/ui/components/input";
 import { Label } from "@booking/ui/components/label";
 import { cn } from "@booking/ui/lib/utils";
-import { thaiResolver } from "@/lib/messages-th";
+import { useRouter } from "@/i18n/navigation";
+import { useFormErrors } from "@/lib/form-errors";
 import { pickFilters, searchHref } from "../search-params";
 import { DateRangeField } from "./date-range-field";
 
@@ -26,6 +27,8 @@ type Props = {
 const LABEL = "flex items-center gap-1.5 text-xs font-medium text-muted-foreground";
 
 export function SearchBar({ defaultValues, className }: Props) {
+  const t = useTranslations("hotels.search");
+  const formErrors = useFormErrors();
   const router = useRouter();
   const {
     register,
@@ -34,7 +37,7 @@ export function SearchBar({ defaultValues, className }: Props) {
     control,
     formState: { errors, isSubmitted, isSubmitting },
   } = useForm<FormInput, unknown, FormOutput>({
-    resolver: thaiResolver(zodResolver(hotelSearchQuerySchema)),
+    resolver: formErrors.resolver(zodResolver(hotelSearchQuerySchema)),
     defaultValues: {
       city: defaultValues?.city ?? "",
       checkIn: defaultValues?.checkIn,
@@ -66,7 +69,7 @@ export function SearchBar({ defaultValues, className }: Props) {
       onSubmit={onSubmit}
       noValidate
       role="search"
-      aria-label="ค้นหาที่พัก"
+      aria-label={t("label")}
       className={cn(
         "grid gap-3 rounded-xl border bg-card p-3 text-card-foreground shadow-lg sm:grid-cols-2 lg:grid-cols-12 lg:items-start",
         className,
@@ -75,11 +78,11 @@ export function SearchBar({ defaultValues, className }: Props) {
       <div className="space-y-1.5 lg:col-span-4">
         <Label htmlFor="search-city" className={LABEL}>
           <MapPin aria-hidden className="size-4" />
-          จุดหมายปลายทาง
+          {t("destination")}
         </Label>
         <Input
           id="search-city"
-          placeholder="จะไปเมืองไหน เช่น Bangkok"
+          placeholder={t("cityPlaceholder")}
           autoComplete="address-level2"
           className="h-11"
           aria-invalid={!!errors.city}
@@ -95,7 +98,7 @@ export function SearchBar({ defaultValues, className }: Props) {
       <div className="space-y-1.5 lg:col-span-4">
         <Label htmlFor="search-dates" className={LABEL}>
           <CalendarDays aria-hidden className="size-4" />
-          เช็คอิน – เช็คเอาท์
+          {t("dates")}
         </Label>
         <DateRangeField
           id="search-dates"
@@ -118,7 +121,7 @@ export function SearchBar({ defaultValues, className }: Props) {
       <div className="space-y-1.5 lg:col-span-2">
         <Label htmlFor="search-guests" className={LABEL}>
           <Users aria-hidden className="size-4" />
-          ผู้เข้าพัก
+          {t("guests")}
         </Label>
         <Input
           id="search-guests"
@@ -144,7 +147,7 @@ export function SearchBar({ defaultValues, className }: Props) {
         </span>
         <Button type="submit" size="lg" className="h-11 w-full" disabled={isSubmitting}>
           <Search aria-hidden className="size-4" />
-          {isSubmitting ? "กำลังค้นหา…" : "ค้นหา"}
+          {isSubmitting ? t("submitting") : t("submit")}
         </Button>
       </div>
     </form>

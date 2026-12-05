@@ -1,7 +1,11 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { createContext, useCallback, useContext } from "react";
+import type { Locale } from "next-intl";
+import { useRouter } from "@/i18n/navigation";
+import { routing } from "@/i18n/routing";
+
+const LOCALE_PREFIX = new RegExp(`^/(${routing.locales.join("|")})(?=/|$)`);
 
 /**
  * /login and /register open as a dialog over the current page on client navigations (app/@modal
@@ -25,19 +29,23 @@ export const resetLoginGate = (): void => {
 
 const AUTH_PATHS = ["/login", "/register", "/forgot-password", "/reset-password"];
 
-// The page the dialog was opened over, so Google sign-in (which leaves the site) can come back to it
-// without a ?next in the URL. Lost on a reload — the full /login page then falls back to "/".
+// The page the dialog was opened over (with its locale prefix), so Google sign-in (which leaves the site)
+// can come back to it without a ?next in the URL. Lost on a reload — the full /login page then falls back to "/".
 let returnPath: string | null = null;
 
 /** Call right before opening /login or /register (link click / router.push). */
 export function rememberReturnPath(): void {
   const { pathname, search } = window.location;
-  if (!AUTH_PATHS.includes(pathname)) returnPath = pathname + search;
+  if (!AUTH_PATHS.includes(pathname.replace(LOCALE_PREFIX, "") || "/")) returnPath = pathname + search;
 }
 
-/** Where Google sign-in should land: ?next when there is one, else the page under the dialog. */
-export function googleReturnPath(next: string): string {
-  return next !== "/" ? next : (returnPath ?? "/");
+/**
+ * Where Google sign-in should land, in the current language: ?next when there is one (locale-less, like
+ * every in-app path), else the page under the dialog.
+ */
+export function googleReturnPath(next: string, locale: Locale): string {
+  if (next !== "/") return `/${locale}${next}`;
+  return returnPath ?? `/${locale}`;
 }
 
 /** Keeps ?next when switching between /login and /register. */

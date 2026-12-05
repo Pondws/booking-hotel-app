@@ -3,14 +3,14 @@
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useTranslations } from "next-intl";
 import type { z } from "zod";
 import { changePasswordFormSchema, type ChangePasswordFormInput } from "@booking/shared";
 import { Button } from "@booking/ui/components/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@booking/ui/components/card";
 import { Input } from "@booking/ui/components/input";
 import { Label } from "@booking/ui/components/label";
-import { applyServerFieldErrors, formErrorMessage } from "@/lib/form-errors";
-import { thaiResolver } from "@/lib/messages-th";
+import { useFormErrors } from "@/lib/form-errors";
 import { useChangePassword } from "../hooks";
 
 type FormOutput = z.output<typeof changePasswordFormSchema>;
@@ -18,13 +18,15 @@ type FormOutput = z.output<typeof changePasswordFormSchema>;
 const EMPTY: ChangePasswordFormInput = { currentPassword: "", newPassword: "", confirmPassword: "" };
 
 const FIELDS = [
-  { name: "currentPassword", label: "รหัสผ่านปัจจุบัน", autoComplete: "current-password" },
-  { name: "newPassword", label: "รหัสผ่านใหม่ (อย่างน้อย 8 ตัวอักษร)", autoComplete: "new-password" },
-  { name: "confirmPassword", label: "ยืนยันรหัสผ่านใหม่", autoComplete: "new-password" },
+  { name: "currentPassword", label: "current", autoComplete: "current-password" },
+  { name: "newPassword", label: "new", autoComplete: "new-password" },
+  { name: "confirmPassword", label: "confirm", autoComplete: "new-password" },
 ] as const;
 
 /** The API keeps this session and signs out every other device. */
 export function ChangePasswordForm() {
+  const t = useTranslations("auth.changePassword");
+  const formErrors = useFormErrors();
   const change = useChangePassword();
   const [formError, setFormError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
@@ -35,7 +37,7 @@ export function ChangePasswordForm() {
     reset,
     formState: { errors },
   } = useForm<ChangePasswordFormInput, unknown, FormOutput>({
-    resolver: thaiResolver(zodResolver(changePasswordFormSchema)),
+    resolver: formErrors.resolver(zodResolver(changePasswordFormSchema)),
     defaultValues: EMPTY,
   });
 
@@ -50,8 +52,8 @@ export function ChangePasswordForm() {
           setDone(true);
         },
         onError: (error) => {
-          if (!applyServerFieldErrors(error, setError, ["currentPassword", "newPassword"])) {
-            setFormError(formErrorMessage(error));
+          if (!formErrors.applyFieldErrors(error, setError, ["currentPassword", "newPassword"])) {
+            setFormError(formErrors.message(error));
           }
         },
       },
@@ -62,15 +64,15 @@ export function ChangePasswordForm() {
     <Card className="rounded-xl">
       <CardHeader>
         <CardTitle>
-          <h2>เปลี่ยนรหัสผ่าน</h2>
+          <h2>{t("title")}</h2>
         </CardTitle>
-        <CardDescription>หลังเปลี่ยนแล้ว อุปกรณ์อื่นที่เข้าสู่ระบบอยู่จะถูกออกจากระบบทั้งหมด</CardDescription>
+        <CardDescription>{t("description")}</CardDescription>
       </CardHeader>
       <CardContent>
         <form onSubmit={onSubmit} noValidate className="max-w-sm space-y-4">
           {FIELDS.map(({ name, label, autoComplete }) => (
             <div key={name} className="space-y-2">
-              <Label htmlFor={`password-${name}`}>{label}</Label>
+              <Label htmlFor={`password-${name}`}>{t(label)}</Label>
               <Input
                 id={`password-${name}`}
                 type="password"
@@ -88,11 +90,11 @@ export function ChangePasswordForm() {
           )}
           <div className="flex items-center gap-3">
             <Button type="submit" disabled={change.isPending}>
-              {change.isPending ? "กำลังเปลี่ยน…" : "เปลี่ยนรหัสผ่าน"}
+              {change.isPending ? t("submitting") : t("submit")}
             </Button>
             {done && (
               <p role="status" className="text-sm text-muted-foreground">
-                เปลี่ยนรหัสผ่านแล้ว
+                {t("done")}
               </p>
             )}
           </div>

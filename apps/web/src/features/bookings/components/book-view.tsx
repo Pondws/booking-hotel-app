@@ -1,11 +1,12 @@
 "use client";
 
-import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import { useTranslations } from "next-intl";
 import type { CreateBookingData } from "@booking/shared";
 import { Button, buttonVariants } from "@booking/ui/components/button";
 import { Skeleton } from "@booking/ui/components/skeleton";
 import { useAvailability, useHotel } from "@/features/hotels/hooks";
+import { Link } from "@/i18n/navigation";
 import { ApiError } from "@/lib/api";
 import { parseBookParams } from "../book-params";
 import { BookingSummary } from "./booking-summary";
@@ -21,23 +22,24 @@ export function BookView() {
 }
 
 function ChooseDatesFirst({ slug }: { slug: string | null }) {
+  const t = useTranslations("bookings.book");
   return (
     <div className="space-y-3 rounded-xl border p-6 text-center">
-      <h2 className="text-lg font-semibold">เลือกวันที่และห้องพักก่อน</h2>
-      <p className="text-sm text-muted-foreground">
-        เลือกห้องพักและวันที่เข้าพักจากหน้าโรงแรม แล้วกดจองอีกครั้ง
-      </p>
+      <h2 className="text-lg font-semibold">{t("chooseFirst")}</h2>
+      <p className="text-sm text-muted-foreground">{t("chooseFirstHint")}</p>
       <Link
         href={slug ? `/hotels/${encodeURIComponent(slug)}` : "/hotels"}
         className={buttonVariants({ variant: "outline" })}
       >
-        {slug ? "กลับไปหน้าโรงแรม" : "ค้นหาที่พัก"}
+        {slug ? t("backToHotel") : t("findStays")}
       </Link>
     </div>
   );
 }
 
 function BookHotel({ slug, input }: { slug: string; input: CreateBookingData }) {
+  const t = useTranslations("bookings");
+  const tc = useTranslations("common.actions");
   const { data: hotel, isPending, isError, error, refetch, isFetching } = useHotel(slug);
   const range = {
     checkIn: input.checkIn,
@@ -54,9 +56,9 @@ function BookHotel({ slug, input }: { slug: string; input: CreateBookingData }) 
     if (error instanceof ApiError && error.status === 404) return <ChooseDatesFirst slug={null} />;
     return (
       <div role="alert" className="space-y-3 rounded-xl border p-6 text-center">
-        <p className="text-sm">โหลดข้อมูลโรงแรมไม่ได้ในขณะนี้</p>
+        <p className="text-sm">{t("book.hotelError")}</p>
         <Button variant="outline" onClick={() => void refetch()} disabled={isFetching}>
-          {isFetching ? "กำลังลองใหม่…" : "ลองใหม่"}
+          {isFetching ? t("list.retrying") : tc("retry")}
         </Button>
       </div>
     );
@@ -79,13 +81,9 @@ function BookHotel({ slug, input }: { slug: string; input: CreateBookingData }) 
 }
 
 export function BookViewSkeleton() {
+  const t = useTranslations("bookings");
   return (
-    <div
-      className="grid gap-8 md:grid-cols-[1fr_20rem]"
-      role="status"
-      aria-busy="true"
-      aria-label="กำลังโหลดการจอง"
-    >
+    <div className="grid gap-8 md:grid-cols-[1fr_20rem]" role="status" aria-busy="true" aria-label={t("loading")}>
       <div className="space-y-4">
         <Skeleton className="h-6 w-1/3" />
         <Skeleton className="h-9 w-full" />

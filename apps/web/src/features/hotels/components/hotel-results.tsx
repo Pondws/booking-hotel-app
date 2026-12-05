@@ -1,10 +1,11 @@
 "use client";
 
-import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { SearchX } from "lucide-react";
 import type { HotelSearchQuery } from "@booking/shared";
 import { Button } from "@booking/ui/components/button";
 import { cn } from "@booking/ui/lib/utils";
+import { Link } from "@/i18n/navigation";
 import { useHotelSearch } from "../hooks";
 import { hasActiveFilters, searchHref } from "../search-params";
 import { HotelCard, HotelCardSkeleton } from "./hotel-card";
@@ -13,8 +14,9 @@ import { Pagination } from "@/components/pagination";
 const GRID = "grid gap-5 sm:grid-cols-2 lg:grid-cols-3";
 
 export function HotelResultsSkeleton() {
+  const t = useTranslations("hotels.results");
   return (
-    <div className={GRID} role="status" aria-busy="true" aria-label="กำลังโหลดโรงแรม">
+    <div className={GRID} role="status" aria-busy="true" aria-label={t("loading")}>
       {Array.from({ length: 6 }, (_, i) => (
         <HotelCardSkeleton key={i} />
       ))}
@@ -33,6 +35,8 @@ type Props = {
 };
 
 export function HotelResults({ query, showCount = false }: Props) {
+  const t = useTranslations("hotels.results");
+  const tc = useTranslations("common.actions");
   const { data, isPending, isError, refetch, isFetching, isPlaceholderData } = useHotelSearch(query);
 
   if (isPending) return <HotelResultsSkeleton />;
@@ -40,9 +44,9 @@ export function HotelResults({ query, showCount = false }: Props) {
   if (isError) {
     return (
       <div className="space-y-3 rounded-xl border p-6 text-center">
-        <p className="text-sm">โหลดรายการโรงแรมไม่ได้ในขณะนี้</p>
+        <p className="text-sm">{t("error")}</p>
         <Button variant="outline" onClick={() => void refetch()} disabled={isFetching}>
-          {isFetching ? "กำลังลองใหม่…" : "ลองใหม่"}
+          {isFetching ? t("retrying") : tc("retry")}
         </Button>
       </div>
     );
@@ -56,9 +60,9 @@ export function HotelResults({ query, showCount = false }: Props) {
     if (data.total > 0) {
       return (
         <div className="space-y-2 rounded-xl border p-6 text-center">
-          <p className="font-medium">ไม่มีผลลัพธ์ในหน้านี้แล้ว</p>
+          <p className="font-medium">{t("pastEnd")}</p>
           <Link href={hrefFor(1)} className="inline-flex min-h-6 items-center text-sm underline underline-offset-4">
-            กลับไปหน้าแรก
+            {t("backToFirst")}
           </Link>
         </div>
       );
@@ -68,8 +72,8 @@ export function HotelResults({ query, showCount = false }: Props) {
         <SearchX aria-hidden className="mx-auto size-8 text-muted-foreground" />
         {hasActiveFilters(query) ? (
           <>
-            <p className="font-medium">ไม่พบโรงแรมที่ตรงกับตัวกรอง</p>
-            <p className="text-sm text-muted-foreground">ลองขยายช่วงราคา ลดคะแนนขั้นต่ำ หรือเลือกสิ่งอำนวยความสะดวกให้น้อยลง</p>
+            <p className="font-medium">{t("noFilterMatch")}</p>
+            <p className="text-sm text-muted-foreground">{t("noFilterMatchHint")}</p>
             <Link
               href={searchHref({
                 city: query.city,
@@ -80,19 +84,19 @@ export function HotelResults({ query, showCount = false }: Props) {
               })}
               className="inline-flex min-h-6 items-center text-sm underline underline-offset-4"
             >
-              ล้างตัวกรอง
+              {t("clearFilters")}
             </Link>
           </>
         ) : hasFilters(query) ? (
           <>
-            <p className="font-medium">ไม่พบโรงแรมที่ตรงกับการค้นหา</p>
-            <p className="text-sm text-muted-foreground">ลองเปลี่ยนเมือง ลดจำนวนผู้เข้าพัก หรือเลือกวันอื่น</p>
+            <p className="font-medium">{t("noMatch")}</p>
+            <p className="text-sm text-muted-foreground">{t("noMatchHint")}</p>
             <Link href="/hotels" className="inline-flex min-h-6 items-center text-sm underline underline-offset-4">
-              ล้างตัวกรอง
+              {t("clearFilters")}
             </Link>
           </>
         ) : (
-          <p className="font-medium">ยังไม่มีโรงแรมในระบบ แวะกลับมาดูอีกครั้งเร็ว ๆ นี้</p>
+          <p className="font-medium">{t("empty")}</p>
         )}
       </div>
     );
@@ -103,11 +107,15 @@ export function HotelResults({ query, showCount = false }: Props) {
   return (
     <section aria-labelledby="results-heading" className="space-y-4">
       <h2 id="results-heading" className="sr-only">
-        ผลการค้นหา
+        {t("heading")}
       </h2>
       <p aria-live="polite" className={cn("text-sm text-muted-foreground", !showCount && "sr-only")}>
-        {query.city ? `${query.city}: ` : ""}พบ {data.total.toLocaleString("th-TH")} โรงแรม
-        {query.checkIn ? " ที่มีห้องว่างในวันที่คุณเลือก" : ""}
+        {t("count", {
+          hasCity: query.city ? "yes" : "no",
+          city: query.city ?? "",
+          count: data.total,
+          dated: query.checkIn ? "yes" : "no",
+        })}
       </p>
       <div aria-busy={busy} className={cn(GRID, "transition-opacity", busy && "opacity-60")}>
         {data.items.map((hotel, i) => (

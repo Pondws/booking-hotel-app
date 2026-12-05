@@ -1,10 +1,9 @@
 "use client";
 
-import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useTranslations } from "next-intl";
 import type { z } from "zod";
 import { HOLD_MINUTES, createBookingSchema, type CreateBookingData } from "@booking/shared";
 import { Button } from "@booking/ui/components/button";
@@ -12,9 +11,9 @@ import { Input } from "@booking/ui/components/input";
 import { Label } from "@booking/ui/components/label";
 import { useMe } from "@/features/auth/hooks";
 import { toSearchParams } from "@/features/hotels/search-params";
+import { Link, useRouter } from "@/i18n/navigation";
 import { ApiError } from "@/lib/api";
-import { applyServerFieldErrors, formErrorMessage } from "@/lib/form-errors";
-import { thaiResolver, toThai } from "@/lib/messages-th";
+import { useFormErrors } from "@/lib/form-errors";
 import { useCreateBooking } from "../hooks";
 
 type FormInput = z.input<typeof createBookingSchema>;
@@ -31,6 +30,8 @@ type Props = {
 };
 
 export function GuestForm({ hotelSlug, stay, canHold }: Props) {
+  const t = useTranslations("bookings.guest");
+  const formErrors = useFormErrors();
   const router = useRouter();
   const { data: me } = useMe();
   const create = useCreateBooking(hotelSlug);
@@ -41,7 +42,7 @@ export function GuestForm({ hotelSlug, stay, canHold }: Props) {
     setError,
     formState: { errors },
   } = useForm<FormInput, unknown, FormOutput>({
-    resolver: thaiResolver(zodResolver(createBookingSchema)),
+    resolver: formErrors.resolver(zodResolver(createBookingSchema)),
     defaultValues: {
       roomTypeId: stay.roomTypeId,
       checkIn: stay.checkIn,
@@ -69,11 +70,9 @@ export function GuestForm({ hotelSlug, stay, canHold }: Props) {
         if (error instanceof ApiError && error.code === "ROOM_UNAVAILABLE") {
           setAlert({ kind: "unavailable" });
         } else if (error instanceof ApiError && error.code === "CONFLICT") {
-          setAlert({ kind: "conflict", message: toThai(error.message) });
-        } else if (
-          !applyServerFieldErrors(error, setError, ["guestName", "guestEmail", "guestPhone"])
-        ) {
-          setAlert({ kind: "generic", message: formErrorMessage(error) });
+          setAlert({ kind: "conflict", message: formErrors.localize(error.message) });
+        } else if (!formErrors.applyFieldErrors(error, setError, ["guestName", "guestEmail", "guestPhone"])) {
+          setAlert({ kind: "generic", message: formErrors.message(error) });
         }
       },
     });
@@ -81,7 +80,7 @@ export function GuestForm({ hotelSlug, stay, canHold }: Props) {
 
   return (
     <form onSubmit={onSubmit} noValidate className="space-y-4">
-      <h2 className="text-lg font-semibold">ข้อมูลผู้เข้าพัก</h2>
+      <h2 className="text-lg font-semibold">{t("title")}</h2>
       <input type="hidden" {...register("roomTypeId")} />
       <input type="hidden" {...register("checkIn")} />
       <input type="hidden" {...register("checkOut")} />
@@ -92,7 +91,7 @@ export function GuestForm({ hotelSlug, stay, canHold }: Props) {
         {...register("pointsToRedeem", { setValueAs: (v) => (v === "" || v === undefined ? undefined : Number(v)) })}
       />
       <div className="space-y-2">
-        <Label htmlFor="guestName">ชื่อ-นามสกุล</Label>
+        <Label htmlFor="guestName">{t("name")}</Label>
         <Input
           id="guestName"
           autoComplete="name"
@@ -105,7 +104,7 @@ export function GuestForm({ hotelSlug, stay, canHold }: Props) {
         )}
       </div>
       <div className="space-y-2">
-        <Label htmlFor="guestEmail">อีเมล</Label>
+        <Label htmlFor="guestEmail">{t("email")}</Label>
         <Input
           id="guestEmail"
           type="email"
@@ -119,7 +118,7 @@ export function GuestForm({ hotelSlug, stay, canHold }: Props) {
         )}
       </div>
       <div className="space-y-2">
-        <Label htmlFor="guestPhone">เบอร์โทรศัพท์ (ไม่บังคับ)</Label>
+        <Label htmlFor="guestPhone">{t("phone")}</Label>
         <Input
           id="guestPhone"
           type="tel"
@@ -136,9 +135,9 @@ export function GuestForm({ hotelSlug, stay, canHold }: Props) {
       </div>
       {alert?.kind === "unavailable" && (
         <p role="alert" className="text-sm text-destructive">
-          มีคนเพิ่งจองห้องสุดท้ายของวันที่นี้ไป{" "}
+          {t("unavailable")}{" "}
           <Link href={backHref} className="underline underline-offset-4">
-            เลือกวันหรือห้องอื่น
+            {t("chooseOther")}
           </Link>
         </p>
       )}
@@ -146,7 +145,7 @@ export function GuestForm({ hotelSlug, stay, canHold }: Props) {
         <p role="alert" className="text-sm text-destructive">
           {alert.message}{" "}
           <Link href="/account/bookings" className="underline underline-offset-4">
-            ดูการจองของฉัน
+            {t("viewBookings")}
           </Link>
         </p>
       )}
@@ -156,7 +155,7 @@ export function GuestForm({ hotelSlug, stay, canHold }: Props) {
         </p>
       )}
       <Button type="submit" className="w-full" disabled={busy || !canHold}>
-        {busy ? "กำลังกันห้อง…" : `จองและกันห้องไว้ ${HOLD_MINUTES} นาที`}
+        {busy ? t("holding") : t("submit", { minutes: HOLD_MINUTES })}
       </Button>
     </form>
   );
