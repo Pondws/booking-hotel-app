@@ -1577,6 +1577,26 @@ export const resolveSupportRequestSchema = z.object({ reply: supportText });
 export type ResolveSupportRequestInput = z.input<typeof resolveSupportRequestSchema>;
 export type ResolveSupportRequestData = z.output<typeof resolveSupportRequestSchema>;
 
+// ---------- Google sign-in (customers) ----------
+
+/**
+ * Browser navigations, not XHR: `GET /api/auth/google?next=` redirects to Google, Google redirects to
+ * `GET /api/auth/google/callback`, which sets `sid` and redirects to `next` on the customer site — or to
+ * `/login?oauth_error=<GoogleLoginError>&next=` when it fails.
+ */
+export const GOOGLE_LOGIN_ERRORS = ["unavailable", "failed", "not_allowed"] as const;
+export type GoogleLoginError = (typeof GOOGLE_LOGIN_ERRORS)[number];
+
+// Lenient on purpose: a bad value must end in a redirect back to /login, never a JSON 400 page.
+const optionalQueryString = z.string().max(2048).optional().catch(undefined);
+export const googleStartQuerySchema = z.object({ next: optionalQueryString });
+export const googleCallbackQuerySchema = z.object({
+  code: optionalQueryString,
+  state: optionalQueryString,
+  error: optionalQueryString,
+});
+export type GoogleCallbackQuery = z.output<typeof googleCallbackQuerySchema>;
+
 // ---------- Forgot password (11.8, customers) ----------
 
 export const PASSWORD_RESET_MINUTES = 30;

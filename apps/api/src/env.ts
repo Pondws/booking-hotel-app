@@ -55,7 +55,20 @@ const envSchema = z.object({
   RESEND_API_KEY: z.string().optional(),
   // Sender, e.g. "Booking Hotel <noreply@your-domain.com>" (a domain verified in Resend).
   MAIL_FROM: z.string().optional(),
+  // Google sign-in (customers). Google Cloud → APIs & Services → Credentials → OAuth client ID (Web application),
+  // with GOOGLE_REDIRECT_URI as an authorized redirect URI. Unset = the Google button answers "not configured".
+  GOOGLE_CLIENT_ID: z.string().optional(),
+  // Secret: server only.
+  GOOGLE_CLIENT_SECRET: z.string().optional(),
+  GOOGLE_REDIRECT_URI: z.url().default("http://localhost:8000/api/auth/google/callback"),
 }).superRefine((v, ctx) => {
+  if (!v.GOOGLE_CLIENT_ID !== !v.GOOGLE_CLIENT_SECRET) {
+    ctx.addIssue({
+      code: "custom",
+      path: ["GOOGLE_CLIENT_SECRET"],
+      message: "GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET must be set together",
+    });
+  }
   if (v.MAIL_PROVIDER === "resend") {
     if (!v.RESEND_API_KEY?.startsWith("re_")) {
       ctx.addIssue({ code: "custom", path: ["RESEND_API_KEY"], message: "RESEND_API_KEY (re_…) is required" });

@@ -72,7 +72,7 @@ describe("forgot / reset password", () => {
 
     assert.equal((await reset(token)).status, 204);
     const user = await prisma.user.findUniqueOrThrow({ where: { id: customer.id }, omit: { passwordHash: false } });
-    assert.ok(await verifyPassword("brand-new-pass", user.passwordHash));
+    assert.ok(await verifyPassword("brand-new-pass", user.passwordHash ?? ""));
     assert.equal((await request(app).get("/api/auth/me").set("Cookie", `sid=${web}`)).status, 401);
 
     assert.equal((await reset(token, "another-pass-1")).status, 400);

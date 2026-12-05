@@ -28,6 +28,8 @@ const EXACT: Record<string, string> = {
   "Invalid email or password": "อีเมลหรือรหัสผ่านไม่ถูกต้อง",
   "Email already registered": "อีเมลนี้มีบัญชีอยู่แล้ว",
   "Current password is incorrect": "รหัสผ่านปัจจุบันไม่ถูกต้อง",
+  "This account has no password yet":
+    "บัญชีนี้สมัครด้วย Google และยังไม่มีรหัสผ่าน ตั้งรหัสผ่านได้ที่หน้า “ลืมรหัสผ่าน”",
   "Hotel not found": "ไม่พบโรงแรม",
   "Room type not found": "ไม่พบประเภทห้อง",
   "Booking not found": "ไม่พบการจอง",

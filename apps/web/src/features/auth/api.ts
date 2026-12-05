@@ -8,7 +8,17 @@ import {
   type ResetPasswordInput,
   type UpdateProfileInput,
 } from "@booking/shared";
-import { ApiError, request, requestNoContent } from "@/lib/api";
+import { API_URL, ApiError, request, requestNoContent } from "@/lib/api";
+
+/**
+ * Google sign-in is a browser navigation, not XHR: the API redirects to Google and back, sets `sid`, then
+ * lands on `next` — or on `/login?oauth_error=…` when it fails.
+ */
+export function googleLoginUrl(next: string): string {
+  const url = new URL("/api/auth/google", API_URL);
+  if (next !== "/") url.searchParams.set("next", next);
+  return url.toString();
+}
 
 export async function fetchMe(): Promise<PublicUser | null> {
   try {

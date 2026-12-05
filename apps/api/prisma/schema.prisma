@@ -39,7 +39,10 @@ enum AmenityScope {
 model User {
   id           String   @id @default(cuid())
   email        String   @unique
-  passwordHash String   @map("password_hash")
+  /// null = signed up with Google and never set a password (password login always fails; forgot-password sets one).
+  passwordHash String?  @map("password_hash")
+  /// Google account subject (`sub`), set on the first Google sign-in. Customers only.
+  googleId     String?  @unique @map("google_id")
   name         String
   phone        String?
   role         Role     @default(CUSTOMER)

@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import type { z } from "zod";
@@ -12,14 +12,18 @@ import { Input } from "@booking/ui/components/input";
 import { Label } from "@booking/ui/components/label";
 import { applyServerFieldErrors, formErrorMessage } from "@/lib/form-errors";
 import { thaiResolver } from "@/lib/messages-th";
+import { useLeaveAuth, withNext } from "../auth-navigation";
 import { useLogin, useMe } from "../hooks";
+import { GoogleLoginButton, googleLoginErrorMessage } from "./google-login-button";
 
 type FormInput = z.input<typeof loginSchema>;
 type FormOutput = z.output<typeof loginSchema>;
 
 export function LoginForm() {
-  const router = useRouter();
-  const target = safeNextPath(useSearchParams().get("next"));
+  const leave = useLeaveAuth();
+  const searchParams = useSearchParams();
+  const target = safeNextPath(searchParams.get("next"));
+  const googleError = googleLoginErrorMessage(searchParams.get("oauth_error"));
   const { data: me } = useMe();
   const login = useLogin();
   const [formError, setFormError] = useState<string | null>(null);
@@ -30,10 +34,13 @@ export function LoginForm() {
     formState: { errors },
   } = useForm<FormInput, unknown, FormOutput>({ resolver: thaiResolver(zodResolver(loginSchema)) });
 
-  // Signed in (already, or just now): leave the login page
+  // Signed in (already, or just now): leave the login page / dialog (once)
+  const left = useRef(false);
   useEffect(() => {
-    if (me) router.replace(target);
-  }, [me, router, target]);
+    if (!me || left.current) return;
+    left.current = true;
+    leave(target);
+  }, [me, leave, target]);
 
   const onSubmit = handleSubmit((values) => {
     setFormError(null);
@@ -69,17 +76,18 @@ export function LoginForm() {
         />
         {errors.password && <p className="text-sm text-destructive">{errors.password.message}</p>}
       </div>
-      {formError && (
+      {(formError ?? googleError) && (
         <p role="alert" className="text-sm text-destructive">
-          {formError}
+          {formError ?? googleError}
         </p>
       )}
       <Button type="submit" className="w-full" disabled={login.isPending}>
         {login.isPending ? "กำลังเข้าสู่ระบบ…" : "เข้าสู่ระบบ"}
       </Button>
+      <GoogleLoginButton next={target} />
       <p className="text-center text-sm text-muted-foreground">
         ยังไม่มีบัญชี?{" "}
-        <Link href="/register" className="text-foreground underline underline-offset-4">
+        <Link href={withNext("/register", target)} replace className="text-foreground underline underline-offset-4">
           สมัครสมาชิก
         </Link>
       </p>
