@@ -1,11 +1,13 @@
 "use client";
 
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { promoCodeField, type Availability } from "@booking/shared";
 import { Button } from "@booking/ui/components/button";
 import { Input } from "@booking/ui/components/input";
 import { Label } from "@booking/ui/components/label";
+import { usePathname, useRouter } from "@/i18n/navigation";
 
 type Props = {
   /** The code in the URL (already normalised). */
@@ -18,6 +20,7 @@ type Props = {
 
 /** Promo code box on /book. The code lives in the URL (`promo`), so the quote and the hold both use it. */
 export function PromoCodeForm({ current, status, appliedCode }: Props) {
+  const t = useTranslations("bookings.promo");
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -38,18 +41,18 @@ export function PromoCodeForm({ current, status, appliedCode }: Props) {
       <div className="space-y-1 rounded-md border p-3 text-sm">
         <div className="flex items-center justify-between gap-3">
           <span>
-            โค้ด <span className="font-medium tabular-nums">{current}</span>
+            {t("code")} <span className="font-medium tabular-nums">{current}</span>
           </span>
           <Button type="button" variant="link" size="sm" className="h-auto px-0" onClick={() => setCode(null)}>
-            ลบโค้ด
+            {t("remove")}
           </Button>
         </div>
         {invalid && (
           <p role="alert" className="text-destructive">
-            ใช้โค้ดนี้กับการเข้าพักนี้ไม่ได้
+            {t("invalid")}
           </p>
         )}
-        {outranked && <p className="text-muted-foreground">มีดีลอื่นที่คุ้มกว่า ระบบจึงใช้ดีลนั้นแทน</p>}
+        {outranked && <p className="text-muted-foreground">{t("outranked")}</p>}
       </div>
     );
   }
@@ -62,7 +65,7 @@ export function PromoCodeForm({ current, status, appliedCode }: Props) {
         event.preventDefault();
         const parsed = promoCodeField.safeParse(value);
         if (!parsed.success) {
-          setError("กรอกโค้ด 3–30 ตัว ใช้ตัวอักษรภาษาอังกฤษหรือตัวเลข");
+          setError(t("format"));
           return;
         }
         setError(null);
@@ -70,7 +73,7 @@ export function PromoCodeForm({ current, status, appliedCode }: Props) {
         setCode(parsed.data);
       }}
     >
-      <Label htmlFor="promo-code">โค้ดส่วนลด</Label>
+      <Label htmlFor="promo-code">{t("label")}</Label>
       <div className="flex gap-2">
         <Input
           id="promo-code"
@@ -81,7 +84,7 @@ export function PromoCodeForm({ current, status, appliedCode }: Props) {
           onChange={(event) => setValue(event.target.value)}
         />
         <Button type="submit" variant="outline">
-          ใช้โค้ด
+          {t("apply")}
         </Button>
       </div>
       {error && (

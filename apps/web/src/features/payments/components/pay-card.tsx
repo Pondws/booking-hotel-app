@@ -3,13 +3,14 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { Elements, PaymentElement, useElements, useStripe } from "@stripe/react-stripe-js";
 import type { Appearance } from "@stripe/stripe-js";
-import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useTranslations } from "next-intl";
 import type { Booking } from "@booking/shared";
 import { Button } from "@booking/ui/components/button";
 import { Skeleton } from "@booking/ui/components/skeleton";
 import { bookingKeys } from "@/features/bookings/hooks";
-import { formatMoney } from "@/features/hotels/format";
+import { useFormat } from "@/features/hotels/format";
+import { usePathname, useRouter } from "@/i18n/navigation";
 import { ApiError } from "@/lib/api";
 import { useStartPayment, useSyncPayment } from "../hooks";
 import { stripePromise } from "../stripe";
@@ -24,13 +25,14 @@ type Props = {
 };
 
 export function PayCard({ booking, onStillPending }: Props) {
+  const t = useTranslations("payments");
   if (stripePromise === null) {
     return (
       <section aria-labelledby="pay-heading" className="space-y-2 rounded-xl border p-4">
         <h2 id="pay-heading" className="text-lg font-semibold">
-          การชำระเงิน
+          {t("title")}
         </h2>
-        <p className="text-sm text-muted-foreground">ยังไม่ได้ตั้งค่าระบบชำระเงิน</p>
+        <p className="text-sm text-muted-foreground">{t("notConfigured")}</p>
       </section>
     );
   }
@@ -38,6 +40,9 @@ export function PayCard({ booking, onStillPending }: Props) {
 }
 
 function PayCardWithStripe({ booking, onStillPending }: Props) {
+  const t = useTranslations("payments");
+  const tc = useTranslations("common.actions");
+  const format = useFormat();
   const { code } = booking;
   const queryClient = useQueryClient();
   const sync = useSyncPayment(code);
@@ -76,26 +81,26 @@ function PayCardWithStripe({ booking, onStillPending }: Props) {
   return (
     <section aria-labelledby="pay-heading" className="space-y-4 rounded-xl border p-4">
       <h2 id="pay-heading" className="text-lg font-semibold">
-        ชำระเงิน {formatMoney(booking.totalAmount, booking.currency)}
+        {t("pay", { amount: format.money(booking.totalAmount, booking.currency) })}
       </h2>
       {start.data ? (
         <Elements
-          key={start.data.clientSecret}
+          key={`${start.data.clientSecret}|${format.locale}`}
           stripe={stripePromise}
-          options={{ clientSecret: start.data.clientSecret, appearance: themeAppearance(), locale: "th" }}
+          options={{ clientSecret: start.data.clientSecret, appearance: themeAppearance(), locale: format.locale }}
         >
           <PayForm booking={booking} onStillPending={onStillPending} />
         </Elements>
       ) : start.isError && !notPayable ? (
         <div role="alert" className="space-y-3">
-          <p className="text-sm">เริ่มการชำระเงินไม่ได้ในขณะนี้</p>
+          <p className="text-sm">{t("startError")}</p>
           <Button variant="outline" onClick={() => void start.refetch()} disabled={start.isFetching}>
-            {start.isFetching ? "กำลังลองใหม่…" : "ลองใหม่"}
+            {start.isFetching ? t("retrying") : tc("retry")}
           </Button>
         </div>
       ) : (
-        <div className="space-y-3" role="status" aria-busy="true" aria-label="กำลังโหลดฟอร์มชำระเงิน">
-          {returning && <p className="text-sm text-muted-foreground">กำลังยืนยันการชำระเงิน…</p>}
+        <div className="space-y-3" role="status" aria-busy="true" aria-label={t("loadingForm")}>
+          {returning && <p className="text-sm text-muted-foreground">{t("confirming")}</p>}
           <Skeleton className="h-10 w-full" />
           <Skeleton className="h-10 w-full" />
           <Skeleton className="h-10 w-1/3" />
@@ -108,6 +113,8 @@ function PayCardWithStripe({ booking, onStillPending }: Props) {
 type Phase = "idle" | "submitting" | "confirming" | "slow";
 
 function PayForm({ booking, onStillPending }: Props) {
+  const t = useTranslations("payments");
+  const format = useFormat();
   const stripe = useStripe();
   const elements = useElements();
   const sync = useSyncPayment(booking.code);
@@ -142,7 +149,7 @@ function PayForm({ booking, onStillPending }: Props) {
     });
     if (result.error) {
       // Declined / invalid card: keep the form, show Stripe's message
-      setError(result.error.message ?? "ชำระเงินไม่สำเร็จ ลองใช้บัตรใบอื่น");
+      setError(result.error.message ?? t("declined"));
       setPhase("idle");
       return;
     }
@@ -158,7 +165,7 @@ function PayForm({ booking, onStillPending }: Props) {
   if (phase === "confirming" || phase === "slow") {
     return (
       <p role="status" className="text-sm text-muted-foreground">
-        {phase === "confirming" ? "กำลังยืนยันการชำระเงิน…" : "ยังดำเนินการอยู่ ลองรีเฟรชหน้านี้อีกครั้งในอีกสักครู่"}
+        {phase === "confirming" ? t("confirming") : t("slow")}
       </p>
     );
   }
@@ -174,11 +181,9 @@ function PayForm({ booking, onStillPending }: Props) {
         </p>
       )}
       <Button type="submit" className="w-full" disabled={!stripe || !elements || !ready || submitting}>
-        {submitting ? "กำลังชำระเงิน…" : `ชำระเงิน ${formatMoney(booking.totalAmount, booking.currency)}`}
+        {submitting ? t("paying") : t("pay", { amount: format.money(booking.totalAmount, booking.currency) })}
       </Button>
-      <p className="text-xs text-muted-foreground">
-        โหมดทดสอบ — ใช้บัตร 4242 4242 4242 4242 วันหมดอายุในอนาคตและ CVC ใดก็ได้
-      </p>
+      <p className="text-xs text-muted-foreground">{t("testMode")}</p>
     </form>
   );
 }

@@ -1,10 +1,11 @@
 "use client";
 
 import Image from "next/image";
+import { useTranslations } from "next-intl";
 import type { AvailabilityQuery, HotelDetail, RoomType } from "@booking/shared";
 import { Button } from "@booking/ui/components/button";
 import { Skeleton } from "@booking/ui/components/skeleton";
-import { formatDate, formatDateRange, formatMoney, guestsLabel } from "@/features/hotels/format";
+import { useFormat } from "@/features/hotels/format";
 import { useAvailability } from "@/features/hotels/hooks";
 import type { RoomAvailability } from "@/features/hotels/components/room-type-card";
 import { PointsForm } from "./points-form";
@@ -14,6 +15,8 @@ type Props = { hotel: HotelDetail; roomType: RoomType; range: AvailabilityQuery;
 
 /** Live quote for the chosen room type; re-fetched when a hold fails. */
 export function BookingSummary({ hotel, roomType, range, points }: Props) {
+  const t = useTranslations("bookings.book");
+  const format = useFormat();
   const availability = useAvailability(hotel.slug, range);
   const cover = hotel.images[0] ?? roomType.images[0];
   const entry = availability.data?.roomTypes.find((r) => r.roomTypeId === roomType.id);
@@ -25,7 +28,7 @@ export function BookingSummary({ hotel, roomType, range, points }: Props) {
       className="order-first space-y-4 rounded-xl border bg-card p-4 shadow-sm md:sticky md:top-24 md:order-none"
     >
       <h2 id="summary-heading" className="sr-only">
-        สรุปการจอง
+        {t("summary")}
       </h2>
       <div className="relative aspect-video overflow-hidden rounded-md bg-muted">
         {cover && (
@@ -44,13 +47,13 @@ export function BookingSummary({ hotel, roomType, range, points }: Props) {
         <p className="text-sm text-muted-foreground">{roomType.name}</p>
       </div>
       <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
-        <dt className="text-muted-foreground">วันที่</dt>
-        <dd>{formatDateRange(range.checkIn, range.checkOut)}</dd>
-        <dt className="text-muted-foreground">ผู้เข้าพัก</dt>
-        <dd>{guestsLabel(range.guests)}</dd>
+        <dt className="text-muted-foreground">{t("dates")}</dt>
+        <dd>{format.dateRange(range.checkIn, range.checkOut)}</dd>
+        <dt className="text-muted-foreground">{t("guests")}</dt>
+        <dd>{format.guests(range.guests)}</dd>
         {entry?.available && (
           <>
-            <dt className="text-muted-foreground">จำนวนคืน</dt>
+            <dt className="text-muted-foreground">{t("nights")}</dt>
             <dd>{entry.quote.nights}</dd>
           </>
         )}
@@ -84,9 +87,12 @@ type QuoteProps = {
 };
 
 function Quote({ isPending, isError, isFetching, retry, entry, points }: QuoteProps) {
+  const t = useTranslations("bookings");
+  const tc = useTranslations("common.actions");
+  const format = useFormat();
   if (isPending) {
     return (
-      <div className="space-y-2" role="status" aria-busy="true" aria-label="กำลังโหลดราคา">
+      <div className="space-y-2" role="status" aria-busy="true" aria-label={t("book.loadingPrice")}>
         <Skeleton className="h-4 w-1/2" />
         <Skeleton className="h-4 w-1/2" />
         <Skeleton className="h-6 w-1/3" />
@@ -96,9 +102,9 @@ function Quote({ isPending, isError, isFetching, retry, entry, points }: QuotePr
   if (isError) {
     return (
       <div role="alert" className="space-y-3">
-        <p className="text-sm">ตรวจสอบราคาของวันที่นี้ไม่ได้</p>
+        <p className="text-sm">{t("book.quoteError")}</p>
         <Button variant="outline" onClick={retry} disabled={isFetching}>
-          {isFetching ? "กำลังลองใหม่…" : "ลองใหม่"}
+          {isFetching ? t("list.retrying") : tc("retry")}
         </Button>
       </div>
     );
@@ -106,7 +112,7 @@ function Quote({ isPending, isError, isFetching, retry, entry, points }: QuotePr
   if (!entry || !entry.available) {
     return (
       <p role="status" className="text-sm font-medium text-destructive">
-        ห้องประเภทนี้เต็มในวันที่เลือกแล้ว
+        {t("book.soldOut")}
       </p>
     );
   }
@@ -117,36 +123,34 @@ function Quote({ isPending, isError, isFetching, retry, entry, points }: QuotePr
       <ul className="space-y-1 text-sm tabular-nums">
         {quote.nightly.map((night) => (
           <li key={night.date} className="flex justify-between gap-4">
-            <span className="text-muted-foreground">{formatDate(night.date)}</span>
-            <span>{formatMoney(night.price, quote.currency)}</span>
+            <span className="text-muted-foreground">{format.date(night.date)}</span>
+            <span>{format.money(night.price, quote.currency)}</span>
           </li>
         ))}
       </ul>
       {(quote.discount || points > 0) && (
         <dl className="space-y-1 border-t pt-3 text-sm tabular-nums">
           <div className="flex justify-between gap-4">
-            <dt className="text-muted-foreground">ราคาห้องพัก</dt>
-            <dd>{formatMoney(quote.subtotal, quote.currency)}</dd>
+            <dt className="text-muted-foreground">{t("book.roomPrice")}</dt>
+            <dd>{format.money(quote.subtotal, quote.currency)}</dd>
           </div>
           {quote.discount && (
-          <div className="flex justify-between gap-4 text-primary">
-            <dt>
-              ส่วนลด {quote.discount.percentOff}% · {quote.discount.name}
-            </dt>
-            <dd>−{formatMoney(quote.discount.amount, quote.currency)}</dd>
-          </div>
+            <div className="flex justify-between gap-4 text-primary">
+              <dt>{t("book.discount", { percent: quote.discount.percentOff, name: quote.discount.name })}</dt>
+              <dd>−{format.money(quote.discount.amount, quote.currency)}</dd>
+            </div>
           )}
           {points > 0 && (
             <div className="flex justify-between gap-4 text-primary">
-              <dt>ใช้แต้ม {points.toLocaleString("th-TH")} แต้ม</dt>
-              <dd>−{formatMoney(points, quote.currency)}</dd>
+              <dt>{t("book.pointsUsed", { points: format.number(points) })}</dt>
+              <dd>−{format.money(points, quote.currency)}</dd>
             </div>
           )}
         </dl>
       )}
       <p className="flex justify-between gap-4 border-t pt-3 text-base font-semibold tabular-nums">
-        <span>ราคารวม</span>
-        <span>{formatMoney(Math.max(0, quote.total - points), quote.currency)}</span>
+        <span>{t("book.total")}</span>
+        <span>{format.money(Math.max(0, quote.total - points), quote.currency)}</span>
       </p>
     </div>
   );

@@ -16,8 +16,8 @@ npm workspaces monorepo (`apps/*`, `packages/*`), single root `package-lock.json
 
 | Workspace | Package | Port | Stack |
 | --- | --- | --- | --- |
-| `apps/web` (customer site) | `@booking/web` | 3000 | Next.js 16 (App Router) + TypeScript + TanStack Query + Tailwind v4 |
-| `apps/web-admin` (back-office) | `@booking/web-admin` | 3001 | same stack as web |
+| `apps/web` (customer site) | `@booking/web` | 3000 | Next.js 16 (App Router) + TypeScript + TanStack Query + Tailwind v4 + next-intl (th/en) |
+| `apps/web-admin` (back-office) | `@booking/web-admin` | 3001 | same stack as web, without next-intl (Thai only) |
 | `apps/api` (backend) | `@booking/api` | 8000 | Node.js + Express 5 + TypeScript + Prisma 7 |
 | `packages/ui` | `@booking/ui` | – | shadcn/ui components + theme, used by web and web-admin |
 | `packages/shared` | `@booking/shared` | – | zod schemas + types used by web, web-admin and api |
@@ -33,17 +33,28 @@ New features follow this layout; add new folders following the rules below.
 apps/
   web/                   # customer site
     src/
-      app/               # routes (App Router): / (search), hotels/ (results), hotels/[slug]/ (detail), login/,
-                         # register/, forgot-password/, reset-password/ (?token=), account/; layout.tsx (SiteHeader + SiteFooter);
+      app/[locale]/      # every route lives under /th or /en (default th; src/proxy.ts = next-intl middleware redirects
+                         # bare paths by NEXT_LOCALE cookie / Accept-Language): / (search), hotels/ (results), hotels/[slug]/
+                         # (detail), login/, register/, forgot-password/, reset-password/ (?token=), account/;
+                         # layout.tsx (<html lang>, NextIntlClientProvider, SiteHeader + SiteFooter);
                          # deals/ = features/deals (GET /api/deals); rewards/ = features/rewards (GET /api/rewards/me);
-                         # help/ = features/help (static FAQ in faq.ts, searched client-side; keep section ids —
+                         # help/ = features/help (static FAQ in faq.ts — faqFor(locale), one th + one en version, searched client-side; keep section ids —
                          # the footer links to /help#cancellation and /help#payment); features/support = SupportCard
                          # on the booking page;
                          # providers.tsx (QueryClient; no retry on 4xx; Query/MutationCache 401 → me = null)
       components/        # app-wide components shared by several features (pagination.tsx, site-header.tsx,
                          # site-footer.tsx, nav-links.ts (MAIN_NAV / FOOTER_NAV))
-                         # UI copy is Thai (hardcoded, like web-admin): lib/messages-th.ts toThai() + thaiResolver,
-                         # lib/zod-locale.ts; dates via features/hotels/format.ts (Thai months, Buddhist-era year)
+                         # language-switcher.tsx (th ↔ en, keeps path + query)
+      i18n/              # next-intl: routing.ts (locales th/en), navigation.ts (Link, useRouter, usePathname, redirect —
+                         # ALWAYS import these from @/i18n/navigation, never next/link or next/navigation), request.ts
+      messages/          # UI copy per namespace: en/<ns>.ts is the key shape, th/<ns>.ts is typed Translation<typeof en>
+                         # (a missing key fails typecheck); register new namespaces in messages/index.ts. ICU syntax.
+                         # Client/server components: useTranslations; async server code + generateMetadata: getTranslations.
+                         # Forms: useFormErrors() (lib/form-errors.ts: resolver / applyFieldErrors / message / localize —
+                         # API + shared-schema messages are English, translated by toThai() on th only); zod locale follows
+                         # the page (lib/zod-locale.ts). Formatting: useFormat() from features/hotels/format.ts (money,
+                         # number, date (th = Buddhist-era year), dateRange, nights, guests, reviews, ratingWord).
+                         # DB content (hotel/room/amenity/deal names) is shown as stored — not translated.
       features/<name>/   # one folder per feature (e.g. auth/, hotels/, bookings/, payments/, health/):
         api.ts           #   fetchers — call request()/requestNoContent() from lib/api.ts, never axios/fetch directly
         hooks.ts         #   TanStack Query hooks + key factory (e.g. hotelKeys.list(), authKeys.me())

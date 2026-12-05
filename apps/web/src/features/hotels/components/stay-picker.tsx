@@ -1,10 +1,11 @@
 "use client";
 
-import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { Button } from "@booking/ui/components/button";
 import { Input } from "@booking/ui/components/input";
 import { Label } from "@booking/ui/components/label";
+import { usePathname, useRouter } from "@/i18n/navigation";
 import { toSearchParams } from "../search-params";
 import { DateRangeField, type DateRangeValue } from "./date-range-field";
 
@@ -32,6 +33,7 @@ function stayKey({ checkIn, checkOut, guests }: Stay): string {
  * valid guest count is written with `router.replace`; a half-picked range stays local until finished.
  */
 export function StayPicker({ value }: Props) {
+  const t = useTranslations("hotels");
   const router = useRouter();
   const pathname = usePathname();
   const [dates, setDates] = useState<DateRangeValue>({ checkIn: value.checkIn, checkOut: value.checkOut });
@@ -64,7 +66,7 @@ export function StayPicker({ value }: Props) {
   return (
     <div className="grid gap-4 rounded-xl border bg-card p-4 text-card-foreground sm:grid-cols-[1fr_8rem_auto] sm:items-start">
       <div className="space-y-2">
-        <Label htmlFor="stay-dates">เช็คอิน – เช็คเอาท์</Label>
+        <Label htmlFor="stay-dates">{t("search.dates")}</Label>
         <DateRangeField
           id="stay-dates"
           value={dates}
@@ -75,7 +77,7 @@ export function StayPicker({ value }: Props) {
         />
       </div>
       <div className="space-y-2">
-        <Label htmlFor="stay-guests">ผู้เข้าพัก</Label>
+        <Label htmlFor="stay-guests">{t("search.guests")}</Label>
         <Input
           id="stay-guests"
           type="number"
@@ -98,7 +100,7 @@ export function StayPicker({ value }: Props) {
         />
         {guestsInvalid && (
           <p id="stay-guests-error" className="text-sm text-destructive">
-            กรอกจำนวนผู้เข้าพัก 1–{MAX_GUESTS} คน
+            {t("dates.guestsInvalid", { max: MAX_GUESTS })}
           </p>
         )}
       </div>
@@ -117,7 +119,7 @@ export function StayPicker({ value }: Props) {
             write({ guests: value.guests });
           }}
         >
-          ล้างวันที่
+          {t("dates.clear")}
         </Button>
       </div>
     </div>

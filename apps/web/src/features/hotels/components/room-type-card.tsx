@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { ChevronDown, Users } from "lucide-react";
 import type { Availability, RoomType, StayRange } from "@booking/shared";
 import { Badge } from "@booking/ui/components/badge";
@@ -14,7 +14,8 @@ import {
 } from "@booking/ui/components/card";
 import { Skeleton } from "@booking/ui/components/skeleton";
 import { bookHref } from "@/features/bookings/book-params";
-import { formatDate, formatMoney, nightsLabel } from "../format";
+import { Link } from "@/i18n/navigation";
+import { useFormat } from "../format";
 import { amenityIcon } from "./amenity-list";
 
 export type RoomAvailability = Availability["roomTypes"][number];
@@ -35,6 +36,7 @@ type Props = {
 };
 
 export function RoomTypeCard({ roomType, currency, pricing, hotelSlug, range }: Props) {
+  const t = useTranslations("hotels.room");
   const image = roomType.images[0];
   const soldOut = pricing.kind === "quote" && !pricing.availability.available;
   const hintId = `book-hint-${roomType.id}`;
@@ -58,13 +60,13 @@ export function RoomTypeCard({ roomType, currency, pricing, hotelSlug, range }: 
             <CardTitle className="leading-snug">{roomType.name}</CardTitle>
             {soldOut && (
               <Badge variant="secondary" className="shrink-0">
-                เต็มแล้ว
+                {t("full")}
               </Badge>
             )}
           </div>
           <CardDescription className="flex items-center gap-1.5">
             <Users aria-hidden className="size-4" />
-            พักได้ {roomType.capacity} คน
+            {t("capacity", { count: roomType.capacity })}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-3 px-4 pt-3 text-sm">
@@ -90,17 +92,17 @@ export function RoomTypeCard({ roomType, currency, pricing, hotelSlug, range }: 
               href={bookHref(hotelSlug, { roomTypeId: roomType.id, ...range })}
               className={buttonVariants()}
             >
-              จองห้องนี้
+              {t("book")}
             </Link>
           ) : (
             <>
               {!range && (
                 <p id={hintId} className="text-sm text-muted-foreground sm:order-first">
-                  เลือกวันที่ก่อนจอง
+                  {t("pickDatesFirst")}
                 </p>
               )}
               <Button disabled aria-describedby={range ? undefined : hintId}>
-                จองห้องนี้
+                {t("book")}
               </Button>
             </>
           )}
@@ -111,21 +113,21 @@ export function RoomTypeCard({ roomType, currency, pricing, hotelSlug, range }: 
 }
 
 function Price({ roomType, currency, pricing }: Pick<Props, "roomType" | "currency" | "pricing">) {
+  const t = useTranslations("hotels");
+  const format = useFormat();
   if (pricing.kind === "base") {
     return (
       <p>
-        <span className="text-muted-foreground">เริ่มต้น </span>
-        <span className="text-lg font-semibold tabular-nums">
-          {formatMoney(roomType.basePrice, currency)}
-        </span>
-        <span className="text-muted-foreground"> / คืน</span>
+        <span className="text-muted-foreground">{t("card.from")}</span>
+        <span className="text-lg font-semibold tabular-nums">{format.money(roomType.basePrice, currency)}</span>
+        <span className="text-muted-foreground">{t("card.perNight")}</span>
       </p>
     );
   }
 
   if (pricing.kind === "loading") {
     return (
-      <div className="space-y-1.5" role="status" aria-busy="true" aria-label="กำลังโหลดราคา">
+      <div className="space-y-1.5" role="status" aria-busy="true" aria-label={t("room.loadingPrice")}>
         <Skeleton className="h-5 w-28" />
         <Skeleton className="h-4 w-20" />
       </div>
@@ -134,7 +136,7 @@ function Price({ roomType, currency, pricing }: Pick<Props, "roomType" | "curren
 
   const { availability } = pricing;
   if (!availability.available) {
-    return <p className="text-muted-foreground">ห้องประเภทนี้เต็มในวันที่เลือก</p>;
+    return <p className="text-muted-foreground">{t("room.soldOutOnDates")}</p>;
   }
 
   const { quote } = availability;
@@ -142,7 +144,7 @@ function Price({ roomType, currency, pricing }: Pick<Props, "roomType" | "curren
     <div className="space-y-1">
       {quote.discount && (
         <p className="flex flex-wrap items-center gap-2">
-          <Badge>ลด {quote.discount.percentOff}%</Badge>
+          <Badge>{t("room.percentOff", { percent: quote.discount.percentOff })}</Badge>
           <span className="text-muted-foreground">{quote.discount.name}</span>
         </p>
       )}
@@ -150,36 +152,31 @@ function Price({ roomType, currency, pricing }: Pick<Props, "roomType" | "curren
         {quote.discount && (
           <>
             <s className="text-muted-foreground tabular-nums">
-              <span className="sr-only">ราคาก่อนลด </span>
-              {formatMoney(quote.subtotal, quote.currency)}
+              <span className="sr-only">{t("room.beforeDiscount")}</span>
+              {format.money(quote.subtotal, quote.currency)}
             </s>{" "}
           </>
         )}
-        <span className="text-lg font-semibold tabular-nums">
-          {formatMoney(quote.total, quote.currency)}
-        </span>
-        <span className="text-muted-foreground">
-          {" "}
-          ราคารวม · {nightsLabel(quote.nights)}
-        </span>
+        <span className="text-lg font-semibold tabular-nums">{format.money(quote.total, quote.currency)}</span>
+        <span className="text-muted-foreground"> {t("room.total", { nights: format.nights(quote.nights) })}</span>
       </p>
       {availability.availableRooms <= 3 && (
         <p className="font-medium text-destructive">
           {availability.availableRooms === 1
-            ? "เหลือห้องสุดท้าย!"
-            : `เหลือเพียง ${availability.availableRooms} ห้อง`}
+            ? t("room.lastRoom")
+            : t("room.roomsLeft", { count: availability.availableRooms })}
         </p>
       )}
       <details className="group">
         <summary className="flex min-h-6 w-fit cursor-pointer list-none items-center gap-1 rounded-sm text-muted-foreground underline-offset-4 outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50 [&::-webkit-details-marker]:hidden">
-          ราคาแต่ละคืน
+          {t("room.nightly")}
           <ChevronDown aria-hidden className="size-4 transition-transform group-open:rotate-180" />
         </summary>
         <ul className="mt-2 space-y-1">
           {quote.nightly.map((night) => (
             <li key={night.date} className="flex justify-between gap-4 tabular-nums">
-              <span className="text-muted-foreground">{formatDate(night.date)}</span>
-              <span>{formatMoney(night.price, quote.currency)}</span>
+              <span className="text-muted-foreground">{format.date(night.date)}</span>
+              <span>{format.money(night.price, quote.currency)}</span>
             </li>
           ))}
         </ul>

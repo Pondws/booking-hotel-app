@@ -1,17 +1,17 @@
 "use client";
 
-import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useTranslations } from "next-intl";
 import type { z } from "zod";
 import { registerSchema, safeNextPath } from "@booking/shared";
 import { Button } from "@booking/ui/components/button";
 import { Input } from "@booking/ui/components/input";
 import { Label } from "@booking/ui/components/label";
-import { applyServerFieldErrors, formErrorMessage } from "@/lib/form-errors";
-import { thaiResolver } from "@/lib/messages-th";
+import { Link } from "@/i18n/navigation";
+import { useFormErrors } from "@/lib/form-errors";
 import { useLeaveAuth, withNext } from "../auth-navigation";
 import { useMe, useRegister } from "../hooks";
 import { GoogleLoginButton } from "./google-login-button";
@@ -20,6 +20,8 @@ type FormInput = z.input<typeof registerSchema>;
 type FormOutput = z.output<typeof registerSchema>;
 
 export function RegisterForm() {
+  const t = useTranslations("auth");
+  const formErrors = useFormErrors();
   const leave = useLeaveAuth();
   const target = safeNextPath(useSearchParams().get("next"));
   const { data: me } = useMe();
@@ -30,7 +32,7 @@ export function RegisterForm() {
     handleSubmit,
     setError,
     formState: { errors },
-  } = useForm<FormInput, unknown, FormOutput>({ resolver: thaiResolver(zodResolver(registerSchema)) });
+  } = useForm<FormInput, unknown, FormOutput>({ resolver: formErrors.resolver(zodResolver(registerSchema)) });
 
   // Signed in (already, or just now): leave the register page / dialog (once)
   const left = useRef(false);
@@ -44,8 +46,8 @@ export function RegisterForm() {
     setFormError(null);
     registerUser.mutate(values, {
       onError: (error) => {
-        if (!applyServerFieldErrors(error, setError, ["name", "email", "password"])) {
-          setFormError(formErrorMessage(error));
+        if (!formErrors.applyFieldErrors(error, setError, ["name", "email", "password"])) {
+          setFormError(formErrors.message(error));
         }
       },
     });
@@ -54,17 +56,17 @@ export function RegisterForm() {
   return (
     <form onSubmit={onSubmit} noValidate className="space-y-4">
       <div className="space-y-2">
-        <Label htmlFor="name">ชื่อ-นามสกุล</Label>
+        <Label htmlFor="name">{t("fields.fullName")}</Label>
         <Input id="name" autoComplete="name" aria-invalid={!!errors.name} {...register("name")} />
         {errors.name && <p className="text-sm text-destructive">{errors.name.message}</p>}
       </div>
       <div className="space-y-2">
-        <Label htmlFor="email">อีเมล</Label>
+        <Label htmlFor="email">{t("fields.email")}</Label>
         <Input id="email" type="email" autoComplete="email" aria-invalid={!!errors.email} {...register("email")} />
         {errors.email && <p className="text-sm text-destructive">{errors.email.message}</p>}
       </div>
       <div className="space-y-2">
-        <Label htmlFor="password">รหัสผ่าน</Label>
+        <Label htmlFor="password">{t("fields.password")}</Label>
         <Input
           id="password"
           type="password"
@@ -80,13 +82,13 @@ export function RegisterForm() {
         </p>
       )}
       <Button type="submit" className="w-full" disabled={registerUser.isPending}>
-        {registerUser.isPending ? "กำลังสร้างบัญชี…" : "สร้างบัญชี"}
+        {registerUser.isPending ? t("register.submitting") : t("register.submit")}
       </Button>
       <GoogleLoginButton next={target} />
       <p className="text-center text-sm text-muted-foreground">
-        มีบัญชีอยู่แล้ว?{" "}
+        {t("register.haveAccount")}{" "}
         <Link href={withNext("/login", target)} replace className="text-foreground underline underline-offset-4">
-          เข้าสู่ระบบ
+          {t("register.login")}
         </Link>
       </p>
     </form>

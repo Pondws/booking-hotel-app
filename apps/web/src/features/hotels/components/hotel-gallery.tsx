@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useState, type MouseEvent } from "react";
+import { useTranslations } from "next-intl";
 import { Expand, Grid2x2, ImageOff } from "lucide-react";
 import type { HotelDetail } from "@booking/shared";
 import { Button } from "@booking/ui/components/button";
@@ -21,10 +22,11 @@ const PHOTO_BUTTON =
 
 /**
  * Airbnb-style: on md+ a mosaic (one large photo + four small) when there are enough photos; on phones (or
- * with few photos) one main photo with thumbnail buttons that switch it. Any photo (and "ดูรูปทั้งหมด") opens
+ * with few photos) one main photo with thumbnail buttons that switch it. Any photo (and "show all") opens
  * the full-screen lightbox.
  */
 export function HotelGallery({ images, name }: Props) {
+  const t = useTranslations("hotels.gallery");
   const [selected, setSelected] = useState(0);
   const [lightbox, setLightbox] = useState<number | null>(null);
   const [opener, setOpener] = useState<HTMLElement | null>(null);
@@ -33,7 +35,7 @@ export function HotelGallery({ images, name }: Props) {
     return (
       <div className="flex aspect-video flex-col items-center justify-center gap-2 rounded-xl bg-muted text-sm text-muted-foreground">
         <ImageOff aria-hidden className="size-6" />
-        ยังไม่มีรูปภาพ
+        {t("noPhotos")}
       </div>
     );
   }
@@ -56,7 +58,7 @@ export function HotelGallery({ images, name }: Props) {
               key={image.url}
               type="button"
               onClick={open(i)}
-              aria-label={`ดูรูปที่ ${i + 1} จาก ${count} แบบเต็มจอ`}
+              aria-label={t("openPhoto", { index: i + 1, count })}
               className={cn(PHOTO_BUTTON, i === 0 && "col-span-2 row-span-2")}
             >
               <Image
@@ -77,7 +79,7 @@ export function HotelGallery({ images, name }: Props) {
             onClick={open(0)}
           >
             <Grid2x2 aria-hidden className="size-4" />
-            ดูรูปทั้งหมด ({count})
+            {t("showAll", { count })}
           </Button>
         </div>
       )}
@@ -86,7 +88,7 @@ export function HotelGallery({ images, name }: Props) {
         <button
           type="button"
           onClick={open(currentIndex)}
-          aria-label={`ดูรูปที่ ${currentIndex + 1} จาก ${count} แบบเต็มจอ`}
+          aria-label={t("openPhoto", { index: currentIndex + 1, count })}
           className={cn(PHOTO_BUTTON, "aspect-video w-full rounded-xl md:aspect-[2/1]")}
         >
           <Image
@@ -103,13 +105,13 @@ export function HotelGallery({ images, name }: Props) {
           </span>
         </button>
         {count > 1 && (
-          <ul className="flex gap-2 overflow-x-auto pb-1" aria-label="รูปภาพ">
+          <ul className="flex gap-2 overflow-x-auto pb-1" aria-label={t("photos")}>
             {images.map((image, i) => (
               <li key={image.url} className="shrink-0">
                 <button
                   type="button"
                   onClick={() => setSelected(i)}
-                  aria-label={`แสดงรูปที่ ${i + 1} จาก ${count}`}
+                  aria-label={t("showPhoto", { index: i + 1, count })}
                   aria-pressed={i === currentIndex}
                   className={cn(
                     "relative block aspect-[4/3] w-24 overflow-hidden rounded-md bg-muted outline-none transition-opacity focus-visible:ring-[3px] focus-visible:ring-ring/50 sm:w-28",
