@@ -47,7 +47,7 @@ variants only where shadcn components already do.
   Both apps are Thai UI and set `font-sans` in their `globals.css`: web = Anuphan (variable, Thai + Latin),
   web-admin = IBM Plex Sans Thai.
 - web theme (ref: Booking.com / Airbnb / Expedia): its `globals.css` sets a navy `#1B3A6B` `primary` (search, book, pay,
-  rating score badge, hero band) on near-white, navy-tinted neutrals, `--radius` 0.75rem. Gold `#C9A227` is the
+  rating score badge, hero band) on near-white, navy-tinted neutrals, `--radius` 0.5rem. Gold `#C9A227` is the
   web-only `highlight` token (+ `highlight-foreground`) and the focus `ring`: rating stars use `fill-highlight
   text-highlight`; `secondary` is a pale gold tint. Gold is a fill, never text on white (too low contrast). Home + `/hotels` open with a
   `bg-primary` band holding the search card; hotel detail = photo mosaic (md+, ≥5 photos) + content in
@@ -67,7 +67,7 @@ variants only where shadcn components already do.
   (`space-y-4` for stacked fields, `space-y-2` label → input), `gap-6`/`py-8` between page sections.
 - Page container: web `mx-auto w-full max-w-6xl px-4` (matches the header/footer; account and booking pages
   narrower: `max-w-3xl`/`max-w-5xl`); web-admin `w-full px-4` (full width beside the sidebar). Narrow forms: `max-w-sm`.
-- Radius: shared `--radius` = `0.625rem` (web 0.75rem, web-admin 0.5rem) → `rounded-lg` for cards and images
+- Radius: shared `--radius` = `0.625rem` (web and web-admin 0.5rem) → `rounded-lg` for cards and images
   (web uses `rounded-xl` for cards, tiles and photos), `rounded-md` for controls (the component defaults).
   Don't mix in `rounded-none`/`rounded-3xl`.
 - Grids: results `grid gap-4 sm:grid-cols-2 lg:grid-cols-3`. Mobile first; everything works at 360px wide.
