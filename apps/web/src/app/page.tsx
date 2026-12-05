@@ -65,7 +65,8 @@ export default function Home() {
           </p>
         </div>
       </section>
-      <div className="mx-auto -mt-16 w-full max-w-6xl px-4">
+      {/* relative z-10: the hero is positioned (video layers), so the card must sit above it explicitly */}
+      <div className="relative z-10 mx-auto -mt-16 w-full max-w-6xl px-4">
         <Suspense>
           <SearchBar />
         </Suspense>
