@@ -37,7 +37,7 @@ function Stars({ value, className }: { value: number; className?: string }) {
   return (
     <span className={cn("flex gap-0.5", className)} aria-hidden="true">
       {RATINGS.map((n) => (
-        <Star key={n} className={cn("size-5", n <= value ? "fill-primary text-primary" : "text-muted-foreground")} />
+        <Star key={n} className={cn("size-5", n <= value ? "fill-highlight text-highlight" : "text-muted-foreground")} />
       ))}
     </span>
   );
@@ -128,7 +128,7 @@ function ReviewForm({ booking }: { booking: Booking }) {
                           aria-hidden="true"
                           className={cn(
                             "size-7 transition-colors",
-                            n <= shown ? "fill-primary text-primary" : "text-muted-foreground",
+                            n <= shown ? "fill-highlight text-highlight" : "text-muted-foreground",
                           )}
                         />
                         <span className="sr-only">
