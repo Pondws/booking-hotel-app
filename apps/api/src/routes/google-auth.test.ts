@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { randomBytes } from "node:crypto";
 import { after, mock, test } from "node:test";
 import request from "supertest";
 import { app } from "../app";
@@ -9,6 +10,8 @@ const RUN = Date.now();
 let n = 0;
 const testEmail = () => `google-test+${RUN}-${++n}@test.local`;
 const testSub = () => `google-test-${RUN}-${++n}`;
+// Generated per run: no password-looking literals in the repo (secret scanners flag them)
+const testPassword = () => randomBytes(12).toString("base64url");
 const createdEmails: string[] = [];
 
 after(async () => {
@@ -130,12 +133,13 @@ test("first Google sign-in creates a customer without a password and signs them 
   assert.equal(user.passwordHash, null);
 
   // No password yet: password login fails, change-password says so
-  const login = await request(app).post("/api/auth/login").send({ email, password: "anything-at-all" });
+  const guess = testPassword();
+  const login = await request(app).post("/api/auth/login").send({ email, password: guess });
   assert.equal(login.status, 401);
   const change = await request(app)
     .post("/api/auth/me/password")
     .set("Cookie", sid)
-    .send({ currentPassword: "anything-at-all", newPassword: "new-password-1" });
+    .send({ currentPassword: guess, newPassword: testPassword() });
   assert.equal(change.status, 400);
 
   // Signing in again finds the same user by googleId
@@ -147,9 +151,10 @@ test("first Google sign-in creates a customer without a password and signs them 
 test("a verified Google email links to the existing password customer", async () => {
   const email = testEmail();
   createdEmails.push(email);
+  const password = testPassword();
   const registered = await request(app)
     .post("/api/auth/register")
-    .send({ email, password: "Password123!", name: "Has Password" });
+    .send({ email, password, name: "Has Password" });
   assert.equal(registered.status, 201);
 
   const sub = testSub();
@@ -161,7 +166,7 @@ test("a verified Google email links to the existing password customer", async ()
   assert.equal(user.name, "Has Password");
 
   // Password login still works
-  const login = await request(app).post("/api/auth/login").send({ email, password: "Password123!" });
+  const login = await request(app).post("/api/auth/login").send({ email, password });
   assert.equal(login.status, 200);
 
   // A different Google account with the same email is not linked over it
@@ -173,7 +178,7 @@ test("a verified Google email links to the existing password customer", async ()
 test("staff accounts and unverified Google emails can't sign in with Google", async () => {
   const staffEmail = testEmail();
   createdEmails.push(staffEmail);
-  await prisma.user.create({ data: { email: staffEmail, name: "Staff", passwordHash: "x", role: "STAFF" } });
+  await prisma.user.create({ data: { email: staffEmail, name: "Staff", passwordHash: testPassword(), role: "STAFF" } });
   const staff = await signInWithGoogle(claimsFor(staffEmail, testSub()));
   assert.equal(location(staff).searchParams.get("oauth_error"), "not_allowed");
   assert.equal(cookiePair(staff, "sid"), undefined);
