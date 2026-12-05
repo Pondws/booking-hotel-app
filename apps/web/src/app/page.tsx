@@ -41,8 +41,8 @@ export default function Home() {
       {/*
         Hero band: a muted, looping background video in full colour, with a light dark gradient from the left
         only behind the (left-aligned) white headline so it stays readable,
-        search card overlapping its bottom edge. Navy stays as the fallback while the video loads, if the file
-        is missing, and for prefers-reduced-motion (video hidden).
+        search card overlapping its bottom edge. Navy stays as the fallback while the video loads or if the file
+        is missing. Plays for everyone, prefers-reduced-motion included (product decision).
       */}
       <section aria-labelledby="hero-heading" className="relative isolate overflow-hidden bg-primary text-primary-foreground">
         <video
@@ -52,7 +52,7 @@ export default function Home() {
           loop
           playsInline
           preload="auto"
-          className="absolute inset-0 -z-20 size-full object-cover motion-reduce:hidden"
+          className="absolute inset-0 -z-20 size-full object-cover"
         >
           <source src={HERO_VIDEO} type="video/mp4" />
         </video>
