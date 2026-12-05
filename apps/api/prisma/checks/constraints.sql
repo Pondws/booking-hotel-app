@@ -35,6 +35,9 @@ INSERT INTO bookings (id, code, user_id, room_id, guest_name, guest_email, guest
   VALUES ('t_b8', 'T8', 't_user', 't_r1', 'G', 'g@test.local', 1, '2027-01-10', '2027-01-13', 'EXPIRED', 3000, 'THB', now());
 INSERT INTO bookings (id, code, user_id, room_id, guest_name, guest_email, guests, check_in, check_out, status, total_amount, currency, updated_at)
   VALUES ('t_b9', 'T9', 't_user', 't_r1', 'G', 'g@test.local', 1, '2027-01-10', '2027-01-13', 'COMPLETED', 3000, 'THB', now());
+-- so is a NO_SHOW (the room's nights are free again)
+INSERT INTO bookings (id, code, user_id, room_id, guest_name, guest_email, guests, check_in, check_out, status, total_amount, currency, updated_at)
+  VALUES ('t_b11', 'T11', 't_user', 't_r1', 'G', 'g@test.local', 1, '2027-01-10', '2027-01-13', 'NO_SHOW', 3000, 'THB', now());
 -- a second overlapping PENDING is still rejected (t_b5 is PENDING on r2, 2027-01-10..13)
 SELECT pg_temp.expect_fail($q$INSERT INTO bookings (id, code, user_id, room_id, guest_name, guest_email, guests, check_in, check_out, status, total_amount, currency, updated_at)
   VALUES ('t_b10', 'T10', 't_user', 't_r2', 'G', 'g@test.local', 1, '2027-01-11', '2027-01-12', 'PENDING', 1000, 'THB', now())$q$, '23P01');

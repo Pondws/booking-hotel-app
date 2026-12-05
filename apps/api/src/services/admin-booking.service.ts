@@ -86,6 +86,13 @@ const checkInWhere = (today: string): Prisma.BookingWhereInput => ({
 
 const checkOutWhere: Prisma.BookingWhereInput = { status: "CONFIRMED", checkedInAt: { not: null } };
 
+/** Not checked in and the check-in day is over (a late arrival on the day itself can still check in). */
+const noShowWhere = (today: string): Prisma.BookingWhereInput => ({
+  status: "CONFIRMED",
+  checkedInAt: null,
+  checkIn: { lt: toDbDate(today) },
+});
+
 const cancelWhere = (now: Date): Prisma.BookingWhereInput => ({
   OR: [{ status: "CONFIRMED", checkedInAt: null }, activeHoldWhere(now)],
 });
@@ -162,6 +169,7 @@ export function toAdminBooking(row: AdminBookingRow, now: Date): AdminBooking {
     canCheckOut: summary.checkedIn,
     canCancel: (confirmed && !summary.checkedIn) || activeHold,
     canMoveRoom: (confirmed || activeHold) && today < summary.checkOut,
+    canMarkNoShow: confirmed && !summary.checkedIn && summary.checkIn < today,
   };
 }
 
@@ -408,6 +416,17 @@ export async function checkOutBooking(user: PublicUser, code: string, now: Date 
     { status: "COMPLETED", checkedOutAt: now, pointsEarned },
     "This booking can't be checked out",
   );
+  return auditBooking(user, code, now, before);
+}
+
+/**
+ * The guest never came: NO_SHOW frees the room's remaining nights. The payment is kept (cancelling was only
+ * possible before the check-in day) and no email is sent.
+ */
+export async function markNoShow(user: PublicUser, code: string, now: Date = new Date()): Promise<AdminBooking> {
+  const today = todayIn(BOOKING_TZ, now);
+  const before = await getAdminBooking(user, code, now);
+  await applyAction(user, code, now, noShowWhere(today), { status: "NO_SHOW" }, "This booking can't be marked as a no-show");
   return auditBooking(user, code, now, before);
 }
 

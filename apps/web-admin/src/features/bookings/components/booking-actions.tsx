@@ -28,7 +28,7 @@ import { Textarea } from "@booking/ui/components/textarea";
 import { formatMoney } from "@/features/room-types/format";
 import { applyServerFieldErrors, formErrorMessage } from "@/lib/form-errors";
 import { thaiResolver } from "@/lib/messages-th";
-import { useBookingRoomOptions, useCancelBooking, useCheckIn, useCheckOut, useMoveRoom } from "../hooks";
+import { useBookingRoomOptions, useCancelBooking, useCheckIn, useCheckOut, useMarkNoShow, useMoveRoom } from "../hooks";
 
 type Mutation = {
   isPending: boolean;
@@ -128,6 +128,21 @@ function CheckOutDialog({ booking }: { booking: AdminBooking }) {
   );
 }
 
+function NoShowDialog({ booking }: { booking: AdminBooking }) {
+  const mutation = useMarkNoShow(booking.code);
+  return (
+    <ActionDialog
+      trigger={<Button variant="outline">ไม่มาเข้าพัก</Button>}
+      title={`ปิดการจอง ${booking.code} เป็นไม่มาเข้าพัก?`}
+      description="ลูกค้าไม่ได้เช็คอินตามวันที่จอง ห้องในคืนที่เหลือจะว่างให้จองได้อีกครั้ง ไม่คืนเงิน และย้อนกลับไม่ได้"
+      mutation={mutation}
+      confirmLabel="ยืนยันไม่มาเข้าพัก"
+      pendingLabel="กำลังบันทึก…"
+      onConfirm={(close) => mutation.mutate(undefined, { onSuccess: close })}
+    />
+  );
+}
+
 function CancelDialog({ booking }: { booking: AdminBooking }) {
   const mutation = useCancelBooking(booking.code);
   const {
@@ -175,7 +190,7 @@ function CancelDialog({ booking }: { booking: AdminBooking }) {
           id="cancel-reason"
           rows={3}
           maxLength={CANCEL_REASON_MAX}
-          placeholder="เช่น ลูกค้าโทรแจ้งยกเลิก, ไม่มาเข้าพัก"
+          placeholder="เช่น ลูกค้าโทรแจ้งยกเลิก"
           aria-invalid={errors.reason ? true : undefined}
           aria-describedby={errors.reason ? "cancel-reason-error" : undefined}
           {...register("reason")}
@@ -253,12 +268,14 @@ function MoveRoomDialog({ booking }: { booking: AdminBooking }) {
 
 /** Only the actions the API says are allowed right now (`can*` flags). */
 export function BookingActions({ booking }: { booking: AdminBooking }) {
-  const any = booking.canCheckIn || booking.canCheckOut || booking.canMoveRoom || booking.canCancel;
+  const any =
+    booking.canCheckIn || booking.canCheckOut || booking.canMarkNoShow || booking.canMoveRoom || booking.canCancel;
   if (!any) return null;
   return (
     <div className="flex flex-wrap gap-2">
       {booking.canCheckIn && <CheckInDialog booking={booking} />}
       {booking.canCheckOut && <CheckOutDialog booking={booking} />}
+      {booking.canMarkNoShow && <NoShowDialog booking={booking} />}
       {booking.canMoveRoom && <MoveRoomDialog booking={booking} />}
       {booking.canCancel && <CancelDialog booking={booking} />}
     </div>

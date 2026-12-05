@@ -13,6 +13,7 @@ import {
   Power,
   PowerOff,
   Trash2,
+  UserX,
   type LucideIcon,
 } from "lucide-react";
 import type { AdminAuditLog, AuditChange } from "@booking/shared";
@@ -33,6 +34,7 @@ function bookingActivity(log: AdminAuditLog): Activity | null {
   if (status === "CHECKED_IN") return { icon: LogIn, label: "เช็คอิน", variant: "primary" };
   if (status === "COMPLETED") return { icon: LogOut, label: "เช็คเอาท์", variant: "secondary" };
   if (status === "CANCELLED") return { icon: Ban, label: "ยกเลิกการจอง", variant: "destructive" };
+  if (status === "NO_SHOW") return { icon: UserX, label: "ไม่มาเข้าพัก", variant: "muted" };
   if (changeOf(log, "room")) return { icon: ArrowLeftRight, label: "ย้ายห้อง", variant: "default" };
   return null;
 }

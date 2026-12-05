@@ -12,9 +12,12 @@ import { prisma } from "../lib/prisma";
 
 const HISTORY_LIMIT = 20;
 
-/** Bookings whose redeemed points are spent: they hold a room (unexpired PENDING, CONFIRMED) or are COMPLETED. */
+/**
+ * Bookings whose redeemed points are spent: they hold a room (unexpired PENDING, CONFIRMED), are COMPLETED, or
+ * are a NO_SHOW (paid and not refunded, so the discount stays used too).
+ */
 export const spendingBookingWhere = (now: Date): Prisma.BookingWhereInput => ({
-  OR: [{ status: { in: ["CONFIRMED", "COMPLETED"] } }, { status: "PENDING", expiresAt: { gt: now } }],
+  OR: [{ status: { in: ["CONFIRMED", "COMPLETED", "NO_SHOW"] } }, { status: "PENDING", expiresAt: { gt: now } }],
 });
 
 /** Lifetime points earned (COMPLETED stays only — that's the only status that sets pointsEarned). */

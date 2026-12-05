@@ -115,6 +115,11 @@ function BookingView({ booking, refetch, onStillPending }: ViewProps) {
       {booking.status === "CONFIRMED" && booking.payment?.paidAt && (
         <p className="rounded-xl border p-4 text-sm">ชำระเงินแล้วเมื่อ {formatInstant(booking.payment.paidAt)}</p>
       )}
+      {booking.status === "NO_SHOW" && (
+        <p className="rounded-xl border p-4 text-sm">
+          ไม่ได้เช็กอินตามวันที่จอง โรงแรมจึงปิดการจองนี้แล้ว ยอดที่ชำระไม่สามารถคืนได้ หากมีข้อสงสัยติดต่อทีมงานได้ด้านล่าง
+        </p>
+      )}
       {booking.payment?.status === "REFUNDED" && booking.payment.refundedAt && (
         <p className="rounded-xl border p-4 text-sm">
           คืนเงินแล้วเมื่อ {formatInstant(booking.payment.refundedAt)} —{" "}

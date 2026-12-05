@@ -19,6 +19,9 @@ enum BookingStatus {
   CANCELLED
   EXPIRED
   COMPLETED
+  /// CONFIRMED but the guest never checked in; set by staff after the check-in day. No refund; frees the room
+  /// (bookings_no_overlap only counts PENDING / CONFIRMED).
+  NO_SHOW
 }
 
 enum PaymentStatus {
