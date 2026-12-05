@@ -12,12 +12,12 @@
  * Customer theme: navy #1B3A6B primary (search, book, pay, rating badges and the hero band) with gold
  * #C9A227 as the highlight (rating stars, focus ring, the `highlight` token) on near-white, faintly
  * navy-tinted neutrals, so hotel photos carry the colour. Secondary = a pale gold tint (chips, perk icons,
- * notices). Same token names as the shared theme, so every @booking/ui component picks it up. Slightly
- * tighter corners than the shared theme (cards/photos use rounded-xl = 12px, controls rounded-md = 6px). Gold is too light for text on white: use it as a fill
+ * notices). Same token names as the shared theme, so every @booking/ui component picks it up. Tighter
+ * corners than the shared theme (cards/photos use rounded-xl = 10px, controls rounded-md = 4px). Gold is too light for text on white: use it as a fill
  * (`bg-highlight text-highlight-foreground`, `fill-highlight`), never as body text.
  */
 :root {
-  --radius: 0.5rem;
+  --radius: 0.375rem;
   --background: oklch(1 0 0);
   --foreground: oklch(0.22 0.03 259);
   --card: oklch(1 0 0);
