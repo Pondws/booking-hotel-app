@@ -3,6 +3,7 @@
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useSyncExternalStore, type ReactNode } from "react";
 import { Button } from "@booking/ui/components/button";
+import { markLoginGate } from "../auth-navigation";
 import { useMe } from "../hooks";
 import { isExplicitLogout, resetExplicitLogout } from "../logout-intent";
 
@@ -35,10 +36,17 @@ export function RequireAuth({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    if (user !== null) return;
+    // This page stays mounted under the login / register dialog, whose URL is already /login or /register
+    if (user !== null || pathname === "/login" || pathname === "/register") return;
     // Explicit logout always lands home; any other session loss keeps the path in ?next
-    router.replace(isExplicitLogout() ? "/" : `/login?next=${encodeURIComponent(current)}`);
-  }, [user, current, router]);
+    if (isExplicitLogout()) {
+      router.replace("/");
+      return;
+    }
+    // Opens the login dialog over this page; replaced, so signing in must go to ?next (not back)
+    markLoginGate();
+    router.replace(`/login?next=${encodeURIComponent(current)}`);
+  }, [user, current, pathname, router]);
 
   if (!hydrated) {
     return <p className="py-10 text-center text-muted-foreground">กำลังโหลด…</p>;

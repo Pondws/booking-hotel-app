@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { CalendarCheck, LogOut, UserRound } from "lucide-react";
 import { Button, buttonVariants } from "@booking/ui/components/button";
+import { rememberReturnPath } from "../auth-navigation";
 import { useLogout, useMe } from "../hooks";
 import { markExplicitLogout, resetExplicitLogout } from "../logout-intent";
 
@@ -12,15 +13,20 @@ export function UserNav() {
   const { data: user, isPending } = useMe();
   const logout = useLogout();
 
-  if (isPending) return <div className="h-8 w-32" aria-hidden />;
-
-  if (!user) {
+  // Login / register stay visible until `me` says otherwise (also while it loads or the API is down).
+  // Opening one while actually signed in just closes it again (the forms leave once `me` arrives).
+  if (isPending || !user) {
     return (
       <nav aria-label="บัญชีผู้ใช้" className="flex items-center gap-2">
-        <Link href="/login" className={buttonVariants({ variant: "ghost", size: "sm" })}>
+        {/* Opens as a dialog over this page (app/@modal); remembered for the Google sign-in return */}
+        <Link
+          href="/login"
+          onClick={rememberReturnPath}
+          className={buttonVariants({ variant: "ghost", size: "sm" })}
+        >
           เข้าสู่ระบบ
         </Link>
-        <Link href="/register" className={buttonVariants({ size: "sm" })}>
+        <Link href="/register" onClick={rememberReturnPath} className={buttonVariants({ size: "sm" })}>
           สมัครสมาชิก
         </Link>
       </nav>

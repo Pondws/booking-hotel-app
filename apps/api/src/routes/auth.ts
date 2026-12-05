@@ -2,6 +2,8 @@ import { Router } from "express";
 import {
   changePasswordSchema,
   forgotPasswordSchema,
+  googleCallbackQuerySchema,
+  googleStartQuerySchema,
   loginSchema,
   registerSchema,
   resetPasswordSchema,
@@ -10,6 +12,8 @@ import {
 import {
   changePassword,
   forgotPassword,
+  googleCallback,
+  googleStart,
   login,
   logout,
   me,
@@ -40,6 +44,9 @@ authRouter.post(
   forgotPassword,
 );
 authRouter.post("/reset-password", authLimiter, validate({ body: resetPasswordSchema }), resetPassword);
+// Google sign-in (customers): browser navigations that end in a redirect to the customer site.
+authRouter.get("/google", validate({ query: googleStartQuerySchema }), googleStart);
+authRouter.get("/google/callback", validate({ query: googleCallbackQuerySchema }), googleCallback);
 authRouter.get("/me", ...webAuth, me);
 authRouter.patch("/me", ...webAuth, validate({ body: updateProfileSchema }), updateProfile);
 // Rate-limited like login: a stolen session must not be able to brute-force the current password.

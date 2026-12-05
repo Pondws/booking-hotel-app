@@ -22,7 +22,8 @@ export const metadata: Metadata = {
   description: "ค้นหาโรงแรมตามเมืองและวันที่ เห็นห้องว่างและราคารวมจริงก่อนจอง",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+// `modal` = app/@modal: login / register as a dialog over whatever page is open
+export default function RootLayout({ children, modal }: LayoutProps<"/">) {
   return (
     <html lang="th" className={`${anuphan.variable} ${geistMono.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
@@ -30,6 +31,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <SiteHeader />
           <div className="flex flex-1 flex-col">{children}</div>
           <SiteFooter />
+          {modal}
         </Providers>
       </body>
     </html>

@@ -1,24 +1,27 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import type { z } from "zod";
-import { registerSchema } from "@booking/shared";
+import { registerSchema, safeNextPath } from "@booking/shared";
 import { Button } from "@booking/ui/components/button";
 import { Input } from "@booking/ui/components/input";
 import { Label } from "@booking/ui/components/label";
 import { applyServerFieldErrors, formErrorMessage } from "@/lib/form-errors";
 import { thaiResolver } from "@/lib/messages-th";
+import { useLeaveAuth, withNext } from "../auth-navigation";
 import { useMe, useRegister } from "../hooks";
+import { GoogleLoginButton } from "./google-login-button";
 
 type FormInput = z.input<typeof registerSchema>;
 type FormOutput = z.output<typeof registerSchema>;
 
 export function RegisterForm() {
-  const router = useRouter();
+  const leave = useLeaveAuth();
+  const target = safeNextPath(useSearchParams().get("next"));
   const { data: me } = useMe();
   const registerUser = useRegister();
   const [formError, setFormError] = useState<string | null>(null);
@@ -29,9 +32,13 @@ export function RegisterForm() {
     formState: { errors },
   } = useForm<FormInput, unknown, FormOutput>({ resolver: thaiResolver(zodResolver(registerSchema)) });
 
+  // Signed in (already, or just now): leave the register page / dialog (once)
+  const left = useRef(false);
   useEffect(() => {
-    if (me) router.replace("/");
-  }, [me, router]);
+    if (!me || left.current) return;
+    left.current = true;
+    leave(target);
+  }, [me, leave, target]);
 
   const onSubmit = handleSubmit((values) => {
     setFormError(null);
@@ -75,9 +82,10 @@ export function RegisterForm() {
       <Button type="submit" className="w-full" disabled={registerUser.isPending}>
         {registerUser.isPending ? "กำลังสร้างบัญชี…" : "สร้างบัญชี"}
       </Button>
+      <GoogleLoginButton next={target} />
       <p className="text-center text-sm text-muted-foreground">
         มีบัญชีอยู่แล้ว?{" "}
-        <Link href="/login" className="text-foreground underline underline-offset-4">
+        <Link href={withNext("/login", target)} replace className="text-foreground underline underline-offset-4">
           เข้าสู่ระบบ
         </Link>
       </p>

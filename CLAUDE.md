@@ -5,7 +5,11 @@ Hotel booking app. Customers book rooms in `apps/web`; staff/admins manage hotel
 ## File operations
 - แก้ไฟล์ด้วย Edit/Write tool เท่านั้น ห้ามใช้ sed -i, awk, perl -i หรือ echo > ใน Bash
 - อ่าน/ค้นไฟล์ด้วย Read, Grep, Glob tool แทน cat, sed -n, grep, find ใน Bash
+  (Bash grep/cat จะโดน permission check บล็อก ส่วน Grep tool ไม่โดน)
 - ใช้ Bash เฉพาะรันคำสั่งโปรเจกต์ (pnpm, git, tsc, test)
+- ห้ามขึ้นต้นคำสั่ง Bash ด้วย `cd <path> &&` ให้รันจาก root ของโปรเจกต์
+  หรือใช้ flag ของคำสั่งนั้นแทน เช่น `pnpm --filter shared ...`, `git -C <path> ...`
+- ระบุ path ให้ชัดเจนเสมอ (relative จาก root ของโปรเจกต์ หรือ absolute)
 
 ## Stack
 npm workspaces monorepo (`apps/*`, `packages/*`), single root `package-lock.json`.
@@ -103,6 +107,9 @@ apps/
                          # after the refund attempt) emails to guestEmail, Thai text; never throws (logs code + reason),
                          # password-reset.service.ts — forgot/reset (hashed one-time token; always 204, even if the email fails; customers
                          # only; reset signs out every session),
+                         # auth.service.ts googleSignIn — Google sign-in, customers only: by googleId, else links the same
+                         # verified email (never re-links another Google account), else creates a user with passwordHash null
+                         # (password login fails; forgot-password sets the first one); staff/admin emails → 403,
                          # support.service.ts — customer requests per own booking + admin inbox (resolve = one
                          # conditional updateMany; STAFF scoped to their hotels),
                          # review.service.ts — createMyReview; recomputeHotelRating is the ONLY code that writes
@@ -112,6 +119,8 @@ apps/
       lib/               # prisma.ts (single client, PrismaPg adapter, global omit of passwordHash), app-error.ts,
                          # http.ts (ok, noContent), prisma-errors.ts (isUniqueViolationOn), password.ts (scrypt),
                          # session-token.ts, cookies.ts (sid / admin_sid), cors-policy.ts, slug.ts,
+                         # google-oauth.ts (auth-code + PKCE, REST via fetch, no SDK; GET /api/auth/google → Google →
+                         # /api/auth/google/callback sets sid → redirect to web `next` or /login?oauth_error=),
                          # mailer.ts (getMailer() by MAIL_PROVIDER: ConsoleMailer | ResendMailer = REST via fetch, no SDK),
                          # dates.ts (@db.Date ↔ YYYY-MM-DD — only way to convert), stay-pricing.ts (priceNights, Decimal),
                          # money.ts (toMinorUnits, toPrice), night-split.ts (splitAcrossNights), image-order.ts (imageOrder), interval-job.ts (startIntervalJob — in-process timer, no overlap), payments/ (PaymentProvider; StripeProvider, MockProvider; getPaymentProvider()),
@@ -156,6 +165,8 @@ DESIGN.md                # FE design rules: tokens, component usage, loading/err
   `MAIL_PROVIDER` (`console` default — printed; `.env.test` forces it | `resend`) + `RESEND_API_KEY` (`re_…`, server only) +
   `MAIL_FROM` (a sender on a domain verified in Resend) required for `resend`,
   `IMAGE_CLEANUP_INTERVAL_MS` (3600000; deletes unused uploaded images older than 24 h; 0 = off),
+  `GOOGLE_CLIENT_ID` + `GOOGLE_CLIENT_SECRET` (server only; set together; unset = Google button → "not configured") +
+  `GOOGLE_REDIRECT_URI` (default http://localhost:8000/api/auth/google/callback; must be an authorized redirect URI),
   `STRIPE_SECRET_KEY` (`sk_…`) + `STRIPE_WEBHOOK_SECRET` (`whsec_…`, from `stripe listen`) required for `stripe`
 - `apps/api/.env.test` (committed, no secrets): overrides loaded after `.env` by `npm test` (e.g. a high rate limit,
   `PAYMENT_PROVIDER=mock` — tests never call Stripe)

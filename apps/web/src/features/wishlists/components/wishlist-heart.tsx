@@ -5,6 +5,7 @@ import { useState } from "react";
 import { Heart } from "lucide-react";
 import { Button } from "@booking/ui/components/button";
 import { cn } from "@booking/ui/lib/utils";
+import { rememberReturnPath } from "@/features/auth/auth-navigation";
 import { useMe } from "@/features/auth/hooks";
 import { useSavedHotelIds } from "../hooks";
 import { SaveToWishlistDialog } from "./save-to-wishlist-dialog";
@@ -29,7 +30,9 @@ export function WishlistHeart({ hotelId, hotelName, variant = "overlay", classNa
 
   const onClick = () => {
     if (!me) {
-      router.push(`/login?next=${encodeURIComponent(window.location.pathname + window.location.search)}`);
+      // Login dialog over this page; closing it or signing in comes back here
+      rememberReturnPath();
+      router.push("/login");
       return;
     }
     setOpen(true);
