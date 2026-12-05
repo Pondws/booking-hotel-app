@@ -57,7 +57,7 @@ export default function Home() {
           <source src={HERO_VIDEO} type="video/mp4" />
         </video>
         <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-r from-black/60 via-black/25 to-transparent" />
-        <div className="mx-auto w-full max-w-6xl space-y-3 px-4 pt-16 pb-28 sm:pt-24 sm:pb-36">
+        <div className="mx-auto w-full max-w-6xl space-y-3 px-4 pt-24 pb-36 sm:pt-36 sm:pb-52">
           <h1 id="hero-heading" className="text-3xl font-bold tracking-tight drop-shadow-md sm:text-5xl">
             หาที่พักที่ใช่ ในราคาที่เห็นจริง
           </h1>
@@ -68,9 +68,7 @@ export default function Home() {
       </section>
       {/* relative z-10: the hero is positioned (video layers), so the card must sit above it explicitly */}
       <div className="relative z-10 mx-auto -mt-16 w-full max-w-6xl px-4">
-        <Suspense>
-          <SearchBar />
-        </Suspense>
+        <SearchBar />
       </div>
 
       <div className="mx-auto w-full max-w-6xl space-y-14 px-4 py-12">
