@@ -9,6 +9,9 @@ import { SearchBar } from "@/features/hotels/components/search-bar";
 
 const FIRST_PAGE = hotelSearchQuerySchema.parse({});
 
+/** Served from apps/web/public; keep it short (≈10–20 s), muted-friendly, ≤ 1080p and a few MB. */
+const HERO_VIDEO = "/videos/hero.mp4";
+
 const PROMISES = [
   {
     icon: Tag,
@@ -35,9 +38,25 @@ const PROMISES = [
 export default function Home() {
   return (
     <main>
-      {/* Hero band (Booking.com): brand colour behind the headline, search card overlapping its bottom edge */}
-      <section aria-labelledby="hero-heading" className="bg-primary text-primary-foreground">
-        <div className="mx-auto w-full max-w-6xl space-y-3 px-4 pt-12 pb-24 sm:pt-16">
+      {/*
+        Hero band: a muted, looping background video under a navy scrim (keeps the white headline readable),
+        search card overlapping its bottom edge. Navy stays as the fallback while the video loads, if the file
+        is missing, and for prefers-reduced-motion (video hidden).
+      */}
+      <section aria-labelledby="hero-heading" className="relative isolate overflow-hidden bg-primary text-primary-foreground">
+        <video
+          aria-hidden
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="auto"
+          className="absolute inset-0 -z-20 size-full object-cover motion-reduce:hidden"
+        >
+          <source src={HERO_VIDEO} type="video/mp4" />
+        </video>
+        <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-b from-primary/80 via-primary/55 to-primary/80" />
+        <div className="mx-auto w-full max-w-6xl space-y-3 px-4 pt-16 pb-28 sm:pt-24 sm:pb-36">
           <h1 id="hero-heading" className="text-3xl font-bold tracking-tight sm:text-5xl">
             หาที่พักที่ใช่ ในราคาที่เห็นจริง
           </h1>
