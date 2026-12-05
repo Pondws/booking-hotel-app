@@ -9,6 +9,9 @@ import { SearchBar } from "@/features/hotels/components/search-bar";
 
 const FIRST_PAGE = hotelSearchQuerySchema.parse({});
 
+/** Served from apps/web/public; keep it short (≈10–20 s), muted-friendly, ≤ 1080p and a few MB. */
+const HERO_VIDEO = "/videos/hero.mp4";
+
 const PROMISES = [
   {
     icon: Tag,
@@ -35,21 +38,37 @@ const PROMISES = [
 export default function Home() {
   return (
     <main>
-      {/* Hero band (Booking.com): brand colour behind the headline, search card overlapping its bottom edge */}
-      <section aria-labelledby="hero-heading" className="bg-primary text-primary-foreground">
-        <div className="mx-auto w-full max-w-6xl space-y-3 px-4 pt-12 pb-24 sm:pt-16">
-          <h1 id="hero-heading" className="text-3xl font-bold tracking-tight sm:text-5xl">
+      {/*
+        Hero band: a muted, looping background video in full colour, with a light dark gradient from the left
+        only behind the (left-aligned) white headline so it stays readable,
+        search card overlapping its bottom edge. Navy stays as the fallback while the video loads or if the file
+        is missing. Plays for everyone, prefers-reduced-motion included (product decision).
+      */}
+      <section aria-labelledby="hero-heading" className="relative isolate overflow-hidden bg-primary text-primary-foreground">
+        <video
+          aria-hidden
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="auto"
+          className="absolute inset-0 -z-20 size-full object-cover"
+        >
+          <source src={HERO_VIDEO} type="video/mp4" />
+        </video>
+        <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-r from-black/60 via-black/25 to-transparent" />
+        <div className="mx-auto w-full max-w-6xl space-y-3 px-4 pt-24 pb-36 sm:pt-36 sm:pb-52">
+          <h1 id="hero-heading" className="text-3xl font-bold tracking-tight drop-shadow-md sm:text-5xl">
             หาที่พักที่ใช่ ในราคาที่เห็นจริง
           </h1>
-          <p className="max-w-2xl text-base opacity-90 sm:text-lg">
+          <p className="max-w-2xl text-base opacity-90 drop-shadow sm:text-lg">
             ค้นหาตามเมืองและวันที่ ดูห้องว่างและราคารวมทุกคืนก่อนจอง ยกเลิกได้ก่อนวันเช็คอิน
           </p>
         </div>
       </section>
-      <div className="mx-auto -mt-16 w-full max-w-6xl px-4">
-        <Suspense>
-          <SearchBar />
-        </Suspense>
+      {/* relative z-10: the hero is positioned (video layers), so the card must sit above it explicitly */}
+      <div className="relative z-10 mx-auto -mt-16 w-full max-w-6xl px-4">
+        <SearchBar />
       </div>
 
       <div className="mx-auto w-full max-w-6xl space-y-14 px-4 py-12">

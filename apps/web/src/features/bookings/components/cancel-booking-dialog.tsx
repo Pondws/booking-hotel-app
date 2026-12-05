@@ -15,6 +15,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@booking/ui/components/alert-dialog";
+import { MODAL_SLIDE_UP } from "@/components/modal-motion";
 import { formatMoney } from "@/features/hotels/format";
 import { ApiError } from "@/lib/api";
 import { toThai } from "@/lib/messages-th";
@@ -51,7 +52,7 @@ export function CancelBookingDialog({ booking, onActiveChange }: Props) {
       <AlertDialogTrigger asChild>
         <Button variant="outline">ยกเลิกการจอง</Button>
       </AlertDialogTrigger>
-      <AlertDialogContent>
+      <AlertDialogContent className={MODAL_SLIDE_UP}>
         <AlertDialogHeader>
           <AlertDialogTitle>ยกเลิกการจองนี้?</AlertDialogTitle>
           <AlertDialogDescription>

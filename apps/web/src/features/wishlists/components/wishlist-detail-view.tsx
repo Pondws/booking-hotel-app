@@ -22,6 +22,7 @@ import { Button } from "@booking/ui/components/button";
 import { Input } from "@booking/ui/components/input";
 import { Label } from "@booking/ui/components/label";
 import { Skeleton } from "@booking/ui/components/skeleton";
+import { MODAL_SLIDE_UP } from "@/components/modal-motion";
 import { HotelCard, HotelCardSkeleton } from "@/features/hotels/components/hotel-card";
 import { ApiError } from "@/lib/api";
 import { applyServerFieldErrors, formErrorMessage } from "@/lib/form-errors";
@@ -180,7 +181,7 @@ function DeleteWishlistDialog({ list }: { list: WishlistDetail }) {
           ลบรายการ
         </Button>
       </AlertDialogTrigger>
-      <AlertDialogContent>
+      <AlertDialogContent className={MODAL_SLIDE_UP}>
         <AlertDialogHeader>
           <AlertDialogTitle>ลบ “{list.name}”?</AlertDialogTitle>
           <AlertDialogDescription>

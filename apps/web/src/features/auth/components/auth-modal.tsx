@@ -8,6 +8,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@booking/ui/components/dialog";
+import { cn } from "@booking/ui/lib/utils";
+import { MODAL_SLIDE_UP } from "@/components/modal-motion";
 import { InAuthModalContext, useCloseAuthModal } from "../auth-navigation";
 
 type Props = { title: string; description: string; children: ReactNode };
@@ -22,7 +24,7 @@ export function AuthModal({ title, description, children }: Props) {
         if (!open) close();
       }}
     >
-      <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-md">
+      <DialogContent className={cn("max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-md", MODAL_SLIDE_UP)}>
         <DialogHeader>
           <DialogTitle className="text-xl">{title}</DialogTitle>
           <DialogDescription>{description}</DialogDescription>
