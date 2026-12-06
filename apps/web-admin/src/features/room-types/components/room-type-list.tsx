@@ -8,6 +8,7 @@ import { Button } from "@booking/ui/components/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@booking/ui/components/card";
 import { DataTable, DataTableSkeleton, type DataTableColumn } from "@booking/ui/components/data-table";
 import { Pagination } from "@/components/pagination";
+import { ROW_ACTIONS_COLUMN, RowActions } from "@/components/row-actions";
 import { HotelStatusBadge } from "@/features/hotels/components/hotel-list";
 import { useClientPagination } from "@/lib/use-client-pagination";
 import { formatMoney } from "../format";
@@ -39,7 +40,18 @@ function columns(hotelId: string, currency: string): DataTableColumn<AdminRoomTy
       cell: (rt) => `${rt.activeRoomCount} / ${rt.roomCount}`,
     },
     { id: "status", header: "สถานะ", cell: (rt) => <HotelStatusBadge isActive={rt.isActive} /> },
+    { ...ROW_ACTIONS_COLUMN, cell: (rt) => <RoomTypeRowActions hotelId={hotelId} roomType={rt} /> },
   ];
+}
+
+function RoomTypeRowActions({ hotelId, roomType }: { hotelId: string; roomType: AdminRoomTypeSummary }) {
+  const router = useRouter();
+  return (
+    <RowActions
+      label={roomType.name}
+      onEdit={() => router.push(`/hotels/${hotelId}/room-types/${roomType.id}`)}
+    />
+  );
 }
 
 /** Room types of one hotel, shown under the hotel form. */

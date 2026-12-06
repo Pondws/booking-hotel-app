@@ -18,8 +18,9 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from "@booking/ui/components/dialog";
+import { Reply } from "lucide-react";
+import { RowActions } from "@/components/row-actions";
 import { Label } from "@booking/ui/components/label";
 import { Textarea } from "@booking/ui/components/textarea";
 import { applyServerFieldErrors, formErrorMessage } from "@/lib/form-errors";
@@ -27,9 +28,31 @@ import { thaiResolver } from "@/lib/messages-th";
 import { useResolveSupportRequest } from "../hooks";
 import { SUPPORT_TOPIC_LABEL } from "./topic-label";
 
-/** Reply to a customer; sending it resolves the request (one answer per request). */
-export function ReplyDialog({ request }: { request: AdminSupportRequest }) {
+/** Row ⋮ menu of an open request → reply dialog. Resolved requests have nothing left to do. */
+export function SupportRowActions({ request }: { request: AdminSupportRequest }) {
   const [open, setOpen] = useState(false);
+  if (request.status !== "OPEN") return null;
+  return (
+    <>
+      <RowActions
+        label={`ข้อความของ ${request.booking.guestName}`}
+        actions={[{ label: "ตอบกลับ", icon: Reply, onSelect: () => setOpen(true) }]}
+      />
+      <ReplyDialog request={request} open={open} onOpenChange={setOpen} />
+    </>
+  );
+}
+
+/** Reply to a customer; sending it resolves the request (one answer per request). */
+function ReplyDialog({
+  request,
+  open,
+  onOpenChange: setOpen,
+}: {
+  request: AdminSupportRequest;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}) {
   const mutation = useResolveSupportRequest(request.id);
   const {
     register,
@@ -58,11 +81,6 @@ export function ReplyDialog({ request }: { request: AdminSupportRequest }) {
         setOpen(next);
       }}
     >
-      <DialogTrigger asChild>
-        <Button type="button" size="sm" variant="outline">
-          ตอบกลับ
-        </Button>
-      </DialogTrigger>
       <DialogContent>
         <DialogHeader>
           <DialogTitle>ตอบกลับ {request.booking.guestName}</DialogTitle>

@@ -21,7 +21,8 @@ import { HotelFilterSelect } from "@/features/hotels/components/hotel-filter-sel
 import { formatDateRange } from "@/features/room-types/format";
 import { useSupportRequests } from "../hooks";
 import { parseListParams, serializeListParams } from "../list-params";
-import { ReplyDialog } from "./reply-dialog";
+import { ROW_ACTIONS_COLUMN } from "@/components/row-actions";
+import { SupportRowActions } from "./reply-dialog";
 import { SUPPORT_TOPIC_LABEL } from "./topic-label";
 
 const STATUS_LABELS: Record<AdminSupportStatusFilter, string> = {
@@ -77,11 +78,7 @@ const COLUMNS: DataTableColumn<AdminSupportRequest>[] = [
     cell: (r) =>
       r.status === "OPEN" ? <Badge variant="warning">รอตอบกลับ</Badge> : <Badge variant="success">ตอบแล้ว</Badge>,
   },
-  {
-    id: "actions",
-    header: <span className="sr-only">การทำงาน</span>,
-    cell: (r) => (r.status === "OPEN" ? <ReplyDialog request={r} /> : null),
-  },
+  { ...ROW_ACTIONS_COLUMN, cell: (r) => <SupportRowActions request={r} /> },
 ];
 
 /** Customer messages from booking pages; STAFF see only their hotels' (the API scopes it). Oldest open first. */

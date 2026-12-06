@@ -33,22 +33,30 @@ const badgeVariants = cva(
   }
 )
 
+/** Status variants start with a dot in the text colour. */
+const STATUS_VARIANTS = new Set(["success", "warning", "info", "danger", "neutral", "violet", "orange"])
+
 function Badge({
   className,
   variant = "default",
   asChild = false,
+  children,
   ...props
 }: React.ComponentProps<"span"> &
   VariantProps<typeof badgeVariants> & { asChild?: boolean }) {
   const Comp = asChild ? Slot.Root : "span"
+  const dot = !asChild && variant != null && STATUS_VARIANTS.has(variant)
 
   return (
     <Comp
       data-slot="badge"
       data-variant={variant}
-      className={cn(badgeVariants({ variant }), className)}
+      className={cn(badgeVariants({ variant }), dot && "gap-1.5", className)}
       {...props}
-    />
+    >
+      {dot && <span className="size-1.5 shrink-0 rounded-full bg-current" aria-hidden />}
+      {children}
+    </Comp>
   )
 }
 

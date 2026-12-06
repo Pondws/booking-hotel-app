@@ -55,7 +55,7 @@ export function needsRefund(status: BookingStatus, payment: PaymentStatus | null
 }
 
 export function PaymentStatusBadge({ status, bookingStatus }: { status: PaymentStatus | null; bookingStatus: BookingStatus }) {
-  if (needsRefund(bookingStatus, status)) return <Badge variant="destructive">คืนเงินไม่สำเร็จ</Badge>;
+  if (needsRefund(bookingStatus, status)) return <Badge variant="danger">คืนเงินไม่สำเร็จ</Badge>;
   if (status === null) return <Badge variant="orange">ยังไม่ชำระ</Badge>;
   return <Badge variant={PAYMENT_VARIANTS[status]}>{PAYMENT_LABELS[status]}</Badge>;
 }

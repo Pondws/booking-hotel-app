@@ -11,15 +11,39 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-  AlertDialogTrigger,
 } from "@booking/ui/components/alert-dialog";
-import { Button } from "@booking/ui/components/button";
+import { Eye, EyeOff } from "lucide-react";
+import { RowActions } from "@/components/row-actions";
 import { formErrorMessage } from "@/lib/form-errors";
 import { useSetReviewVisibility } from "../hooks";
 
-/** Hide a visible review or show a hidden one, after a confirm that says what changes for guests. */
-export function ReviewVisibilityDialog({ review }: { review: AdminReview }) {
+/** Hide a visible review or show a hidden one — row ⋮ menu → this confirm, which says what changes for guests. */
+export function ReviewRowActions({ review }: { review: AdminReview }) {
   const [open, setOpen] = useState(false);
+  return (
+    <>
+      <RowActions
+        label={`รีวิวของ ${review.guestName}`}
+        actions={[
+          review.isHidden
+            ? { label: "แสดงรีวิว", icon: Eye, onSelect: () => setOpen(true) }
+            : { label: "ซ่อนรีวิว", icon: EyeOff, onSelect: () => setOpen(true), destructive: true },
+        ]}
+      />
+      <ReviewVisibilityDialog review={review} open={open} onOpenChange={setOpen} />
+    </>
+  );
+}
+
+function ReviewVisibilityDialog({
+  review,
+  open,
+  onOpenChange: setOpen,
+}: {
+  review: AdminReview;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}) {
   const mutation = useSetReviewVisibility(review.id);
   const hide = !review.isHidden;
   return (
@@ -31,11 +55,6 @@ export function ReviewVisibilityDialog({ review }: { review: AdminReview }) {
         setOpen(next);
       }}
     >
-      <AlertDialogTrigger asChild>
-        <Button type="button" variant="outline" size="sm" className={hide ? "text-destructive" : undefined}>
-          {hide ? "ซ่อน" : "แสดง"}
-        </Button>
-      </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>{hide ? "ซ่อนรีวิวนี้?" : "แสดงรีวิวนี้อีกครั้ง?"}</AlertDialogTitle>

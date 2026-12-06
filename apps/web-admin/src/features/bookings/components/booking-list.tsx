@@ -15,9 +15,10 @@ import { DataTable, DataTableSkeleton, type DataTableColumn } from "@booking/ui/
 import { Input } from "@booking/ui/components/input";
 import { Label } from "@booking/ui/components/label";
 import { SelectField } from "@booking/ui/components/select-field";
-import { Download, SearchX } from "lucide-react";
+import { Download, Eye, SearchX } from "lucide-react";
 import { EmptyState } from "@/components/empty-state";
 import { Pagination } from "@/components/pagination";
+import { ROW_ACTIONS_COLUMN, RowActions } from "@/components/row-actions";
 import { HotelFilterSelect } from "@/features/hotels/components/hotel-filter-select";
 import { formatDateRange, formatMoney } from "@/features/room-types/format";
 import { saveFile } from "@/lib/download";
@@ -89,7 +90,21 @@ const COLUMNS: DataTableColumn<AdminBookingSummary>[] = [
     className: "text-right font-semibold tabular-nums",
     cell: (b) => formatMoney(b.totalAmount, b.currency),
   },
+  { ...ROW_ACTIONS_COLUMN, cell: (b) => <BookingRowActions booking={b} /> },
 ];
+
+/** Check-in/out, cancel… need the detail page (they depend on the booking's can* flags), so the menu opens it. */
+function BookingRowActions({ booking }: { booking: AdminBookingSummary }) {
+  const router = useRouter();
+  return (
+    <RowActions
+      label={booking.code}
+      editLabel="ดูรายละเอียด"
+      editIcon={Eye}
+      onEdit={() => router.push(`/bookings/${booking.code}`)}
+    />
+  );
+}
 
 export function BookingList() {
   const router = useRouter();
