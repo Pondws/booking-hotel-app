@@ -513,6 +513,8 @@ export const adminHotelSummarySchema = z.object({
   city: z.string(),
   isActive: z.boolean(),
   coverImage: imageSchema.nullable(),
+  /** No booking (in any status) was ever made at this hotel — only then can it be deleted. */
+  deletable: z.boolean(),
   updatedAt: z.iso.datetime(),
 });
 export type AdminHotelSummary = z.infer<typeof adminHotelSummarySchema>;
@@ -551,10 +553,12 @@ export const adminHotelSchema = z.object({
   isActive: z.boolean(),
   images: z.array(adminHotelImageSchema),
   amenities: z.array(z.object({ id: z.string(), code: z.string(), name: z.string() })),
+  /** No booking (in any status) was ever made at this hotel — only then can it be deleted. */
+  deletable: z.boolean(),
   createdAt: z.iso.datetime(),
   updatedAt: z.iso.datetime(),
 });
-export type AdminHotel = z.infer<typeof adminHotelSchema>;
+export type AdminHotel =z.infer<typeof adminHotelSchema>;
 
 export const amenityScopeSchema = z.enum(["HOTEL", "ROOM"]);
 export type AmenityScope = z.infer<typeof amenityScopeSchema>;

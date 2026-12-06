@@ -125,6 +125,7 @@ Response สำเร็จ: `{ "data": ... }` · Error: `{ "error": { "code": "
 | PUT | `/api/admin/hotels/:hotelId/images` | เหมือนข้างบน — แทนรายการรูปทั้งชุด `{ images: [{ url, alt? }] }` (สูงสุด 20, ลำดับ = ลำดับใน array) |
 | PUT | `/api/admin/hotels/:hotelId/amenities` | เหมือนข้างบน — แทน amenity ทั้งชุด `{ amenityIds }` (เฉพาะ scope HOTEL) |
 | PATCH | `/api/admin/hotels/:hotelId/status` | `admin_sid` + ADMIN — `{ isActive }` ปิด/เปิดใช้งาน |
+| DELETE | `/api/admin/hotels/:hotelId` | `admin_sid` + ADMIN — `204`; ลบโรงแรมพร้อมประเภทห้อง ห้อง ช่วงราคา โปรโมชัน รูป และการมอบหมายพนักงาน; `409 CONFLICT` ถ้าเคยมีการจอง (ทุกสถานะ) — `deletable` ใน list/detail บอก UI |
 | GET | `/api/admin/amenities?scope=HOTEL|ROOM` | `admin_sid` — ตัวเลือก amenity |
 | GET | `/api/admin/hotels/:hotelId/room-types` | `admin_sid` + เข้าถึงโรงแรมได้ — room types ของโรงแรม (จำนวนห้อง/ห้องที่ active) |
 | POST | `/api/admin/hotels/:hotelId/room-types` | เหมือนข้างบน — 201; `{ name, description?, capacity, basePrice, images, amenityIds }` (amenity เฉพาะ scope ROOM) |

@@ -5,7 +5,7 @@ import {
   type CreateHotelInput,
   type HotelContentInput,
 } from "@booking/shared";
-import { request } from "@/lib/api";
+import { request, requestNoContent } from "@/lib/api";
 
 export function fetchAdminHotels(query: AdminHotelListQuery) {
   return request(adminHotelListSchema, { method: "GET", url: "/api/admin/hotels", params: query });
@@ -26,6 +26,11 @@ export function saveHotel(id: string, input: HotelContentInput) {
     url: `/api/admin/hotels/${encodeURIComponent(id)}`,
     data: input,
   });
+}
+
+/** ADMIN; 409 CONFLICT once the hotel has any booking. */
+export function deleteHotel(id: string) {
+  return requestNoContent({ method: "DELETE", url: `/api/admin/hotels/${encodeURIComponent(id)}` });
 }
 
 export function setHotelStatus(id: string, isActive: boolean) {

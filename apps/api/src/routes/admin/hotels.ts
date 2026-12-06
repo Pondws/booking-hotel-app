@@ -10,6 +10,7 @@ import {
   updateHotelSchema,
 } from "@booking/shared";
 import {
+  deleteHotel,
   getAdminHotel,
   listAdminHotels,
   replaceHotelAmenities,
@@ -41,6 +42,14 @@ adminHotelsRouter.post(
   requireRole("ADMIN"),
   validate({ body: createHotelSchema }),
   createHotel,
+);
+
+// ADMIN only, and only a hotel that never had a booking (409 otherwise)
+adminHotelsRouter.delete(
+  "/:hotelId",
+  requireRole("ADMIN"),
+  validate({ params: hotelIdParamsSchema }),
+  deleteHotel,
 );
 
 adminHotelsRouter.patch(

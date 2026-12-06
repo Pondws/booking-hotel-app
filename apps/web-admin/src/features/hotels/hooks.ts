@@ -8,7 +8,7 @@ import {
   type QueryClient,
 } from "@tanstack/react-query";
 import type { AdminHotel, AdminHotelListQuery, HotelContentInput } from "@booking/shared";
-import { createHotel, fetchAdminHotel, fetchAdminHotels, saveHotel, setHotelStatus } from "./api";
+import { createHotel, deleteHotel, fetchAdminHotel, fetchAdminHotels, saveHotel, setHotelStatus } from "./api";
 
 export const adminHotelKeys = {
   all: ["admin-hotels"] as const,
@@ -48,6 +48,15 @@ export function useSaveHotel(id: string) {
   return useMutation({
     mutationFn: (input: HotelContentInput) => saveHotel(id, input),
     onSuccess: (hotel) => storeHotel(queryClient, hotel),
+  });
+}
+
+/** Refreshes the lists (hotel list, hotel filters). The detail is left alone: the page that showed it is left. */
+export function useDeleteHotel() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => deleteHotel(id),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: adminHotelKeys.lists() }),
   });
 }
 

@@ -3,6 +3,7 @@
 import type { AdminHotel } from "@booking/shared";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@booking/ui/components/card";
 import { useMe } from "@/features/auth/hooks";
+import { DeleteHotelDialog } from "./delete-hotel-dialog";
 import { HotelStatusBadge } from "./hotel-list";
 import { HotelStatusDialog } from "./hotel-status-dialog";
 
@@ -21,7 +22,10 @@ export function HotelHeading({ hotel }: { hotel: AdminHotel }) {
   );
 }
 
-/** ADMIN only — Deactivate / Reactivate, at the bottom of the details tab (kept out of the form header). */
+/**
+ * ADMIN only — Deactivate / Reactivate, and Delete while the hotel never had a booking; at the bottom of the
+ * details tab (kept out of the form header).
+ */
 export function HotelStatusCard({ hotel }: { hotel: AdminHotel }) {
   const { data: me } = useMe();
   if (me?.role !== "ADMIN") return null;
@@ -35,8 +39,16 @@ export function HotelStatusCard({ hotel }: { hotel: AdminHotel }) {
             : "ปิดใช้งานอยู่ ลูกค้าค้นหาและจองโรงแรมนี้ไม่ได้"}
         </CardDescription>
       </CardHeader>
-      <CardContent>
-        <HotelStatusDialog hotel={hotel} />
+      <CardContent className="space-y-3">
+        <div className="flex flex-wrap gap-2">
+          <HotelStatusDialog hotel={hotel} />
+          {hotel.deletable && <DeleteHotelDialog hotel={hotel} />}
+        </div>
+        {!hotel.deletable && (
+          <p className="text-sm text-muted-foreground">
+            โรงแรมนี้มีการจองแล้ว จึงลบไม่ได้ ถ้าไม่ต้องการให้จองต่อ ให้ปิดใช้งานแทน
+          </p>
+        )}
       </CardContent>
     </Card>
   );

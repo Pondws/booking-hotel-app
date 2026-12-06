@@ -59,6 +59,19 @@ export function isExclusionViolation(err: unknown, constraint = "bookings_no_ove
 }
 
 /**
+ * True when `err` is a foreign key violation: Prisma's P2003, or (through PrismaPg) a known request error
+ * whose driver adapter cause has Postgres code 23503 — e.g. deleting a row an `onDelete: Restrict` row needs.
+ */
+export function isForeignKeyViolation(err: unknown): boolean {
+  if (!(err instanceof Prisma.PrismaClientKnownRequestError)) return false;
+  if (err.code === "P2003") return true;
+  const meta: unknown = err.meta;
+  const adapterError = isRecord(meta) ? meta.driverAdapterError : undefined;
+  const cause = isRecord(adapterError) ? adapterError.cause : undefined;
+  return isRecord(cause) && (cause.originalCode === "23503" || cause.kind === "ForeignKeyConstraintViolation");
+}
+
+/**
  * True when Postgres aborted the statement as a deadlock / serialization failure (Prisma P2034,
  * "Transaction failed due to a write conflict or a deadlock"). Two concurrent inserts that conflict on
  * an exclusion constraint can deadlock instead of raising 23P01; the aborted one can simply retry.
