@@ -43,7 +43,24 @@ type DataTableProps<T> = {
    * height-bounded (e.g. the page's `<main className="md:h-screen …">`).
    */
   fill?: boolean
+  /**
+   * Makes each row clickable (and focusable — Enter opens it), e.g. to open the row's edit page.
+   * Clicks on links, buttons and form controls inside the row keep their own behaviour.
+   */
+  onRowClick?: (row: T) => void
   className?: string
+}
+
+/** Clicks that start on (or inside) these keep their own behaviour instead of opening the row. */
+const INTERACTIVE = "a, button, input, select, textarea, label, [role=button], [role=checkbox], [role=combobox]"
+
+function isRowActivation(event: React.MouseEvent<HTMLTableRowElement>) {
+  const target = event.target as HTMLElement
+  // React events bubble through portals (dialogs opened from the row) — only count clicks inside the row
+  if (!event.currentTarget.contains(target)) return false
+  if (target.closest(INTERACTIVE)) return false
+  // Selecting text in a cell isn't a click
+  return !window.getSelection()?.toString()
 }
 
 /**
@@ -60,6 +77,7 @@ function DataTable<T>({
   pagination,
   emptyIcon,
   fill = false,
+  onRowClick,
   className,
 }: DataTableProps<T>) {
   const isEmpty = rows.length === 0
@@ -97,7 +115,20 @@ function DataTable<T>({
         </TableHeader>
         <TableBody>
           {rows.map((row) => (
-            <TableRow key={getRowKey(row)}>
+            <TableRow
+              key={getRowKey(row)}
+              {...(onRowClick && {
+                tabIndex: 0,
+                className:
+                  "cursor-pointer focus-visible:bg-muted/50 focus-visible:outline-none",
+                onClick: (event: React.MouseEvent<HTMLTableRowElement>) => {
+                  if (isRowActivation(event)) onRowClick(row)
+                },
+                onKeyDown: (event: React.KeyboardEvent<HTMLTableRowElement>) => {
+                  if (event.key === "Enter" && event.target === event.currentTarget) onRowClick(row)
+                },
+              })}
+            >
               {columns.map((column) => (
                 <TableCell key={column.id} className={column.className}>
                   {column.cell(row)}

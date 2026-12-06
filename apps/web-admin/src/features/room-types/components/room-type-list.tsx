@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Plus } from "lucide-react";
 import type { AdminRoomTypeSummary } from "@booking/shared";
 import { Button } from "@booking/ui/components/button";
@@ -43,6 +44,7 @@ function columns(hotelId: string, currency: string): DataTableColumn<AdminRoomTy
 
 /** Room types of one hotel, shown under the hotel form. */
 export function RoomTypeList({ hotelId, currency }: { hotelId: string; currency: string }) {
+  const router = useRouter();
   const { data, isPending, isError, refetch, isFetching } = useRoomTypes(hotelId);
   const { pageRows, paginationProps } = useClientPagination(data);
 
@@ -73,6 +75,7 @@ export function RoomTypeList({ hotelId, currency }: { hotelId: string; currency:
             columns={columns(hotelId, currency)}
             rows={pageRows}
             getRowKey={(rt) => rt.id}
+            onRowClick={(rt) => router.push(`/hotels/${hotelId}/room-types/${rt.id}`)}
             busy={isFetching}
             empty="ยังไม่มีประเภทห้อง เพิ่มอย่างน้อย 1 ประเภทเพื่อให้ลูกค้าจองโรงแรมนี้ได้"
             pagination={

@@ -99,6 +99,7 @@ export function StaffList() {
             columns={COLUMNS}
             rows={data.items}
             getRowKey={(s) => s.id}
+            onRowClick={(s) => router.push(`/staff/${s.id}`)}
             busy={isPlaceholderData}
             emptyIcon={query.q !== undefined ? <SearchX className="size-6" /> : undefined}
             empty={

@@ -16,6 +16,12 @@ const badgeVariants = cva(
         outline:
           "border-border text-foreground [a&]:hover:bg-accent [a&]:hover:text-accent-foreground",
         ghost: "[a&]:hover:bg-accent [a&]:hover:text-accent-foreground",
+        // Soft status colours: tinted background + coloured text (admin status columns)
+        success: "bg-success/15 text-success",
+        warning: "bg-warning/15 text-warning",
+        info: "bg-info/15 text-info",
+        danger: "bg-destructive/15 text-destructive",
+        neutral: "bg-muted text-muted-foreground",
         link: "text-primary underline-offset-4 [a&]:hover:underline",
       },
     },

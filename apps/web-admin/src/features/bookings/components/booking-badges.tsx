@@ -13,14 +13,23 @@ export const STAGE_LABELS: Record<BookingStage, string> = {
   NO_SHOW: "ไม่มาเข้าพัก",
 };
 
-const STAGE_VARIANTS: Record<BookingStage, "default" | "secondary" | "outline"> = {
-  PENDING: "outline",
-  CONFIRMED: "secondary",
-  CHECKED_IN: "default",
-  COMPLETED: "outline",
-  CANCELLED: "outline",
-  EXPIRED: "outline",
-  NO_SHOW: "outline",
+type StatusVariant = "success" | "warning" | "info" | "danger" | "neutral";
+
+const STAGE_VARIANTS: Record<BookingStage, StatusVariant> = {
+  PENDING: "warning",
+  CONFIRMED: "info",
+  CHECKED_IN: "success",
+  COMPLETED: "neutral",
+  CANCELLED: "danger",
+  EXPIRED: "neutral",
+  NO_SHOW: "danger",
+};
+
+const PAYMENT_VARIANTS: Record<PaymentStatus, StatusVariant> = {
+  PENDING: "warning",
+  SUCCEEDED: "success",
+  FAILED: "danger",
+  REFUNDED: "info",
 };
 
 /** "Checked in" isn't a DB status: it is CONFIRMED with `checkedInAt`. */
@@ -47,6 +56,6 @@ export function needsRefund(status: BookingStatus, payment: PaymentStatus | null
 
 export function PaymentStatusBadge({ status, bookingStatus }: { status: PaymentStatus | null; bookingStatus: BookingStatus }) {
   if (needsRefund(bookingStatus, status)) return <Badge variant="destructive">คืนเงินไม่สำเร็จ</Badge>;
-  if (status === null) return <Badge variant="outline">ยังไม่ชำระ</Badge>;
-  return <Badge variant={status === "SUCCEEDED" ? "secondary" : "outline"}>{PAYMENT_LABELS[status]}</Badge>;
+  if (status === null) return <Badge variant="neutral">ยังไม่ชำระ</Badge>;
+  return <Badge variant={PAYMENT_VARIANTS[status]}>{PAYMENT_LABELS[status]}</Badge>;
 }

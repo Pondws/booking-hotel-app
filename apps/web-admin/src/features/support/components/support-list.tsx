@@ -75,7 +75,7 @@ const COLUMNS: DataTableColumn<AdminSupportRequest>[] = [
     id: "status",
     header: "สถานะ",
     cell: (r) =>
-      r.status === "OPEN" ? <Badge variant="secondary">รอตอบกลับ</Badge> : <Badge variant="outline">ตอบแล้ว</Badge>,
+      r.status === "OPEN" ? <Badge variant="warning">รอตอบกลับ</Badge> : <Badge variant="success">ตอบแล้ว</Badge>,
   },
   {
     id: "actions",

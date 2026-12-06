@@ -64,7 +64,7 @@ export function StaffHotelsCard({ staff }: { staff: AdminStaff }) {
                     <Link href={`/hotels/${hotel.id}`} className="font-medium hover:underline">
                       {hotel.name}
                     </Link>
-                    {!hotel.isActive && <Badge variant="outline">ปิดใช้งาน</Badge>}
+                    {!hotel.isActive && <Badge variant="neutral">ปิดใช้งาน</Badge>}
                   </div>
                   <p className="text-sm text-muted-foreground">{hotel.city}</p>
                 </div>
@@ -142,7 +142,7 @@ function HotelPicker({ staff, onDone }: { staff: AdminStaff; onDone: () => void 
                     <span className="font-medium">{hotel.name}</span>{" "}
                     <span className="text-sm text-muted-foreground">{hotel.city}</span>
                     {!hotel.isActive && (
-                      <Badge variant="outline" className="ml-2">
+                      <Badge variant="neutral" className="ml-2">
                         ปิดใช้งาน
                       </Badge>
                     )}

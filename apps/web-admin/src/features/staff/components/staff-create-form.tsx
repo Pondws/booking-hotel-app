@@ -14,7 +14,7 @@ import { useCreateStaff } from "../hooks";
 
 const FIELDS = ["name", "email", "password", "phone"] as const;
 
-/** Creates a STAFF account, then opens its page to assign hotels. */
+/** Creates a STAFF account, then returns to the list (open the row to assign hotels). */
 export function StaffCreateForm() {
   const router = useRouter();
   const create = useCreateStaff();
@@ -23,7 +23,7 @@ export function StaffCreateForm() {
     handleSubmit,
     setError,
     reset,
-    formState: { errors, isDirty },
+    formState: { errors, isDirty, isSubmitting },
   } = useForm<CreateStaffInput, unknown, CreateStaffData>({
     resolver: thaiResolver(zodResolver(createStaffSchema)),
     defaultValues: { name: "", email: "", password: "", phone: "" },
@@ -37,7 +37,7 @@ export function StaffCreateForm() {
       onSubmit={handleSubmit((data) => {
         create.reset();
         create.mutate(data, {
-          onSuccess: (staff) => router.push(`/staff/${staff.id}`),
+          onSuccess: () => router.push("/staff"),
           onError: (err) => applyServerFieldErrors(err, setError, FIELDS),
         });
       })}
@@ -48,7 +48,7 @@ export function StaffCreateForm() {
         isCreate
         createLabel="สร้างบัญชีพนักงาน"
         isDirty={isDirty}
-        isPending={create.isPending}
+        isPending={isSubmitting || create.isPending}
         isSuccess={create.isSuccess}
         error={create.error}
         hasFieldError={hasFieldError}

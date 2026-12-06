@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { AdminAmenity, AmenityScope } from "@booking/shared";
 import { Badge } from "@booking/ui/components/badge";
@@ -42,7 +43,7 @@ const COLUMNS: DataTableColumn<AdminAmenity>[] = [
   {
     id: "scope",
     header: "ใช้กับ",
-    cell: (a) => <Badge variant={a.scope === "HOTEL" ? "secondary" : "outline"}>{SCOPE_LABEL[a.scope]}</Badge>,
+    cell: (a) => <Badge variant={a.scope === "HOTEL" ? "info" : "neutral"}>{SCOPE_LABEL[a.scope]}</Badge>,
   },
   { id: "usage", header: "ใช้งานอยู่", className: "text-muted-foreground", cell: usageText },
   {
@@ -61,6 +62,7 @@ const COLUMNS: DataTableColumn<AdminAmenity>[] = [
 
 /** ADMIN — the amenity catalog the hotel / room type forms pick from. Each one opens its own page. */
 export function AmenityCatalog() {
+  const router = useRouter();
   const [scope, setScope] = useState<ScopeFilter>("all");
   const { data, isPending, isError, error, refetch, isFetching } = useAmenities(
     scope === "all" ? undefined : scope,
@@ -99,6 +101,7 @@ export function AmenityCatalog() {
           columns={COLUMNS}
           rows={pageRows}
           getRowKey={(a) => a.id}
+          onRowClick={(a) => router.push(`/amenities/${a.id}`)}
           busy={isFetching}
           empty={
             scope === "all" ? "ยังไม่มีสิ่งอำนวยความสะดวกในระบบ" : `ยังไม่มีสิ่งอำนวยความสะดวกของ${SCOPE_LABEL[scope]}`

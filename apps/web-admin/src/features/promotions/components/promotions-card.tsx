@@ -38,10 +38,10 @@ function conditions(p: AdminPromotion): string {
 }
 
 function PromotionStatus({ p, today }: { p: AdminPromotion; today: string }) {
-  if (!p.isActive) return <Badge variant="outline">ปิดใช้งาน</Badge>;
-  if (p.validUntil !== null && p.validUntil < today) return <Badge variant="outline">หมดเขตแล้ว</Badge>;
-  if (p.validFrom !== null && p.validFrom > today) return <Badge variant="secondary">ยังไม่เริ่ม</Badge>;
-  return <Badge>ใช้งานอยู่</Badge>;
+  if (!p.isActive) return <Badge variant="neutral">ปิดใช้งาน</Badge>;
+  if (p.validUntil !== null && p.validUntil < today) return <Badge variant="danger">หมดเขตแล้ว</Badge>;
+  if (p.validFrom !== null && p.validFrom > today) return <Badge variant="info">ยังไม่เริ่ม</Badge>;
+  return <Badge variant="success">ใช้งานอยู่</Badge>;
 }
 
 /** A hotel's deals (11.5). The best eligible one comes off each new quote; deals never stack. */
@@ -148,6 +148,7 @@ export function PromotionsCard({ hotelId }: { hotelId: string }) {
             columns={columns}
             rows={pageRows}
             getRowKey={(p) => p.id}
+            onRowClick={(promotion) => setEditor({ mode: "edit", promotion })}
             busy={isFetching}
             empty="ยังไม่มีโปรโมชัน ลูกค้าจ่ายราคาปกติ"
             pagination={<Pagination {...paginationProps} label="หน้ารายการโปรโมชัน" />}

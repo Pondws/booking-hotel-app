@@ -82,6 +82,7 @@ export function RatesCard({ roomType }: { roomType: AdminRoomType }) {
             columns={columns(roomType, currency, (period) => setEditor({ mode: "edit", period }))}
             rows={pageRows}
             getRowKey={(p) => p.id}
+            onRowClick={(period) => setEditor({ mode: "edit", period })}
             busy={isFetching}
             empty="ยังไม่มีช่วงราคา ทุกคืนใช้ราคาพื้นฐาน"
             pagination={
@@ -98,9 +99,9 @@ export function RatesCard({ roomType }: { roomType: AdminRoomType }) {
 }
 
 function PeriodStatus({ period, today }: { period: AdminRatePeriod; today: string }) {
-  if (period.endDate <= today) return <Badge variant="outline">สิ้นสุดแล้ว</Badge>;
-  if (period.startDate <= today) return <Badge variant="secondary">กำลังใช้</Badge>;
-  return null;
+  if (period.endDate <= today) return <Badge variant="neutral">สิ้นสุดแล้ว</Badge>;
+  if (period.startDate <= today) return <Badge variant="success">กำลังใช้</Badge>;
+  return <Badge variant="info">ยังไม่เริ่ม</Badge>;
 }
 
 function columns(

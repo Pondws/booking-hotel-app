@@ -201,6 +201,7 @@ export function BookingList() {
             columns={COLUMNS}
             rows={data.items}
             getRowKey={(b) => b.code}
+            onRowClick={(b) => router.push(`/bookings/${b.code}`)}
             busy={isPlaceholderData}
             emptyIcon={hasFilters ? <SearchX className="size-6" /> : undefined}
             empty={

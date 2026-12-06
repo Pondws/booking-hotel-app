@@ -13,10 +13,13 @@ type FormHeaderProps = {
   /** Shown at the bottom of the header (e.g. `DetailTabsList`), so it stays visible while scrolling. */
   tabs?: ReactNode;
   backHref: string;
-  /** Create mode: no Discard / "Saved", submit is always enabled. */
+  /** Extra page actions before Back (e.g. a Delete dialog trigger). */
+  actions?: ReactNode;
+  /** Create mode: no Discard / "Saved", submit is enabled until it succeeds. */
   isCreate: boolean;
   createLabel: string;
   isDirty: boolean;
+  /** Validating or saving (pass `formState.isSubmitting || mutation.isPending`). */
   isPending: boolean;
   isSuccess: boolean;
   /** The mutation error, if any. */
@@ -35,6 +38,7 @@ export function FormHeader({
   formId,
   tabs,
   backHref,
+  actions,
   isCreate,
   createLabel,
   isDirty,
@@ -49,10 +53,12 @@ export function FormHeader({
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">{heading}</div>
         <div className="flex flex-wrap items-center gap-2">
+          {actions}
           <Button asChild variant="outline">
             <Link href={backHref}>กลับ</Link>
           </Button>
-          <Button type="submit" form={formId} disabled={(!isCreate && !isDirty) || isPending}>
+          {/* Stays disabled after success: the form navigates to the list, and a second click would save twice */}
+          <Button type="submit" form={formId} disabled={(!isCreate && !isDirty) || isPending || isSuccess}>
             {isCreate
               ? isPending
                 ? "กำลังสร้าง…"
@@ -80,7 +86,7 @@ export function FormHeader({
               </Button>
             </>
           ) : isSuccess ? (
-            <span>บันทึกแล้ว</span>
+            <span>บันทึกแล้ว กำลังกลับไปที่รายการ…</span>
           ) : null}
         </div>
       )}

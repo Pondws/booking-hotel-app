@@ -52,11 +52,9 @@ export function StaffAccessCard({ staff }: { staff: AdminStaff }) {
 
 export function StaffStatusBadge({ isActive }: { isActive: boolean }) {
   return isActive ? (
-    <Badge variant="secondary">ใช้งานอยู่</Badge>
+    <Badge variant="success">ใช้งานอยู่</Badge>
   ) : (
-    <Badge variant="outline" className="text-muted-foreground">
-      ปิดบัญชีแล้ว
-    </Badge>
+    <Badge variant="danger">ปิดบัญชีแล้ว</Badge>
   );
 }
 

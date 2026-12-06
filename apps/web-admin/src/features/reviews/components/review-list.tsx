@@ -75,7 +75,7 @@ const COLUMNS: DataTableColumn<AdminReview>[] = [
     id: "status",
     header: "สถานะ",
     cell: (r) =>
-      r.isHidden ? <Badge variant="outline">ซ่อนแล้ว</Badge> : <Badge variant="secondary">แสดงอยู่</Badge>,
+      r.isHidden ? <Badge variant="neutral">ซ่อนแล้ว</Badge> : <Badge variant="success">แสดงอยู่</Badge>,
   },
   { id: "actions", header: <span className="sr-only">การทำงาน</span>, cell: (r) => <ReviewVisibilityDialog review={r} /> },
 ];
