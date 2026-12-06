@@ -13,7 +13,8 @@ import { Pagination } from "@/components/pagination";
 import { formErrorMessage } from "@/lib/form-errors";
 import { useClientPagination } from "@/lib/use-client-pagination";
 import { useAmenities } from "../hooks";
-import { usageText } from "./delete-amenity-dialog";
+import { ROW_ACTIONS_COLUMN, RowActions } from "@/components/row-actions";
+import { DeleteAmenityDialog, usageText } from "./delete-amenity-dialog";
 import { SCOPE_LABEL } from "./scope-label";
 
 type ScopeFilter = AmenityScope | "all";
@@ -43,22 +44,26 @@ const COLUMNS: DataTableColumn<AdminAmenity>[] = [
   {
     id: "scope",
     header: "ใช้กับ",
-    cell: (a) => <Badge variant={a.scope === "HOTEL" ? "info" : "neutral"}>{SCOPE_LABEL[a.scope]}</Badge>,
+    cell: (a) => <Badge variant={a.scope === "HOTEL" ? "info" : "violet"}>{SCOPE_LABEL[a.scope]}</Badge>,
   },
   { id: "usage", header: "ใช้งานอยู่", className: "text-muted-foreground", cell: usageText },
-  {
-    id: "actions",
-    header: <span className="sr-only">การดำเนินการ</span>,
-    className: "text-right",
-    cell: (a) => (
-      <Button asChild size="sm" variant="ghost">
-        <Link href={`/amenities/${a.id}`} aria-label={`แก้ไข ${a.name}`}>
-          แก้ไข
-        </Link>
-      </Button>
-    ),
-  },
+  { ...ROW_ACTIONS_COLUMN, cell: (a) => <AmenityRowActions amenity={a} /> },
 ];
+
+function AmenityRowActions({ amenity }: { amenity: AdminAmenity }) {
+  const router = useRouter();
+  const [deleting, setDeleting] = useState(false);
+  return (
+    <>
+      <RowActions
+        label={amenity.name}
+        onEdit={() => router.push(`/amenities/${amenity.id}`)}
+        onDelete={() => setDeleting(true)}
+      />
+      <DeleteAmenityDialog amenity={amenity} open={deleting} onOpenChange={setDeleting} />
+    </>
+  );
+}
 
 /** ADMIN — the amenity catalog the hotel / room type forms pick from. Each one opens its own page. */
 export function AmenityCatalog() {

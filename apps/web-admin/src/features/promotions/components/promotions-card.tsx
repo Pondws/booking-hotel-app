@@ -12,13 +12,13 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-  AlertDialogTrigger,
 } from "@booking/ui/components/alert-dialog";
 import { Badge } from "@booking/ui/components/badge";
 import { Button } from "@booking/ui/components/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@booking/ui/components/card";
 import { DataTable, DataTableSkeleton, type DataTableColumn } from "@booking/ui/components/data-table";
 import { Pagination } from "@/components/pagination";
+import { ROW_ACTIONS_COLUMN, RowActions } from "@/components/row-actions";
 import { formatDate } from "@/features/room-types/format";
 import { formErrorMessage } from "@/lib/form-errors";
 import { useClientPagination } from "@/lib/use-client-pagination";
@@ -38,8 +38,8 @@ function conditions(p: AdminPromotion): string {
 }
 
 function PromotionStatus({ p, today }: { p: AdminPromotion; today: string }) {
-  if (!p.isActive) return <Badge variant="neutral">ปิดใช้งาน</Badge>;
-  if (p.validUntil !== null && p.validUntil < today) return <Badge variant="danger">หมดเขตแล้ว</Badge>;
+  if (!p.isActive) return <Badge variant="danger">ปิดใช้งาน</Badge>;
+  if (p.validUntil !== null && p.validUntil < today) return <Badge variant="orange">หมดเขตแล้ว</Badge>;
   if (p.validFrom !== null && p.validFrom > today) return <Badge variant="info">ยังไม่เริ่ม</Badge>;
   return <Badge variant="success">ใช้งานอยู่</Badge>;
 }
@@ -88,22 +88,13 @@ export function PromotionsCard({ hotelId }: { hotelId: string }) {
       ),
     },
     {
-      id: "actions",
-      header: <span className="sr-only">การดำเนินการ</span>,
-      className: "text-right",
+      ...ROW_ACTIONS_COLUMN,
       cell: (p) => (
-        <div className="flex justify-end gap-2">
-          <Button
-            type="button"
-            size="sm"
-            variant="ghost"
-            aria-label={`แก้ไข ${p.name}`}
-            onClick={() => setEditor({ mode: "edit", promotion: p })}
-          >
-            แก้ไข
-          </Button>
-          <DeletePromotionDialog hotelId={hotelId} promotion={p} />
-        </div>
+        <PromotionRowActions
+          hotelId={hotelId}
+          promotion={p}
+          onEdit={() => setEditor({ mode: "edit", promotion: p })}
+        />
       ),
     },
   ];
@@ -159,9 +150,37 @@ export function PromotionsCard({ hotelId }: { hotelId: string }) {
   );
 }
 
-function DeletePromotionDialog({ hotelId, promotion }: { hotelId: string; promotion: AdminPromotion }) {
-  const [open, setOpen] = useState(false);
+function PromotionRowActions({
+  hotelId,
+  promotion,
+  onEdit,
+}: {
+  hotelId: string;
+  promotion: AdminPromotion;
+  onEdit: () => void;
+}) {
+  const [deleting, setDeleting] = useState(false);
+  return (
+    <>
+      <RowActions label={promotion.name} onEdit={onEdit} onDelete={() => setDeleting(true)} />
+      <DeletePromotionDialog hotelId={hotelId} promotion={promotion} open={deleting} onOpenChange={setDeleting} />
+    </>
+  );
+}
+
+function DeletePromotionDialog({
+  hotelId,
+  promotion,
+  open,
+  onOpenChange,
+}: {
+  hotelId: string;
+  promotion: AdminPromotion;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}) {
   const mutation = useDeletePromotion(hotelId);
+  const setOpen = onOpenChange;
   return (
     <AlertDialog
       open={open}
@@ -171,11 +190,6 @@ function DeletePromotionDialog({ hotelId, promotion }: { hotelId: string; promot
         setOpen(next);
       }}
     >
-      <AlertDialogTrigger asChild>
-        <Button type="button" size="sm" variant="ghost" className="text-destructive" aria-label={`ลบ ${promotion.name}`}>
-          ลบ
-        </Button>
-      </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>ลบ {promotion.name}?</AlertDialogTitle>

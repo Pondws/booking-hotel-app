@@ -16,6 +16,7 @@ import { AmenitiesSection } from "@/features/amenities/components/amenities-fiel
 import { ImagesSection } from "@/features/uploads/components/images-field";
 import { applyServerFieldErrors } from "@/lib/form-errors";
 import { thaiResolver } from "@/lib/messages-th";
+import { useResetOnLeave } from "@/lib/use-reset-on-leave";
 import { useCreateHotel, useSaveHotel } from "../hooks";
 
 type FormInput = z.input<typeof hotelContentInputSchema>;
@@ -87,6 +88,11 @@ export function HotelForm({ hotel, heading, tabs, children }: HotelFormProps) {
     formState: { errors, isDirty, isSubmitting },
   } = form;
   const hasFieldError = FIELDS.some((f) => errors[f]?.type === "server");
+  // Coming back later (the page stays mounted) shows a fresh form, not the last values / "saved"
+  useResetOnLeave(() => {
+    reset();
+    mutation.reset();
+  });
 
   const onSubmit = handleSubmit((values) => {
     mutation.reset();

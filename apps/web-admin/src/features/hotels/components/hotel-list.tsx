@@ -34,7 +34,7 @@ const dateFormat = new Intl.DateTimeFormat("th-TH", {
 });
 
 export function HotelStatusBadge({ isActive }: { isActive: boolean }) {
-  return <Badge variant={isActive ? "success" : "neutral"}>{isActive ? "เปิดใช้งาน" : "ปิดใช้งาน"}</Badge>;
+  return <Badge variant={isActive ? "success" : "danger"}>{isActive ? "เปิดใช้งาน" : "ปิดใช้งาน"}</Badge>;
 }
 
 const COLUMNS: DataTableColumn<AdminHotelSummary>[] = [

@@ -10,6 +10,7 @@ import { Field } from "@/components/form-field";
 import { FormHeader } from "@/components/form-header";
 import { applyServerFieldErrors } from "@/lib/form-errors";
 import { thaiResolver } from "@/lib/messages-th";
+import { useResetOnLeave } from "@/lib/use-reset-on-leave";
 import { useCreateStaff } from "../hooks";
 
 const FIELDS = ["name", "email", "password", "phone"] as const;
@@ -29,6 +30,11 @@ export function StaffCreateForm() {
     defaultValues: { name: "", email: "", password: "", phone: "" },
   });
   const hasFieldError = FIELDS.some((f) => errors[f]?.type === "server");
+  // Coming back later (the page stays mounted) shows an empty form, not the last account
+  useResetOnLeave(() => {
+    reset();
+    create.reset();
+  });
 
   return (
     <form

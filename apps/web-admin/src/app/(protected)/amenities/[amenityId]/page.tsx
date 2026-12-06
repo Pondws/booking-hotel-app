@@ -77,7 +77,7 @@ function Amenity() {
             </Link>
             <div className="flex flex-wrap items-center gap-2">
               <h1 className="text-2xl font-semibold tracking-tight">{amenity.name}</h1>
-              <Badge variant={amenity.scope === "HOTEL" ? "info" : "neutral"}>{SCOPE_LABEL[amenity.scope]}</Badge>
+              <Badge variant={amenity.scope === "HOTEL" ? "info" : "violet"}>{SCOPE_LABEL[amenity.scope]}</Badge>
             </div>
             <p className="text-sm text-muted-foreground">
               <code className="font-mono">{amenity.code}</code> · ใช้งานอยู่: {usageText(amenity)}

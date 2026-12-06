@@ -18,6 +18,7 @@ import { Field } from "@/components/form-field";
 import { FormHeader } from "@/components/form-header";
 import { applyServerFieldErrors } from "@/lib/form-errors";
 import { thaiResolver } from "@/lib/messages-th";
+import { useResetOnLeave } from "@/lib/use-reset-on-leave";
 import { useUpdateStaff } from "../hooks";
 
 const FIELDS = ["name", "phone"] as const;
@@ -49,6 +50,11 @@ export function StaffProfileForm({ staff, heading, tabs, children }: StaffProfil
     defaultValues: toValues(staff),
   });
   const hasFieldError = FIELDS.some((f) => errors[f]?.type === "server");
+  // Coming back later (the page stays mounted) shows a fresh form, not the last edits / "saved"
+  useResetOnLeave(() => {
+    reset();
+    update.reset();
+  });
 
   return (
     <>

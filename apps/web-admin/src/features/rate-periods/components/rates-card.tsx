@@ -12,7 +12,6 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-  AlertDialogTrigger,
 } from "@booking/ui/components/alert-dialog";
 import { Badge } from "@booking/ui/components/badge";
 import { Button } from "@booking/ui/components/button";
@@ -20,6 +19,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@booking/ui/components
 import { DataTable, DataTableSkeleton, type DataTableColumn } from "@booking/ui/components/data-table";
 import { formatDateRange, formatMoney } from "@/features/room-types/format";
 import { Pagination } from "@/components/pagination";
+import { ROW_ACTIONS_COLUMN, RowActions } from "@/components/row-actions";
 import { formErrorMessage } from "@/lib/form-errors";
 import { useClientPagination } from "@/lib/use-client-pagination";
 import { useDeleteRatePeriod, useRatePeriods } from "../hooks";
@@ -99,7 +99,7 @@ export function RatesCard({ roomType }: { roomType: AdminRoomType }) {
 }
 
 function PeriodStatus({ period, today }: { period: AdminRatePeriod; today: string }) {
-  if (period.endDate <= today) return <Badge variant="neutral">สิ้นสุดแล้ว</Badge>;
+  if (period.endDate <= today) return <Badge variant="orange">สิ้นสุดแล้ว</Badge>;
   if (period.startDate <= today) return <Badge variant="success">กำลังใช้</Badge>;
   return <Badge variant="info">ยังไม่เริ่ม</Badge>;
 }
@@ -137,29 +137,45 @@ function columns(
       cell: (p) => formatMoney(p.price, currency),
     },
     {
-      id: "actions",
-      header: <span className="sr-only">การดำเนินการ</span>,
-      className: "text-right",
-      cell: (p) => (
-        <div className="flex justify-end gap-2">
-          <Button
-            type="button"
-            size="sm"
-            variant="ghost"
-            aria-label={`แก้ไข ${p.name ?? formatDateRange(p.startDate, p.endDate)}`}
-            onClick={() => onEdit(p)}
-          >
-            แก้ไข
-          </Button>
-          <DeletePeriodDialog roomType={roomType} period={p} />
-        </div>
-      ),
+      ...ROW_ACTIONS_COLUMN,
+      cell: (p) => <PeriodRowActions roomType={roomType} period={p} onEdit={() => onEdit(p)} />,
     },
   ];
 }
 
-function DeletePeriodDialog({ roomType, period }: { roomType: AdminRoomType; period: AdminRatePeriod }) {
-  const [open, setOpen] = useState(false);
+function PeriodRowActions({
+  roomType,
+  period,
+  onEdit,
+}: {
+  roomType: AdminRoomType;
+  period: AdminRatePeriod;
+  onEdit: () => void;
+}) {
+  const [deleting, setDeleting] = useState(false);
+  return (
+    <>
+      <RowActions
+        label={period.name ?? formatDateRange(period.startDate, period.endDate)}
+        onEdit={onEdit}
+        onDelete={() => setDeleting(true)}
+      />
+      <DeletePeriodDialog roomType={roomType} period={period} open={deleting} onOpenChange={setDeleting} />
+    </>
+  );
+}
+
+function DeletePeriodDialog({
+  roomType,
+  period,
+  open,
+  onOpenChange: setOpen,
+}: {
+  roomType: AdminRoomType;
+  period: AdminRatePeriod;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}) {
   const mutation = useDeleteRatePeriod(roomType.hotel.id, roomType.id);
   const dates = formatDateRange(period.startDate, period.endDate);
   const title = period.name ?? dates;
@@ -172,11 +188,6 @@ function DeletePeriodDialog({ roomType, period }: { roomType: AdminRoomType; per
         setOpen(next);
       }}
     >
-      <AlertDialogTrigger asChild>
-        <Button type="button" size="sm" variant="ghost" className="text-destructive" aria-label={`ลบ ${title}`}>
-          ลบ
-        </Button>
-      </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>ลบ {title}?</AlertDialogTitle>

@@ -21,6 +21,8 @@ const badgeVariants = cva(
         warning: "bg-warning/15 text-warning",
         info: "bg-info/15 text-info",
         danger: "bg-destructive/15 text-destructive",
+        violet: "bg-violet/15 text-violet",
+        orange: "bg-orange/15 text-orange",
         neutral: "bg-muted text-muted-foreground",
         link: "text-primary underline-offset-4 [a&]:hover:underline",
       },

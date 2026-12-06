@@ -18,6 +18,7 @@ import { Field } from "@/components/form-field";
 import { FormHeader } from "@/components/form-header";
 import { applyServerFieldErrors } from "@/lib/form-errors";
 import { thaiResolver } from "@/lib/messages-th";
+import { useResetOnLeave } from "@/lib/use-reset-on-leave";
 import { useCreateAmenity, useUpdateAmenity } from "../hooks";
 import { SCOPE_LABEL } from "./scope-label";
 
@@ -61,6 +62,11 @@ export function AmenityForm({ amenity, heading, actions, tabs }: AmenityFormProp
     defaultValues: amenity ? toValues(amenity) : { code: "", name: "", scope: "HOTEL" },
   });
   const hasFieldError = FIELDS.some((f) => errors[f]?.type === "server");
+  // Coming back later (the page stays mounted) shows a fresh form, not the last values / "saved"
+  useResetOnLeave(() => {
+    reset();
+    mutation.reset();
+  });
 
   const onSubmit = handleSubmit((data) => {
     mutation.reset();

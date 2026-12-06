@@ -13,15 +13,15 @@ export const STAGE_LABELS: Record<BookingStage, string> = {
   NO_SHOW: "ไม่มาเข้าพัก",
 };
 
-type StatusVariant = "success" | "warning" | "info" | "danger" | "neutral";
+type StatusVariant = "success" | "warning" | "info" | "danger" | "violet" | "orange";
 
 const STAGE_VARIANTS: Record<BookingStage, StatusVariant> = {
   PENDING: "warning",
   CONFIRMED: "info",
   CHECKED_IN: "success",
-  COMPLETED: "neutral",
+  COMPLETED: "violet",
   CANCELLED: "danger",
-  EXPIRED: "neutral",
+  EXPIRED: "orange",
   NO_SHOW: "danger",
 };
 
@@ -56,6 +56,6 @@ export function needsRefund(status: BookingStatus, payment: PaymentStatus | null
 
 export function PaymentStatusBadge({ status, bookingStatus }: { status: PaymentStatus | null; bookingStatus: BookingStatus }) {
   if (needsRefund(bookingStatus, status)) return <Badge variant="destructive">คืนเงินไม่สำเร็จ</Badge>;
-  if (status === null) return <Badge variant="neutral">ยังไม่ชำระ</Badge>;
+  if (status === null) return <Badge variant="orange">ยังไม่ชำระ</Badge>;
   return <Badge variant={PAYMENT_VARIANTS[status]}>{PAYMENT_LABELS[status]}</Badge>;
 }

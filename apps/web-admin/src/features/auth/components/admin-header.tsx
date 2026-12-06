@@ -26,7 +26,7 @@ export function AdminUserBlock({ onNavigate }: { onNavigate?: () => void }) {
         >
           {user.name}
         </Link>
-        <Badge variant="secondary">{ROLE_LABELS[user.role]}</Badge>
+        <Badge variant={user.role === "ADMIN" ? "violet" : "info"}>{ROLE_LABELS[user.role]}</Badge>
       </div>
       <Button
         variant="outline"
