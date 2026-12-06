@@ -1,21 +1,23 @@
 "use client";
 
-import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useTranslations } from "next-intl";
 import { resetPasswordFormSchema, type ResetPasswordFormInput, type ResetPasswordInput } from "@booking/shared";
 import { Button, buttonVariants } from "@booking/ui/components/button";
 import { Input } from "@booking/ui/components/input";
 import { Label } from "@booking/ui/components/label";
-import { applyServerFieldErrors, formErrorMessage } from "@/lib/form-errors";
-import { thaiResolver } from "@/lib/messages-th";
+import { Link } from "@/i18n/navigation";
+import { useFormErrors } from "@/lib/form-errors";
 import { useResetPassword } from "../hooks";
 
 type FormOutput = ResetPasswordInput & { confirmPassword: string };
 
 /** `/reset-password?token=…` from the emailed link. Every device is signed out on success. */
 export function ResetPasswordForm() {
+  const t = useTranslations("auth.reset");
+  const formErrors = useFormErrors();
   const token = useSearchParams().get("token") ?? "";
   const reset = useResetPassword();
   const {
@@ -24,7 +26,7 @@ export function ResetPasswordForm() {
     setError,
     formState: { errors },
   } = useForm<ResetPasswordFormInput, unknown, FormOutput>({
-    resolver: thaiResolver(zodResolver(resetPasswordFormSchema)),
+    resolver: formErrors.resolver(zodResolver(resetPasswordFormSchema)),
     defaultValues: { token, password: "", confirmPassword: "" },
   });
 
@@ -33,31 +35,32 @@ export function ResetPasswordForm() {
   if (reset.isSuccess) {
     return (
       <div role="status" className="space-y-4">
-        <p className="text-sm">ตั้งรหัสผ่านใหม่แล้ว เราออกจากระบบให้ในทุกอุปกรณ์ เข้าสู่ระบบอีกครั้งด้วยรหัสผ่านใหม่</p>
+        <p className="text-sm">{t("done")}</p>
         <Link href="/login" className={buttonVariants({ className: "w-full" })}>
-          เข้าสู่ระบบ
+          {t("login")}
         </Link>
       </div>
     );
   }
 
   const tokenError = errors.token?.message;
-  const formError = reset.isError && !errors.password && !errors.confirmPassword ? formErrorMessage(reset.error) : null;
+  const formError =
+    reset.isError && !errors.password && !errors.confirmPassword ? formErrors.message(reset.error) : null;
 
   return (
     <form
       noValidate
       className="space-y-4"
-      onSubmit={handleSubmit(({ token: t, password }) =>
+      onSubmit={handleSubmit(({ token: value, password }) =>
         reset.mutate(
-          { token: t, password },
-          { onError: (error) => applyServerFieldErrors(error, setError, ["password"]) },
+          { token: value, password },
+          { onError: (error) => formErrors.applyFieldErrors(error, setError, ["password"]) },
         ),
       )}
     >
       <input type="hidden" {...register("token")} />
       <div className="space-y-2">
-        <Label htmlFor="password">รหัสผ่านใหม่</Label>
+        <Label htmlFor="password">{t("newPassword")}</Label>
         <Input
           id="password"
           type="password"
@@ -68,7 +71,7 @@ export function ResetPasswordForm() {
         {errors.password && <p className="text-sm text-destructive">{errors.password.message}</p>}
       </div>
       <div className="space-y-2">
-        <Label htmlFor="confirmPassword">ยืนยันรหัสผ่านใหม่</Label>
+        <Label htmlFor="confirmPassword">{t("confirmPassword")}</Label>
         <Input
           id="confirmPassword"
           type="password"
@@ -82,23 +85,24 @@ export function ResetPasswordForm() {
         <div role="alert" className="space-y-1 text-sm text-destructive">
           <p>{tokenError ?? formError}</p>
           <Link href="/forgot-password" className="underline underline-offset-4">
-            ขอลิงก์ใหม่
+            {t("newLink")}
           </Link>
         </div>
       )}
       <Button type="submit" className="w-full" disabled={reset.isPending}>
-        {reset.isPending ? "กำลังบันทึก…" : "ตั้งรหัสผ่านใหม่"}
+        {reset.isPending ? t("submitting") : t("submit")}
       </Button>
     </form>
   );
 }
 
 function InvalidLink() {
+  const t = useTranslations("auth.reset");
   return (
     <div role="alert" className="space-y-4">
-      <p className="text-sm">ลิงก์ไม่สมบูรณ์ เปิดลิงก์จากอีเมลอีกครั้ง หรือขอลิงก์ใหม่</p>
+      <p className="text-sm">{t("invalid")}</p>
       <Link href="/forgot-password" className={buttonVariants({ variant: "outline", className: "w-full" })}>
-        ขอลิงก์ใหม่
+        {t("newLink")}
       </Link>
     </div>
   );

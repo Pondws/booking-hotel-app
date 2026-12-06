@@ -1,3 +1,4 @@
+import type { Locale } from "next-intl";
 import {
   HOLD_MINUTES,
   MAX_ACTIVE_HOLDS,
@@ -11,8 +12,11 @@ export type FaqItem = { q: string; a: string };
 /** `id` is a link target (`/help#cancellation`) — the footer links to some of them, so keep them stable. */
 export type FaqSection = { id: string; title: string; items: FaqItem[] };
 
-/** Help-center content. Numbers come from `@booking/shared` so the answers follow the real rules. */
-export const FAQ: FaqSection[] = [
+/**
+ * Help-center content, one version per locale (same section ids and order in both). Numbers come from
+ * `@booking/shared` so the answers follow the real rules.
+ */
+const FAQ_TH: FaqSection[] = [
   {
     id: "booking",
     title: "การจอง",
@@ -114,6 +118,113 @@ export const FAQ: FaqSection[] = [
     ],
   },
 ];
+
+const FAQ_EN: FaqSection[] = [
+  {
+    id: "booking",
+    title: "Booking",
+    items: [
+      {
+        q: "How do I book a room?",
+        a: "Search a city and dates, pick a hotel and room type, then book. Enter the guest details and pay by card — the booking is confirmed as soon as the payment goes through.",
+      },
+      {
+        q: "What's the longest stay I can book?",
+        a: `Up to ${MAX_NIGHTS} nights per booking. For a longer stay, split it into several bookings.`,
+      },
+      {
+        q: "Why can't I make another booking?",
+        a: `You can have at most ${MAX_ACTIVE_HOLDS} bookings awaiting payment at once. Pay for or cancel one first, then book again.`,
+      },
+      {
+        q: "Where can I see my bookings?",
+        a: "Go to My account → My bookings to see the status, price and stay details of every booking.",
+      },
+    ],
+  },
+  {
+    id: "payment",
+    title: "Payments",
+    items: [
+      {
+        q: "How long do I have to pay?",
+        a: `When you book, the room is held for ${HOLD_MINUTES} minutes while you pay by credit or debit card through Stripe. If you don't pay in time, the room is released.`,
+      },
+      {
+        q: "Which payment methods are accepted?",
+        a: "Credit and debit cards only. Prices are in Thai baht (THB), including taxes and fees.",
+      },
+      {
+        q: "I've paid but the status hasn't changed",
+        a: "We're waiting for confirmation from the payment provider, which usually takes a few seconds. If it's been more than 10 minutes, contact the team from the booking page.",
+      },
+    ],
+  },
+  {
+    id: "cancellation",
+    title: "Cancellation policy",
+    items: [
+      {
+        q: "Until when can I cancel?",
+        a: "You can cancel any time before the check-in day. If you've paid, you get a full refund to the card you paid with.",
+      },
+      {
+        q: "When will I get my refund?",
+        a: "The refund is issued the moment you cancel. How long it takes to reach your card depends on your bank — usually 5–10 business days.",
+      },
+      {
+        q: "Can I cancel on the check-in day?",
+        a: "You can't cancel yourself on or after the check-in day. Contact the team from the booking page and the hotel will review it.",
+      },
+    ],
+  },
+  {
+    id: "deals",
+    title: "Deals and promo codes",
+    items: [
+      {
+        q: "Can I combine several deals?",
+        a: "One deal per booking. We automatically apply the biggest discount, including any promo code you enter.",
+      },
+      {
+        q: "Where do I enter a promo code?",
+        a: "On the booking confirmation page, in the \"Promo code\" box under the price summary. The price updates right away.",
+      },
+    ],
+  },
+  {
+    id: "rewards",
+    title: "Rewards",
+    items: [
+      {
+        q: "When do I earn points?",
+        a: `Points arrive after check-out: ${REWARD_TIER_RULES.MEMBER.pointsPer100}–${REWARD_TIER_RULES.GOLD.pointsPer100} points for every ฿100 paid, depending on your tier.`,
+      },
+      {
+        q: "How do I use my points?",
+        a: `On the booking confirmation page. 1 point = ฿1; use at least ${POINTS_MIN_REDEEM} points at a time and up to ${POINTS_MAX_SHARE * 100}% of the price. If you cancel or don't pay, the points go back to your account.`,
+      },
+    ],
+  },
+  {
+    id: "account",
+    title: "Your account",
+    items: [
+      {
+        q: "I forgot my password",
+        a: "Select \"Forgot password\" on the login page and follow the link we email you.",
+      },
+      {
+        q: "Change my name, phone number or password",
+        a: "Go to My account → Profile and security. Changing your password signs you out on every other device.",
+      },
+    ],
+  },
+];
+
+export function faqFor(locale: Locale): FaqSection[] {
+  return locale === "en" ? FAQ_EN : FAQ_TH;
+}
 
 /** Case-insensitive match on question + answer; whitespace-separated words must all match. */
 export function searchFaq(sections: FaqSection[], query: string): FaqSection[] {

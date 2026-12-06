@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useTranslations } from "next-intl";
 import { Star } from "lucide-react";
 import {
   BOOKING_TZ,
@@ -18,13 +19,13 @@ import { Button } from "@booking/ui/components/button";
 import { Label } from "@booking/ui/components/label";
 import { Textarea } from "@booking/ui/components/textarea";
 import { cn } from "@booking/ui/lib/utils";
-import { formatDate } from "@/features/hotels/format";
-import { applyServerFieldErrors, formErrorMessage } from "@/lib/form-errors";
-import { thaiResolver } from "@/lib/messages-th";
+import { useFormat } from "@/features/hotels/format";
+import { useFormErrors } from "@/lib/form-errors";
 import { useCreateReview } from "../hooks";
 
 const RATINGS = [1, 2, 3, 4, 5] as const;
-const RATING_LABELS: Record<number, string> = { 1: "ควรปรับปรุง", 2: "พอใช้", 3: "ดี", 4: "ดีมาก", 5: "ยอดเยี่ยม" };
+type Rating = (typeof RATINGS)[number];
+const ratingKey = (n: number) => `ratings.${String(n) as `${Rating}`}` as const;
 
 /** Review form when the stay can be reviewed, read-only view once reviewed, nothing otherwise. */
 export function ReviewCard({ booking }: { booking: Booking }) {
@@ -44,25 +45,29 @@ function Stars({ value, className }: { value: number; className?: string }) {
 }
 
 function ReviewView({ review }: { review: Review }) {
+  const t = useTranslations("bookings.review");
+  const format = useFormat();
   return (
     <section aria-labelledby="review-heading" className="space-y-2 rounded-xl border p-4">
       <h2 id="review-heading" className="text-lg font-semibold">
-        รีวิวของคุณ
+        {t("yours")}
       </h2>
       <div className="flex flex-wrap items-center gap-2">
         <Stars value={review.rating} />
-        <span className="sr-only">ให้คะแนน {review.rating} จาก 5</span>
-        <span className="text-sm font-medium">{RATING_LABELS[review.rating]}</span>
+        <span className="sr-only">{t("rated", { rating: review.rating })}</span>
+        <span className="text-sm font-medium">{t(ratingKey(review.rating))}</span>
       </div>
       {review.comment && <p className="text-sm break-words whitespace-pre-line">{review.comment}</p>}
       <p className="text-xs text-muted-foreground">
-        รีวิวเมื่อ {formatDate(todayIn(BOOKING_TZ, new Date(review.createdAt)))}
+        {t("reviewedOn", { date: format.date(todayIn(BOOKING_TZ, new Date(review.createdAt))) })}
       </p>
     </section>
   );
 }
 
 function ReviewForm({ booking }: { booking: Booking }) {
+  const t = useTranslations("bookings.review");
+  const formErrors = useFormErrors();
   const review = useCreateReview(booking.code, booking.hotel.slug);
   const [formError, setFormError] = useState<string | null>(null);
   const [hovered, setHovered] = useState<number | null>(null);
@@ -73,7 +78,7 @@ function ReviewForm({ booking }: { booking: Booking }) {
     setError,
     formState: { errors },
   } = useForm<CreateReviewInput, unknown, CreateReviewData>({
-    resolver: thaiResolver(zodResolver(createReviewSchema)),
+    resolver: formErrors.resolver(zodResolver(createReviewSchema)),
     defaultValues: { comment: "" },
   });
   const commentLength = useWatch({ control, name: "comment" })?.length ?? 0;
@@ -82,8 +87,8 @@ function ReviewForm({ booking }: { booking: Booking }) {
     setFormError(null);
     review.mutate(values, {
       onError: (error) => {
-        if (!applyServerFieldErrors(error, setError, ["rating", "comment"])) {
-          setFormError(formErrorMessage(error));
+        if (!formErrors.applyFieldErrors(error, setError, ["rating", "comment"])) {
+          setFormError(formErrors.message(error));
         }
       },
     });
@@ -93,9 +98,9 @@ function ReviewForm({ booking }: { booking: Booking }) {
     <section aria-labelledby="review-heading" className="space-y-4 rounded-xl border p-4">
       <div className="space-y-1">
         <h2 id="review-heading" className="text-lg font-semibold">
-          ให้คะแนนการเข้าพัก
+          {t("title")}
         </h2>
-        <p className="text-sm text-muted-foreground">การเข้าพักที่ {booking.hotel.name} เป็นอย่างไรบ้าง? รีวิวของคุณช่วยผู้เข้าพักคนอื่นได้</p>
+        <p className="text-sm text-muted-foreground">{t("prompt", { hotel: booking.hotel.name })}</p>
       </div>
       <form onSubmit={onSubmit} noValidate className="space-y-4">
         <Controller
@@ -105,7 +110,7 @@ function ReviewForm({ booking }: { booking: Booking }) {
             const shown = hovered ?? field.value ?? 0;
             return (
               <fieldset className="space-y-2" aria-describedby="rating-hint">
-                <legend className="text-sm font-medium">คะแนน</legend>
+                <legend className="text-sm font-medium">{t("score")}</legend>
                 <div className="flex flex-wrap items-center gap-3">
                   <div className="flex gap-0.5" onMouseLeave={() => setHovered(null)}>
                     {RATINGS.map((n) => (
@@ -131,14 +136,12 @@ function ReviewForm({ booking }: { booking: Booking }) {
                             n <= shown ? "fill-highlight text-highlight" : "text-muted-foreground",
                           )}
                         />
-                        <span className="sr-only">
-                          {n} ดาว — {RATING_LABELS[n]}
-                        </span>
+                        <span className="sr-only">{t("star", { count: n, label: t(ratingKey(n)) })}</span>
                       </label>
                     ))}
                   </div>
                   <span id="rating-hint" className="text-sm text-muted-foreground" aria-live="polite">
-                    {shown > 0 ? RATING_LABELS[shown] : "เลือก 1–5 ดาว"}
+                    {shown > 0 ? t(ratingKey(shown)) : t("pick")}
                   </span>
                 </div>
                 {errors.rating && <p className="text-sm text-destructive">{errors.rating.message}</p>}
@@ -148,13 +151,13 @@ function ReviewForm({ booking }: { booking: Booking }) {
         />
         <div className="space-y-2">
           <Label htmlFor="review-comment">
-            ความคิดเห็น <span className="font-normal text-muted-foreground">(ไม่บังคับ)</span>
+            {t("comment")} <span className="font-normal text-muted-foreground">{t("optional")}</span>
           </Label>
           <Textarea
             id="review-comment"
             rows={4}
             maxLength={REVIEW_COMMENT_MAX}
-            placeholder="ชอบอะไรบ้าง? มีอะไรที่ควรปรับปรุง?"
+            placeholder={t("placeholder")}
             aria-invalid={!!errors.comment}
             aria-describedby="review-comment-count"
             {...register("comment")}
@@ -172,7 +175,7 @@ function ReviewForm({ booking }: { booking: Booking }) {
           </p>
         )}
         <Button type="submit" disabled={review.isPending}>
-          {review.isPending ? "กำลังส่ง…" : "ส่งรีวิว"}
+          {review.isPending ? t("submitting") : t("submit")}
         </Button>
       </form>
     </section>

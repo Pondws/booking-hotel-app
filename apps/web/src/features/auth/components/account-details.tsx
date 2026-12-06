@@ -1,21 +1,23 @@
 "use client";
 
-import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { CalendarCheck, ChevronRight, Crown, Heart, KeyRound, type LucideIcon } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@booking/ui/components/card";
+import { Link } from "@/i18n/navigation";
 import { useMe } from "../hooks";
 
-type Tile = { href: string; icon: LucideIcon; title: string; body: string };
+type Tile = { href: string; icon: LucideIcon; key: "bookings" | "wishlist" | "security" | "rewards" };
 
 // Booking.com / Expedia-style account hub
 const TILES: Tile[] = [
-  { href: "/account/bookings", icon: CalendarCheck, title: "การจองของฉัน", body: "ดู ชำระเงิน หรือยกเลิกการจอง และเขียนรีวิว" },
-  { href: "/wishlist", icon: Heart, title: "รายการโปรด", body: "โรงแรมที่บันทึกไว้ แยกเป็นรายการตามทริป" },
-  { href: "/account/security", icon: KeyRound, title: "โปรไฟล์และความปลอดภัย", body: "แก้ไขชื่อ เบอร์โทร และเปลี่ยนรหัสผ่าน" },
-  { href: "/rewards", icon: Crown, title: "สมาชิกรางวัล", body: "แต้มสะสมและสิทธิพิเศษ" },
+  { href: "/account/bookings", icon: CalendarCheck, key: "bookings" },
+  { href: "/wishlist", icon: Heart, key: "wishlist" },
+  { href: "/account/security", icon: KeyRound, key: "security" },
+  { href: "/rewards", icon: Crown, key: "rewards" },
 ];
 
 export function AccountDetails() {
+  const t = useTranslations("auth");
   const { data: user } = useMe();
   if (!user) return null;
   return (
@@ -23,25 +25,25 @@ export function AccountDetails() {
       <Card className="rounded-xl">
         <CardHeader>
           <CardTitle className="text-xl">
-            <h1>สวัสดี, {user.name}</h1>
+            <h1>{t("account.hello", { name: user.name })}</h1>
           </CardTitle>
-          <CardDescription>ข้อมูลบัญชีของคุณ</CardDescription>
+          <CardDescription>{t("account.details")}</CardDescription>
         </CardHeader>
         <CardContent>
           <dl className="grid grid-cols-[6rem_1fr] gap-y-3 text-sm">
-            <dt className="text-muted-foreground">ชื่อ</dt>
+            <dt className="text-muted-foreground">{t("fields.name")}</dt>
             <dd>{user.name}</dd>
-            <dt className="text-muted-foreground">อีเมล</dt>
+            <dt className="text-muted-foreground">{t("fields.email")}</dt>
             <dd className="break-all">{user.email}</dd>
-            <dt className="text-muted-foreground">เบอร์โทร</dt>
+            <dt className="text-muted-foreground">{t("fields.phone")}</dt>
             <dd>{user.phone ?? "—"}</dd>
           </dl>
         </CardContent>
       </Card>
 
-      <nav aria-label="เมนูบัญชี">
+      <nav aria-label={t("account.menu")}>
         <ul className="grid gap-3 sm:grid-cols-2">
-          {TILES.map(({ href, icon: Icon, title, body }) => (
+          {TILES.map(({ href, icon: Icon, key }) => (
             <li key={href}>
               <Link
                 href={href}
@@ -51,10 +53,8 @@ export function AccountDetails() {
                   <Icon aria-hidden className="size-5" />
                 </span>
                 <span className="min-w-0 flex-1 space-y-0.5">
-                  <span className="flex items-center gap-2 font-medium">
-                    {title}
-                  </span>
-                  <span className="block text-sm text-muted-foreground">{body}</span>
+                  <span className="flex items-center gap-2 font-medium">{t(`account.${key}Title`)}</span>
+                  <span className="block text-sm text-muted-foreground">{t(`account.${key}Body`)}</span>
                 </span>
                 <ChevronRight aria-hidden className="size-4 text-muted-foreground" />
               </Link>

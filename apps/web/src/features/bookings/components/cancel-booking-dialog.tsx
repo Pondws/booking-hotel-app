@@ -2,6 +2,7 @@
 
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import type { Booking } from "@booking/shared";
 import { Button } from "@booking/ui/components/button";
 import {
@@ -16,14 +17,17 @@ import {
   AlertDialogTrigger,
 } from "@booking/ui/components/alert-dialog";
 import { MODAL_SLIDE_UP } from "@/components/modal-motion";
-import { formatMoney } from "@/features/hotels/format";
+import { useFormat } from "@/features/hotels/format";
 import { ApiError } from "@/lib/api";
-import { toThai } from "@/lib/messages-th";
+import { useLocalizeMessage } from "@/lib/form-errors";
 import { bookingKeys, useCancelBooking } from "../hooks";
 
 type Props = { booking: Booking; /** True while the dialog is open, so the parent keeps it mounted. */ onActiveChange: (active: boolean) => void };
 
 export function CancelBookingDialog({ booking, onActiveChange }: Props) {
+  const t = useTranslations("bookings.cancel");
+  const format = useFormat();
+  const localize = useLocalizeMessage();
   const [open, setOpen] = useState(false);
   const queryClient = useQueryClient();
   const cancel = useCancelBooking(booking.hotel.slug);
@@ -44,21 +48,20 @@ export function CancelBookingDialog({ booking, onActiveChange }: Props) {
     changeOpen(next);
   };
 
-  const message =
-    cancel.error instanceof ApiError ? toThai(cancel.error.message) : "ยกเลิกการจองไม่สำเร็จ กรุณาลองใหม่";
+  const message = cancel.error instanceof ApiError ? localize(cancel.error.message) : t("failed");
 
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogTrigger asChild>
-        <Button variant="outline">ยกเลิกการจอง</Button>
+        <Button variant="outline">{t("trigger")}</Button>
       </AlertDialogTrigger>
       <AlertDialogContent className={MODAL_SLIDE_UP}>
         <AlertDialogHeader>
-          <AlertDialogTitle>ยกเลิกการจองนี้?</AlertDialogTitle>
+          <AlertDialogTitle>{t("title")}</AlertDialogTitle>
           <AlertDialogDescription>
-            {booking.hotel.name} · {booking.code} ห้องจะถูกปล่อยคืน และคุณจองใหม่ได้ภายหลัง
+            {t("body", { hotel: booking.hotel.name, code: booking.code })}
             {booking.payment?.status === "SUCCEEDED" &&
-              ` คุณจะได้รับเงินคืนเต็มจำนวน ${formatMoney(booking.totalAmount, booking.currency)}`}
+              t("refund", { amount: format.money(booking.totalAmount, booking.currency) })}
           </AlertDialogDescription>
         </AlertDialogHeader>
         {cancel.isError && (
@@ -67,7 +70,7 @@ export function CancelBookingDialog({ booking, onActiveChange }: Props) {
           </p>
         )}
         <AlertDialogFooter>
-          <AlertDialogCancel disabled={cancel.isPending}>เก็บการจองไว้</AlertDialogCancel>
+          <AlertDialogCancel disabled={cancel.isPending}>{t("keep")}</AlertDialogCancel>
           <AlertDialogAction
             disabled={cancel.isPending}
             onClick={(event) => {
@@ -76,7 +79,7 @@ export function CancelBookingDialog({ booking, onActiveChange }: Props) {
               cancel.mutate(booking.code, { onSuccess: () => changeOpen(false) });
             }}
           >
-            {cancel.isPending ? "กำลังยกเลิก…" : "ยืนยันยกเลิกการจอง"}
+            {cancel.isPending ? t("cancelling") : t("confirm")}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

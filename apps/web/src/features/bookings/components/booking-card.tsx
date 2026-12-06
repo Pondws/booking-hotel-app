@@ -1,12 +1,13 @@
 import Image from "next/image";
-import Link from "next/link";
 import type { Booking } from "@booking/shared";
 import { Card } from "@booking/ui/components/card";
 import { Skeleton } from "@booking/ui/components/skeleton";
-import { formatDateRange, formatMoney, nightsLabel } from "@/features/hotels/format";
+import { useFormat } from "@/features/hotels/format";
+import { Link } from "@/i18n/navigation";
 import { BookingStatusBadge } from "./booking-status-badge";
 
 export function BookingCard({ booking }: { booking: Booking }) {
+  const format = useFormat();
   const { hotel } = booking;
   return (
     <Link
@@ -32,12 +33,12 @@ export function BookingCard({ booking }: { booking: Booking }) {
           </div>
           <p className="truncate font-semibold">{hotel.name}</p>
           <p className="text-sm text-muted-foreground">
-            {formatDateRange(booking.checkIn, booking.checkOut)}
+            {format.dateRange(booking.checkIn, booking.checkOut)}
             {" · "}
-            {nightsLabel(booking.nights)}
+            {format.nights(booking.nights)}
           </p>
           <p className="text-sm font-medium tabular-nums">
-            {formatMoney(booking.totalAmount, booking.currency)}
+            {format.money(booking.totalAmount, booking.currency)}
           </p>
         </div>
       </Card>

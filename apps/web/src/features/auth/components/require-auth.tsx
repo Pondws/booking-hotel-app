@@ -1,8 +1,10 @@
 "use client";
 
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { useEffect, useSyncExternalStore, type ReactNode } from "react";
+import { useTranslations } from "next-intl";
 import { Button } from "@booking/ui/components/button";
+import { usePathname, useRouter } from "@/i18n/navigation";
 import { markLoginGate } from "../auth-navigation";
 import { useMe } from "../hooks";
 import { isExplicitLogout, resetExplicitLogout } from "../logout-intent";
@@ -23,6 +25,8 @@ function useHydrated(): boolean {
 }
 
 export function RequireAuth({ children }: { children: ReactNode }) {
+  const t = useTranslations("auth.requireAuth");
+  const tc = useTranslations("common.actions");
   const hydrated = useHydrated();
   const router = useRouter();
   const pathname = usePathname();
@@ -49,20 +53,20 @@ export function RequireAuth({ children }: { children: ReactNode }) {
   }, [user, current, pathname, router]);
 
   if (!hydrated) {
-    return <p className="py-10 text-center text-muted-foreground">กำลังโหลด…</p>;
+    return <p className="py-10 text-center text-muted-foreground">{t("loading")}</p>;
   }
   if (isError) {
     return (
       <div className="space-y-3 py-10 text-center">
-        <p className="text-destructive">โหลดข้อมูลการเข้าสู่ระบบไม่ได้</p>
+        <p className="text-destructive">{t("error")}</p>
         <Button variant="outline" onClick={() => void refetch()}>
-          ลองใหม่
+          {tc("retry")}
         </Button>
       </div>
     );
   }
   if (isPending || user === null) {
-    return <p className="py-10 text-center text-muted-foreground">กำลังโหลด…</p>;
+    return <p className="py-10 text-center text-muted-foreground">{t("loading")}</p>;
   }
   return <>{children}</>;
 }

@@ -1,35 +1,35 @@
-/** Main navigation (header). */
+/** Main navigation (header). Labels are keys in the `common.nav` messages. */
 export const MAIN_NAV = [
-  { href: "/hotels", label: "ที่พัก" },
-  { href: "/destinations", label: "จุดหมายปลายทาง" },
-  { href: "/deals", label: "ดีลพิเศษ" },
-  { href: "/rewards", label: "สมาชิกรางวัล" },
+  { href: "/hotels", label: "hotels" },
+  { href: "/destinations", label: "destinations" },
+  { href: "/deals", label: "deals" },
+  { href: "/rewards", label: "rewards" },
 ] as const;
 
 export const FOOTER_NAV = [
   {
-    title: "ค้นหาที่พัก",
+    title: "findStays",
     links: [
-      { href: "/hotels", label: "โรงแรมทั้งหมด" },
-      { href: "/destinations", label: "จุดหมายปลายทาง" },
-      { href: "/deals", label: "ดีลพิเศษ" },
+      { href: "/hotels", label: "allHotels" },
+      { href: "/destinations", label: "destinations" },
+      { href: "/deals", label: "deals" },
     ],
   },
   {
-    title: "บัญชีของฉัน",
+    title: "myAccount",
     links: [
-      { href: "/account/bookings", label: "การจองของฉัน" },
-      { href: "/wishlist", label: "รายการโปรด" },
-      { href: "/rewards", label: "สมาชิกรางวัล" },
-      { href: "/account", label: "ข้อมูลบัญชี" },
+      { href: "/account/bookings", label: "myBookings" },
+      { href: "/wishlist", label: "wishlist" },
+      { href: "/rewards", label: "rewards" },
+      { href: "/account", label: "accountDetails" },
     ],
   },
   {
-    title: "ช่วยเหลือ",
+    title: "help",
     links: [
-      { href: "/help", label: "ศูนย์ช่วยเหลือ" },
-      { href: "/help#cancellation", label: "นโยบายการยกเลิก" },
-      { href: "/help#payment", label: "การชำระเงิน" },
+      { href: "/help", label: "helpCenter" },
+      { href: "/help#cancellation", label: "cancellationPolicy" },
+      { href: "/help#payment", label: "payment" },
     ],
   },
 ] as const;

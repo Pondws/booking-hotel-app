@@ -1,14 +1,15 @@
 "use client";
 
-import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { ArrowLeft, CalendarX2, Clock, MapPin, ShieldCheck } from "lucide-react";
 import type { HotelDetail as HotelDetailData, StayRange } from "@booking/shared";
 import { Button, buttonVariants } from "@booking/ui/components/button";
 import { Skeleton } from "@booking/ui/components/skeleton";
 import { cn } from "@booking/ui/lib/utils";
+import { Link } from "@/i18n/navigation";
 import { ApiError } from "@/lib/api";
-import { formatDateRange, formatMoney, guestsLabel } from "../format";
+import { useFormat } from "../format";
 import { useAvailability, useHotel } from "../hooks";
 import { parseSearchParams, searchHref } from "../search-params";
 import { AmenityList } from "./amenity-list";
@@ -21,6 +22,8 @@ import { StayPicker, type Stay } from "./stay-picker";
 
 /** `/hotels/[slug]`: hotel data from the API, stay (dates + guests) from the URL. */
 export function HotelDetail({ slug }: { slug: string }) {
+  const t = useTranslations("hotels");
+  const tc = useTranslations("common.actions");
   const searchParams = useSearchParams();
   const { checkIn, checkOut, guests } = parseSearchParams(new URLSearchParams(searchParams.toString()));
   const stay: Stay = { checkIn, checkOut, guests };
@@ -36,19 +39,19 @@ export function HotelDetail({ slug }: { slug: string }) {
     if (error instanceof ApiError && error.status === 404) {
       return (
         <div className="space-y-2 rounded-xl border p-8 text-center">
-          <h1 className="text-xl font-semibold">ไม่พบโรงแรม</h1>
-          <p className="text-sm text-muted-foreground">โรงแรมนี้ไม่มีอยู่หรือปิดรับจองแล้ว</p>
+          <h1 className="text-xl font-semibold">{t("detail.notFound")}</h1>
+          <p className="text-sm text-muted-foreground">{t("detail.notFoundHint")}</p>
           <Link href="/hotels" className="inline-flex min-h-6 items-center text-sm underline underline-offset-4">
-            ค้นหาโรงแรมอื่น
+            {t("detail.searchOthers")}
           </Link>
         </div>
       );
     }
     return (
       <div className="space-y-3 rounded-xl border p-6 text-center">
-        <p className="text-sm">โหลดข้อมูลโรงแรมไม่ได้ในขณะนี้</p>
+        <p className="text-sm">{t("detail.error")}</p>
         <Button variant="outline" onClick={() => void refetch()} disabled={isFetching}>
-          {isFetching ? "กำลังลองใหม่…" : "ลองใหม่"}
+          {isFetching ? t("results.retrying") : tc("retry")}
         </Button>
       </div>
     );
@@ -62,7 +65,7 @@ export function HotelDetail({ slug }: { slug: string }) {
           className="inline-flex min-h-6 items-center gap-1 text-sm text-muted-foreground underline-offset-4 hover:underline"
         >
           <ArrowLeft aria-hidden className="size-4" />
-          โรงแรมใน {hotel.city}
+          {t("detail.backToCity", { city: hotel.city })}
         </Link>
         <div className="flex items-start justify-between gap-3">
           <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{hotel.name}</h1>
@@ -84,7 +87,7 @@ export function HotelDetail({ slug }: { slug: string }) {
           <p className="flex items-center gap-1.5 text-sm text-muted-foreground lg:hidden">
             <Clock aria-hidden className="size-4 shrink-0" />
             <span className="tabular-nums">
-              เช็คอินตั้งแต่ {hotel.checkInTime} · เช็คเอาท์ก่อน {hotel.checkOutTime}
+              {t("detail.times", { checkIn: hotel.checkInTime, checkOut: hotel.checkOutTime })}
             </span>
           </p>
         </div>
@@ -97,12 +100,12 @@ export function HotelDetail({ slug }: { slug: string }) {
           {(hotel.description || hotel.amenities.length > 0) && (
             <section aria-labelledby="about-heading" className="space-y-4">
               <h2 id="about-heading" className="text-xl font-semibold">
-                เกี่ยวกับที่พักนี้
+                {t("detail.about")}
               </h2>
               {hotel.description && <p className="leading-relaxed text-muted-foreground">{hotel.description}</p>}
               {hotel.amenities.length > 0 && (
                 <div className="space-y-2">
-                  <h3 className="text-sm font-semibold">สิ่งอำนวยความสะดวกยอดนิยม</h3>
+                  <h3 className="text-sm font-semibold">{t("detail.popularAmenities")}</h3>
                   <AmenityList amenities={hotel.amenities} />
                 </div>
               )}
@@ -111,7 +114,7 @@ export function HotelDetail({ slug }: { slug: string }) {
 
           <section id="rooms" aria-labelledby="rooms-heading" className="scroll-mt-24 space-y-4">
             <h2 id="rooms-heading" className="text-xl font-semibold">
-              ห้องพัก
+              {t("detail.rooms")}
             </h2>
             <StayPicker value={stay} />
             <RoomList hotel={hotel} slug={slug} range={range} guests={guests} />
@@ -128,36 +131,41 @@ export function HotelDetail({ slug }: { slug: string }) {
 
 /** Sticky side card on desktop (Airbnb's booking box): price from, house rules, jump to rooms. */
 function StaySummary({ hotel }: { hotel: HotelDetailData }) {
+  const t = useTranslations("hotels");
+  const format = useFormat();
   const prices = hotel.roomTypes.map((rt) => rt.basePrice);
   const fromPrice = prices.length > 0 ? Math.min(...prices) : null;
 
   return (
-    <aside aria-label="สรุปที่พัก" className="hidden space-y-4 rounded-xl border bg-card p-5 shadow-sm lg:sticky lg:top-24 lg:block">
+    <aside
+      aria-label={t("detail.summary")}
+      className="hidden space-y-4 rounded-xl border bg-card p-5 shadow-sm lg:sticky lg:top-24 lg:block"
+    >
       {fromPrice !== null && (
         <p>
-          <span className="text-sm text-muted-foreground">เริ่มต้น </span>
-          <span className="text-2xl font-semibold tabular-nums">{formatMoney(fromPrice, hotel.currency)}</span>
-          <span className="text-sm text-muted-foreground"> / คืน</span>
+          <span className="text-sm text-muted-foreground">{t("card.from")}</span>
+          <span className="text-2xl font-semibold tabular-nums">{format.money(fromPrice, hotel.currency)}</span>
+          <span className="text-sm text-muted-foreground">{t("card.perNight")}</span>
         </p>
       )}
       <ul className="space-y-2 text-sm">
         <li className="flex items-start gap-2">
           <Clock aria-hidden className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
           <span className="tabular-nums">
-            เช็คอินตั้งแต่ {hotel.checkInTime} · เช็คเอาท์ก่อน {hotel.checkOutTime}
+            {t("detail.times", { checkIn: hotel.checkInTime, checkOut: hotel.checkOutTime })}
           </span>
         </li>
         <li className="flex items-start gap-2">
           <CalendarX2 aria-hidden className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
-          ยกเลิกได้ก่อนวันเช็คอิน คืนเงินเต็มจำนวน
+          {t("detail.freeCancel")}
         </li>
         <li className="flex items-start gap-2">
           <ShieldCheck aria-hidden className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
-          ชำระเงินปลอดภัยผ่าน Stripe
+          {t("detail.securePayment")}
         </li>
       </ul>
       <a href="#rooms" className={cn(buttonVariants({ size: "lg" }), "w-full")}>
-        เลือกห้องพัก
+        {t("detail.chooseRoom")}
       </a>
     </aside>
   );
@@ -171,18 +179,21 @@ type RoomListProps = {
 };
 
 function RoomList({ hotel, slug, range, guests }: RoomListProps) {
+  const t = useTranslations("hotels");
+  const tc = useTranslations("common.actions");
+  const format = useFormat();
   const availability = useAvailability(slug, range);
   // Room types too small for the party are hidden (the availability API leaves them out too)
   const fitting = hotel.roomTypes.filter((rt) => rt.capacity >= (guests ?? 1));
 
   if (hotel.roomTypes.length === 0) {
-    return <p className="text-sm text-muted-foreground">โรงแรมนี้ยังไม่มีห้องพักให้จอง</p>;
+    return <p className="text-sm text-muted-foreground">{t("detail.noRooms")}</p>;
   }
 
   if (fitting.length === 0) {
     return (
       <p className="rounded-xl border p-6 text-center text-sm">
-        ไม่มีห้องที่รองรับ {guestsLabel(guests ?? 1)} ลองลดจำนวนผู้เข้าพัก
+        {t("detail.noFit", { guests: format.guests(guests ?? 1) })}
       </p>
     );
   }
@@ -205,25 +216,26 @@ function RoomList({ hotel, slug, range, guests }: RoomListProps) {
           {availability.isError
             ? null
             : allSoldOut
-              ? `ห้องเต็มทุกประเภทในวันที่ ${formatDateRange(range.checkIn, range.checkOut)} ลองเลือกวันอื่น`
-              : `ราคาสำหรับ ${formatDateRange(range.checkIn, range.checkOut)}, ${guestsLabel(range.guests)}`}
+              ? t("detail.soldOut", { dates: format.dateRange(range.checkIn, range.checkOut) })
+              : t("detail.pricesFor", {
+                  dates: format.dateRange(range.checkIn, range.checkOut),
+                  guests: format.guests(range.guests),
+                })}
         </p>
       )}
       {range && availability.isError && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border p-4">
-          <p className="text-sm">ตรวจสอบราคาของวันที่นี้ไม่ได้ จึงแสดงราคาเริ่มต้นแทน</p>
+          <p className="text-sm">{t("detail.quoteError")}</p>
           <Button
             variant="outline"
             onClick={() => void availability.refetch()}
             disabled={availability.isFetching}
           >
-            {availability.isFetching ? "กำลังลองใหม่…" : "ลองใหม่"}
+            {availability.isFetching ? t("results.retrying") : tc("retry")}
           </Button>
         </div>
       )}
-      {!range && (
-        <p className="text-sm text-muted-foreground">เลือกวันที่เพื่อดูห้องว่างและราคารวม</p>
-      )}
+      {!range && <p className="text-sm text-muted-foreground">{t("detail.pickDates")}</p>}
       <ul aria-busy={refreshing || undefined} className={cn("space-y-3 transition-opacity", refreshing && "opacity-60")}>
         {fitting.map((roomType) => (
           <li key={roomType.id}>
@@ -242,8 +254,9 @@ function RoomList({ hotel, slug, range, guests }: RoomListProps) {
 }
 
 export function HotelDetailSkeleton() {
+  const t = useTranslations("hotels.detail");
   return (
-    <div className="space-y-8" role="status" aria-busy="true" aria-label="กำลังโหลดข้อมูลโรงแรม">
+    <div className="space-y-8" role="status" aria-busy="true" aria-label={t("loading")}>
       <div className="space-y-3">
         <Skeleton className="h-4 w-32" />
         <Skeleton className="h-8 w-2/3" />

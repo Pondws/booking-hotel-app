@@ -1,32 +1,34 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useTranslations } from "next-intl";
 import { Heart, Plus } from "lucide-react";
 import { wishlistInputSchema, type WishlistInput, type WishlistSummary } from "@booking/shared";
 import { Button } from "@booking/ui/components/button";
 import { Input } from "@booking/ui/components/input";
 import { Label } from "@booking/ui/components/label";
 import { Skeleton } from "@booking/ui/components/skeleton";
-import { applyServerFieldErrors, formErrorMessage } from "@/lib/form-errors";
-import { thaiResolver } from "@/lib/messages-th";
+import { Link } from "@/i18n/navigation";
+import { useFormErrors } from "@/lib/form-errors";
 import { useCreateWishlist, useWishlists } from "../hooks";
 
 const GRID = "grid gap-5 sm:grid-cols-2 lg:grid-cols-3";
 
 export function WishlistOverview() {
+  const t = useTranslations("wishlists");
+  const tc = useTranslations("common.actions");
   const { data: lists, isPending, isError, refetch, isFetching } = useWishlists();
 
   if (isPending) return <WishlistOverviewSkeleton />;
   if (isError) {
     return (
       <div className="space-y-3 rounded-xl border p-6 text-center">
-        <p className="text-sm">โหลดรายการโปรดไม่ได้ในขณะนี้</p>
+        <p className="text-sm">{t("error")}</p>
         <Button variant="outline" onClick={() => void refetch()} disabled={isFetching}>
-          {isFetching ? "กำลังลองใหม่…" : "ลองใหม่"}
+          {isFetching ? t("retrying") : tc("retry")}
         </Button>
       </div>
     );
@@ -37,16 +39,14 @@ export function WishlistOverview() {
       {lists.length === 0 ? (
         <div className="space-y-2 rounded-xl border p-8 text-center">
           <Heart aria-hidden className="mx-auto size-8 text-muted-foreground" />
-          <p className="font-medium">ยังไม่มีรายการโปรด</p>
-          <p className="text-sm text-muted-foreground">
-            กดหัวใจบนโรงแรมที่ถูกใจเพื่อบันทึก หรือสร้างรายการด้านล่างไว้ก่อนก็ได้
-          </p>
+          <p className="font-medium">{t("empty.title")}</p>
+          <p className="text-sm text-muted-foreground">{t("empty.hint")}</p>
           <Link href="/hotels" className="inline-flex min-h-6 items-center text-sm underline underline-offset-4">
-            ค้นหาที่พัก
+            {t("empty.findStays")}
           </Link>
         </div>
       ) : (
-        <ul className={GRID} aria-label="รายการโปรดของคุณ">
+        <ul className={GRID} aria-label={t("yourLists")}>
           {lists.map((list, i) => (
             <li key={list.id}>
               {/* the first row is above the fold (grid is up to 3 wide) */}
@@ -61,6 +61,7 @@ export function WishlistOverview() {
 }
 
 function WishlistTile({ list, priority }: { list: WishlistSummary; priority: boolean }) {
+  const t = useTranslations("wishlists");
   return (
     <Link
       href={`/wishlist/${list.id}`}
@@ -82,13 +83,15 @@ function WishlistTile({ list, priority }: { list: WishlistSummary; priority: boo
       </div>
       <div>
         <p className="truncate font-medium group-hover:underline">{list.name}</p>
-        <p className="text-sm text-muted-foreground">{list.hotelIds.length} ที่พัก</p>
+        <p className="text-sm text-muted-foreground">{t("stays", { count: list.hotelIds.length })}</p>
       </div>
     </Link>
   );
 }
 
 function CreateWishlistForm() {
+  const t = useTranslations("wishlists.create");
+  const formErrors = useFormErrors();
   const create = useCreateWishlist();
   const [formError, setFormError] = useState<string | null>(null);
   const {
@@ -97,31 +100,29 @@ function CreateWishlistForm() {
     setError,
     reset,
     formState: { errors },
-  } = useForm<WishlistInput>({ resolver: thaiResolver(zodResolver(wishlistInputSchema)), defaultValues: { name: "" } });
+  } = useForm<WishlistInput>({
+    resolver: formErrors.resolver(zodResolver(wishlistInputSchema)),
+    defaultValues: { name: "" },
+  });
 
   const onSubmit = handleSubmit((values) => {
     setFormError(null);
     create.mutate(values, {
       onSuccess: () => reset({ name: "" }),
       onError: (error) => {
-        if (!applyServerFieldErrors(error, setError, ["name"])) setFormError(formErrorMessage(error));
+        if (!formErrors.applyFieldErrors(error, setError, ["name"])) setFormError(formErrors.message(error));
       },
     });
   });
 
   return (
-    <form onSubmit={onSubmit} noValidate aria-label="สร้างรายการใหม่" className="max-w-sm space-y-2">
-      <Label htmlFor="wishlist-new-name">สร้างรายการใหม่</Label>
+    <form onSubmit={onSubmit} noValidate aria-label={t("label")} className="max-w-sm space-y-2">
+      <Label htmlFor="wishlist-new-name">{t("label")}</Label>
       <div className="flex gap-2">
-        <Input
-          id="wishlist-new-name"
-          placeholder="เช่น ทะเลปลายปี"
-          aria-invalid={!!errors.name}
-          {...register("name")}
-        />
+        <Input id="wishlist-new-name" placeholder={t("placeholder")} aria-invalid={!!errors.name} {...register("name")} />
         <Button type="submit" disabled={create.isPending}>
           <Plus aria-hidden className="size-4" />
-          {create.isPending ? "กำลังสร้าง…" : "สร้าง"}
+          {create.isPending ? t("creating") : t("submit")}
         </Button>
       </div>
       {errors.name && <p className="text-sm text-destructive">{errors.name.message}</p>}
@@ -135,8 +136,9 @@ function CreateWishlistForm() {
 }
 
 export function WishlistOverviewSkeleton() {
+  const t = useTranslations("wishlists");
   return (
-    <div className={GRID} role="status" aria-busy="true" aria-label="กำลังโหลดรายการโปรด">
+    <div className={GRID} role="status" aria-busy="true" aria-label={t("loading")}>
       {Array.from({ length: 3 }, (_, i) => (
         <div key={i} className="space-y-2">
           <Skeleton className="aspect-[4/3] rounded-xl" />

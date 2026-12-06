@@ -551,7 +551,9 @@ Claude ตรวจและแก้เองทั้งหมด: เปิ�
   - [ ] รองรับ refund ที่ยัง `pending` / ล้มเหลวทีหลัง (webhook `refund.updated` / `refund.failed`) ⚠️ ต้องเพิ่มสถานะใน
         `PaymentStatus` (เปลี่ยน response shape) ต้องถามก่อน — ตอนนี้ refund ที่ Stripe รับแล้วถือว่า REFUNDED ทันที
   - [ ] ตั้งค่าบัญชี/keys จริง
-- [ ] (ไม่บังคับ) i18n ไทย/อังกฤษสำหรับ `apps/web` (ตอนนี้เป็นภาษาไทยแบบ hardcode ตั้งแต่ 9.0) ⚠️ ต้องเพิ่ม dependency ต้องถามก่อน
+- [x] i18n ไทย/อังกฤษสำหรับ `apps/web` (branch `feat/web-i18n`, 2026-12-05): next-intl, URL `/th` `/en` (ค่าเริ่มต้น th),
+      ปุ่มสลับภาษาใน header, ข้อความแยกไฟล์ตาม namespace ใน `messages/en|th`, วันที่/ราคา/ปฏิทิน/Stripe ตามภาษา;
+      web-admin + อีเมลยังเป็นภาษาไทย, ข้อมูลจาก DB (ชื่อโรงแรม/ห้อง/ดีล) แสดงตามที่บันทึกไว้
 
 ## Phase 11 — ฟีเจอร์ลูกค้าเพิ่มเติม (ref: Booking.com, Airbnb, Expedia)
 

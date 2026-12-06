@@ -1,6 +1,8 @@
 "use client";
 
-const HOUR_MINUTE = new Intl.DateTimeFormat("th-TH", { hour: "2-digit", minute: "2-digit" });
+import { useTranslations } from "next-intl";
+import { intlLocale, useFormat } from "@/features/hotels/format";
+
 const ONE_MINUTE_MS = 60_000;
 
 function mmss(ms: number): string {
@@ -13,26 +15,25 @@ function mmss(ms: number): string {
 type Props = { expiresAt: string; remainingMs: number; done: boolean; settled: boolean };
 
 export function HoldCountdown({ expiresAt, remainingMs, done, settled }: Props) {
+  const t = useTranslations("bookings.countdown");
+  const { locale } = useFormat();
+  const hourMinute = new Intl.DateTimeFormat(intlLocale(locale), { hour: "2-digit", minute: "2-digit" });
   const lastMinute = remainingMs > 0 && remainingMs <= ONE_MINUTE_MS;
   return (
     <div className="space-y-1 rounded-xl border bg-secondary p-4 text-secondary-foreground">
       <p className="text-sm">
-        ระบบกันห้องไว้ให้ถึงเวลา{" "}
-        <span className="font-medium tabular-nums">{HOUR_MINUTE.format(new Date(expiresAt))}</span>
+        {t("heldUntil")}{" "}
+        <span className="font-medium tabular-nums">{hourMinute.format(new Date(expiresAt))}</span>
       </p>
       <p className="flex items-baseline gap-2">
-        <span
-          role="timer"
-          aria-label="เวลาที่เหลือในการชำระเงิน"
-          className="font-mono text-3xl font-semibold tabular-nums"
-        >
+        <span role="timer" aria-label={t("remaining")} className="font-mono text-3xl font-semibold tabular-nums">
           {mmss(remainingMs)}
         </span>
-        <span className="text-sm opacity-80">{done ? (settled ? "กำลังหมดเวลา…" : "กำลังตรวจสอบสถานะ…") : "เหลือเวลาชำระเงิน"}</span>
+        <span className="text-sm opacity-80">{done ? (settled ? t("expiring") : t("checking")) : t("left")}</span>
       </p>
       {/* Announced once, when the last minute starts */}
       <p aria-live="polite" className="sr-only">
-        {lastMinute ? "เหลือเวลาชำระเงินอีก 1 นาที" : ""}
+        {lastMinute ? t("lastMinute") : ""}
       </p>
     </div>
   );

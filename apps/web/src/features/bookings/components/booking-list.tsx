@@ -1,11 +1,12 @@
 "use client";
 
-import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { bookingListQuerySchema } from "@booking/shared";
 import { Button, buttonVariants } from "@booking/ui/components/button";
 import { cn } from "@booking/ui/lib/utils";
 import { Pagination } from "@/components/pagination";
+import { Link } from "@/i18n/navigation";
 import { useMyBookings } from "../hooks";
 import { BookingCard, BookingCardSkeleton } from "./booking-card";
 
@@ -16,6 +17,8 @@ function pageHref(page: number): string {
 }
 
 export function BookingList() {
+  const t = useTranslations("bookings.list");
+  const tc = useTranslations("common.actions");
   const searchParams = useSearchParams();
   const parsed = bookingListQuerySchema.shape.page.safeParse(searchParams.get("page") ?? undefined);
   const page = parsed.success ? parsed.data : 1;
@@ -25,7 +28,7 @@ export function BookingList() {
   if (data === undefined) {
     if (!isError) {
       return (
-        <div className={LIST} role="status" aria-busy="true" aria-label="กำลังโหลดการจอง">
+        <div className={LIST} role="status" aria-busy="true" aria-label={t("loading")}>
           {Array.from({ length: 3 }, (_, i) => (
             <BookingCardSkeleton key={i} />
           ))}
@@ -34,9 +37,9 @@ export function BookingList() {
     }
     return (
       <div role="alert" className="space-y-3 rounded-lg border p-6 text-center">
-        <p className="text-sm">โหลดรายการจองไม่ได้ในขณะนี้</p>
+        <p className="text-sm">{t("error")}</p>
         <Button variant="outline" onClick={() => void refetch()} disabled={isFetching}>
-          {isFetching ? "กำลังลองใหม่…" : "ลองใหม่"}
+          {isFetching ? t("retrying") : tc("retry")}
         </Button>
       </div>
     );
@@ -47,19 +50,19 @@ export function BookingList() {
     if (data.total > 0) {
       return (
         <div className="space-y-2 rounded-lg border p-6 text-center">
-          <p className="font-medium">ไม่มีการจองในหน้านี้แล้ว</p>
+          <p className="font-medium">{t("pastEnd")}</p>
           <Link href={pageHref(1)} className="inline-flex min-h-6 items-center text-sm underline underline-offset-4">
-            กลับไปหน้าแรก
+            {t("backToFirst")}
           </Link>
         </div>
       );
     }
     return (
       <div className="space-y-3 rounded-lg border p-6 text-center">
-        <p className="font-medium">ยังไม่มีการจอง</p>
-        <p className="text-sm text-muted-foreground">เริ่มวางแผนทริปถัดไป แล้วการจองจะแสดงที่นี่</p>
+        <p className="font-medium">{t("empty")}</p>
+        <p className="text-sm text-muted-foreground">{t("emptyHint")}</p>
         <Link href="/hotels" className={buttonVariants({ variant: "outline" })}>
-          ค้นหาที่พัก
+          {t("findStays")}
         </Link>
       </div>
     );
@@ -69,7 +72,7 @@ export function BookingList() {
   return (
     <section aria-labelledby="bookings-heading" className="space-y-4">
       <h2 id="bookings-heading" className="sr-only">
-        การจองของคุณ
+        {t("heading")}
       </h2>
       <div aria-busy={busy} className={cn(LIST, "transition-opacity", busy && "opacity-60")}>
         {data.items.map((booking) => (
@@ -80,7 +83,7 @@ export function BookingList() {
         page={data.page}
         totalPages={data.totalPages}
         hrefFor={pageHref}
-        label="หน้ารายการจอง"
+        label={t("pages")}
       />
     </section>
   );

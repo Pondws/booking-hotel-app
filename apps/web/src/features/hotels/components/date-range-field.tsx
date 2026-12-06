@@ -1,13 +1,14 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations, type Locale } from "next-intl";
 import { BOOKING_TZ, MAX_NIGHTS, todayIn } from "@booking/shared";
 import { Button } from "@booking/ui/components/button";
 import { Calendar } from "@booking/ui/components/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@booking/ui/components/popover";
-import { th } from "@booking/ui/lib/calendar-locales";
+import { enGB, th } from "@booking/ui/lib/calendar-locales";
 import { cn } from "@booking/ui/lib/utils";
-import { formatDateRange, formatDate } from "../format";
+import { intlLocale, useFormat } from "../format";
 
 export type DateRangeValue = { checkIn?: string; checkOut?: string };
 
@@ -20,8 +21,9 @@ type Props = {
   className?: string;
 };
 
-// Thai month + Buddhist-era year in the calendar caption, e.g. "เมษายน 2570"
-const captionFormat = new Intl.DateTimeFormat("th-TH", { month: "long", year: "numeric" });
+// Calendar caption: Thai month + Buddhist-era year ("เมษายน 2570") or "April 2027"
+const CALENDAR_LOCALE = { th, en: enGB } as const;
+const captionFormat = (locale: Locale) => new Intl.DateTimeFormat(intlLocale(locale), { month: "long", year: "numeric" });
 
 // react-day-picker works with local-time Dates; wire dates are plain `YYYY-MM-DD` calendar days.
 function toLocalDate(iso: string): Date {
@@ -39,16 +41,19 @@ function addDays(date: Date, n: number): Date {
   return new Date(date.getFullYear(), date.getMonth(), date.getDate() + n);
 }
 
-function label({ checkIn, checkOut }: DateRangeValue): string {
-  if (checkIn && checkOut) return formatDateRange(checkIn, checkOut);
-  if (checkIn) return `${formatDate(checkIn)} – เลือกวันเช็คเอาท์`;
-  return "เลือกวันที่";
-}
-
 /** Check-in/check-out picker: past days (Bangkok time) and stays over MAX_NIGHTS can't be picked. */
 export function DateRangeField({ value, onChange, id, invalid, describedBy, className }: Props) {
+  const t = useTranslations("hotels.dates");
+  const format = useFormat();
   const [open, setOpen] = useState(false);
   const empty = !value.checkIn;
+  const { checkIn, checkOut } = value;
+  const label =
+    checkIn && checkOut
+      ? format.dateRange(checkIn, checkOut)
+      : checkIn
+        ? t("pickCheckOut", { checkIn: format.date(checkIn) })
+        : t("pick");
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -61,7 +66,7 @@ export function DateRangeField({ value, onChange, id, invalid, describedBy, clas
           aria-describedby={describedBy}
           className={cn("w-full justify-start font-normal", empty && "text-muted-foreground", className)}
         >
-          {label(value)}
+          {label}
         </Button>
       </PopoverTrigger>
       <PopoverContent className="w-auto p-0" align="start">
@@ -79,6 +84,8 @@ export function DateRangeField({ value, onChange, id, invalid, describedBy, clas
 }
 
 function RangeCalendar({ value, onChange }: Pick<Props, "value" | "onChange">) {
+  const { locale } = useFormat();
+  const caption = captionFormat(locale);
   const today = toLocalDate(todayIn(BOOKING_TZ));
   const from = value.checkIn ? toLocalDate(value.checkIn) : undefined;
   const to = value.checkOut ? toLocalDate(value.checkOut) : undefined;
@@ -87,8 +94,8 @@ function RangeCalendar({ value, onChange }: Pick<Props, "value" | "onChange">) {
   return (
     <Calendar
       mode="range"
-      locale={th}
-      formatters={{ formatCaption: (month) => captionFormat.format(month) }}
+      locale={CALENDAR_LOCALE[locale]}
+      formatters={{ formatCaption: (month) => caption.format(month) }}
       numberOfMonths={2}
       defaultMonth={from ?? today}
       selected={{ from, to }}

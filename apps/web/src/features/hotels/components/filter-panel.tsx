@@ -1,9 +1,9 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useId, useState, type FormEvent, type ReactNode } from "react";
+import { useTranslations } from "next-intl";
 import { SlidersHorizontal } from "lucide-react";
-import type { HotelSearchQuery, HotelSort } from "@booking/shared";
+import { HOTEL_SORTS, type HotelSearchQuery, type HotelSort } from "@booking/shared";
 import { Badge } from "@booking/ui/components/badge";
 import { Button } from "@booking/ui/components/button";
 import { Checkbox } from "@booking/ui/components/checkbox";
@@ -12,18 +12,13 @@ import { Label } from "@booking/ui/components/label";
 import { SelectField, type SelectOption } from "@booking/ui/components/select-field";
 import { Skeleton } from "@booking/ui/components/skeleton";
 import { cn } from "@booking/ui/lib/utils";
+import { useRouter } from "@/i18n/navigation";
 import { useHotelAmenities } from "../hooks";
 import { hasActiveFilters, searchHref } from "../search-params";
 
-const SORT_OPTIONS: readonly SelectOption<HotelSort>[] = [
-  { value: "recommended", label: "แนะนำ" },
-  { value: "price_asc", label: "ราคา: ต่ำ → สูง" },
-  { value: "price_desc", label: "ราคา: สูง → ต่ำ" },
-  { value: "rating_desc", label: "คะแนนรีวิวสูงสุด" },
-];
-
+// `null` label = "Any" (translated)
 const RATING_OPTIONS = [
-  { value: undefined, label: "ทั้งหมด" },
+  { value: undefined, label: null },
   { value: 3, label: "3+" },
   { value: 4, label: "4+" },
   { value: 4.5, label: "4.5+" },
@@ -33,6 +28,11 @@ type Patch = Partial<Pick<HotelSearchQuery, "minPrice" | "maxPrice" | "minRating
 
 /** `/hotels` filters + sort. Every change is a URL change (back page 1); the URL is the only state. */
 export function FilterPanel({ query, className }: { query: HotelSearchQuery; className?: string }) {
+  const t = useTranslations("hotels.filters");
+  const sortOptions: readonly SelectOption<HotelSort>[] = HOTEL_SORTS.map((value) => ({
+    value,
+    label: t(`sort.${value}`),
+  }));
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const contentId = useId();
@@ -47,7 +47,7 @@ export function FilterPanel({ query, className }: { query: HotelSearchQuery; cla
       <div className="flex items-center justify-between gap-2">
         <h2 id="filters-heading" className="flex items-center gap-2 font-semibold">
           <SlidersHorizontal aria-hidden className="size-4" />
-          ตัวกรอง
+          {t("title")}
           {activeCount > 0 && <Badge variant="secondary">{activeCount}</Badge>}
         </h2>
         <Button
@@ -59,16 +59,16 @@ export function FilterPanel({ query, className }: { query: HotelSearchQuery; cla
           aria-controls={contentId}
           onClick={() => setOpen((o) => !o)}
         >
-          {open ? "ซ่อน" : "แสดง"}
+          {open ? t("hide") : t("show")}
         </Button>
       </div>
 
       <div id={contentId} className={cn("mt-4 space-y-6", !open && "hidden lg:block")}>
         <div className="space-y-2">
-          <Label htmlFor="filter-sort">เรียงตาม</Label>
+          <Label htmlFor="filter-sort">{t("sortBy")}</Label>
           <SelectField
             id="filter-sort"
-            options={SORT_OPTIONS}
+            options={sortOptions}
             value={query.sort}
             onValueChange={(sort) => apply({ sort })}
             className="w-full"
@@ -78,20 +78,20 @@ export function FilterPanel({ query, className }: { query: HotelSearchQuery; cla
         {/* Remount on URL change so the inputs follow back/forward and "clear" */}
         <PriceRange key={`${query.minPrice ?? ""}-${query.maxPrice ?? ""}`} query={query} onApply={apply} />
 
-        <FilterGroup legend="คะแนนรีวิว">
+        <FilterGroup legend={t("rating")}>
           <div className="flex flex-wrap gap-2">
             {RATING_OPTIONS.map(({ value, label }) => {
               const active = query.minRating === value;
               return (
                 <Button
-                  key={label}
+                  key={label ?? "any"}
                   type="button"
                   size="sm"
                   variant={active ? "default" : "outline"}
                   aria-pressed={active}
                   onClick={() => apply({ minRating: value })}
                 >
-                  {label}
+                  {label ?? t("any")}
                 </Button>
               );
             })}
@@ -116,7 +116,7 @@ export function FilterPanel({ query, className }: { query: HotelSearchQuery; cla
               })
             }
           >
-            ล้างตัวกรองทั้งหมด
+            {t("clearAll")}
           </Button>
         )}
       </div>
@@ -135,35 +135,36 @@ function FilterGroup({ legend, children }: { legend: string; children: ReactNode
 
 /** Whole baht, empty = no bound. Applied on submit so typing doesn't fire a search per keystroke. */
 function PriceRange({ query, onApply }: { query: HotelSearchQuery; onApply: (patch: Patch) => void }) {
+  const t = useTranslations("hotels.filters");
   const [min, setMin] = useState(query.minPrice?.toString() ?? "");
   const [max, setMax] = useState(query.maxPrice?.toString() ?? "");
   const [error, setError] = useState<string | null>(null);
 
   const toBound = (v: string): number | undefined | null => {
-    const t = v.trim();
-    if (t === "") return undefined;
-    return /^\d{1,8}$/.test(t) ? Number(t) : null;
+    const trimmed = v.trim();
+    if (trimmed === "") return undefined;
+    return /^\d{1,8}$/.test(trimmed) ? Number(trimmed) : null;
   };
 
   const onSubmit = (event: FormEvent) => {
     event.preventDefault();
     const minPrice = toBound(min);
     const maxPrice = toBound(max);
-    if (minPrice === null || maxPrice === null) return setError("กรอกราคาเป็นตัวเลขจำนวนเต็ม");
+    if (minPrice === null || maxPrice === null) return setError(t("priceWhole"));
     if (minPrice !== undefined && maxPrice !== undefined && maxPrice < minPrice) {
-      return setError("ราคาสูงสุดต้องไม่น้อยกว่าราคาต่ำสุด");
+      return setError(t("priceOrder"));
     }
     setError(null);
     onApply({ minPrice, maxPrice });
   };
 
   return (
-    <form onSubmit={onSubmit} noValidate aria-label="ช่วงราคา">
-      <FilterGroup legend="ราคาต่อคืน (บาท)">
+    <form onSubmit={onSubmit} noValidate aria-label={t("priceRange")}>
+      <FilterGroup legend={t("pricePerNight")}>
         <div className="grid grid-cols-2 gap-2">
           <div className="space-y-1">
             <Label htmlFor="filter-min-price" className="text-xs text-muted-foreground">
-              ต่ำสุด
+              {t("min")}
             </Label>
             <Input
               id="filter-min-price"
@@ -176,12 +177,12 @@ function PriceRange({ query, onApply }: { query: HotelSearchQuery; onApply: (pat
           </div>
           <div className="space-y-1">
             <Label htmlFor="filter-max-price" className="text-xs text-muted-foreground">
-              สูงสุด
+              {t("max")}
             </Label>
             <Input
               id="filter-max-price"
               inputMode="numeric"
-              placeholder="ไม่จำกัด"
+              placeholder={t("noLimit")}
               value={max}
               aria-invalid={!!error}
               onChange={(e) => setMax(e.target.value)}
@@ -194,7 +195,7 @@ function PriceRange({ query, onApply }: { query: HotelSearchQuery; onApply: (pat
           </p>
         )}
         <Button type="submit" variant="outline" size="sm" className="w-full">
-          ใช้ช่วงราคา
+          {t("applyPrice")}
         </Button>
       </FilterGroup>
     </form>
@@ -202,12 +203,14 @@ function PriceRange({ query, onApply }: { query: HotelSearchQuery; onApply: (pat
 }
 
 function AmenityFilter({ selected, onChange }: { selected: string[]; onChange: (codes: string[] | undefined) => void }) {
+  const t = useTranslations("hotels");
+  const tc = useTranslations("common.actions");
   const { data, isPending, isError, refetch, isFetching } = useHotelAmenities();
 
   let body: ReactNode;
   if (isPending) {
     body = (
-      <div className="space-y-2" role="status" aria-busy="true" aria-label="กำลังโหลดสิ่งอำนวยความสะดวก">
+      <div className="space-y-2" role="status" aria-busy="true" aria-label={t("filters.amenitiesLoading")}>
         <Skeleton className="h-4 w-3/4" />
         <Skeleton className="h-4 w-2/3" />
         <Skeleton className="h-4 w-1/2" />
@@ -216,14 +219,14 @@ function AmenityFilter({ selected, onChange }: { selected: string[]; onChange: (
   } else if (isError) {
     body = (
       <div className="space-y-2">
-        <p className="text-sm text-muted-foreground">โหลดตัวเลือกไม่ได้</p>
+        <p className="text-sm text-muted-foreground">{t("filters.amenitiesError")}</p>
         <Button type="button" variant="outline" size="sm" onClick={() => void refetch()} disabled={isFetching}>
-          {isFetching ? "กำลังลองใหม่…" : "ลองใหม่"}
+          {isFetching ? t("results.retrying") : tc("retry")}
         </Button>
       </div>
     );
   } else if (data.length === 0) {
-    body = <p className="text-sm text-muted-foreground">ยังไม่มีตัวเลือก</p>;
+    body = <p className="text-sm text-muted-foreground">{t("filters.amenitiesEmpty")}</p>;
   } else {
     body = (
       <ul className="space-y-2">
@@ -250,5 +253,5 @@ function AmenityFilter({ selected, onChange }: { selected: string[]; onChange: (
     );
   }
 
-  return <FilterGroup legend="สิ่งอำนวยความสะดวก">{body}</FilterGroup>;
+  return <FilterGroup legend={t("filters.amenities")}>{body}</FilterGroup>;
 }

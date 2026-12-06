@@ -1,29 +1,31 @@
 "use client";
 
-import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useTranslations } from "next-intl";
 import type { z } from "zod";
 import { loginSchema, safeNextPath } from "@booking/shared";
 import { Button } from "@booking/ui/components/button";
 import { Input } from "@booking/ui/components/input";
 import { Label } from "@booking/ui/components/label";
-import { applyServerFieldErrors, formErrorMessage } from "@/lib/form-errors";
-import { thaiResolver } from "@/lib/messages-th";
+import { Link } from "@/i18n/navigation";
+import { useFormErrors } from "@/lib/form-errors";
 import { useLeaveAuth, withNext } from "../auth-navigation";
 import { useLogin, useMe } from "../hooks";
-import { GoogleLoginButton, googleLoginErrorMessage } from "./google-login-button";
+import { GoogleLoginButton, useGoogleLoginErrorMessage } from "./google-login-button";
 
 type FormInput = z.input<typeof loginSchema>;
 type FormOutput = z.output<typeof loginSchema>;
 
 export function LoginForm() {
+  const t = useTranslations("auth");
+  const formErrors = useFormErrors();
   const leave = useLeaveAuth();
   const searchParams = useSearchParams();
   const target = safeNextPath(searchParams.get("next"));
-  const googleError = googleLoginErrorMessage(searchParams.get("oauth_error"));
+  const googleError = useGoogleLoginErrorMessage(searchParams.get("oauth_error"));
   const { data: me } = useMe();
   const login = useLogin();
   const [formError, setFormError] = useState<string | null>(null);
@@ -32,7 +34,7 @@ export function LoginForm() {
     handleSubmit,
     setError,
     formState: { errors },
-  } = useForm<FormInput, unknown, FormOutput>({ resolver: thaiResolver(zodResolver(loginSchema)) });
+  } = useForm<FormInput, unknown, FormOutput>({ resolver: formErrors.resolver(zodResolver(loginSchema)) });
 
   // Signed in (already, or just now): leave the login page / dialog (once)
   const left = useRef(false);
@@ -46,8 +48,8 @@ export function LoginForm() {
     setFormError(null);
     login.mutate(values, {
       onError: (error) => {
-        if (!applyServerFieldErrors(error, setError, ["email", "password"])) {
-          setFormError(formErrorMessage(error));
+        if (!formErrors.applyFieldErrors(error, setError, ["email", "password"])) {
+          setFormError(formErrors.message(error));
         }
       },
     });
@@ -56,15 +58,15 @@ export function LoginForm() {
   return (
     <form onSubmit={onSubmit} noValidate className="space-y-4">
       <div className="space-y-2">
-        <Label htmlFor="email">อีเมล</Label>
+        <Label htmlFor="email">{t("fields.email")}</Label>
         <Input id="email" type="email" autoComplete="email" aria-invalid={!!errors.email} {...register("email")} />
         {errors.email && <p className="text-sm text-destructive">{errors.email.message}</p>}
       </div>
       <div className="space-y-2">
         <div className="flex items-center justify-between gap-3">
-          <Label htmlFor="password">รหัสผ่าน</Label>
+          <Label htmlFor="password">{t("fields.password")}</Label>
           <Link href="/forgot-password" className="text-sm text-muted-foreground underline-offset-4 hover:underline">
-            ลืมรหัสผ่าน?
+            {t("login.forgot")}
           </Link>
         </div>
         <Input
@@ -82,13 +84,13 @@ export function LoginForm() {
         </p>
       )}
       <Button type="submit" className="w-full" disabled={login.isPending}>
-        {login.isPending ? "กำลังเข้าสู่ระบบ…" : "เข้าสู่ระบบ"}
+        {login.isPending ? t("login.submitting") : t("login.submit")}
       </Button>
       <GoogleLoginButton next={target} />
       <p className="text-center text-sm text-muted-foreground">
-        ยังไม่มีบัญชี?{" "}
+        {t("login.noAccount")}{" "}
         <Link href={withNext("/register", target)} replace className="text-foreground underline underline-offset-4">
-          สมัครสมาชิก
+          {t("login.register")}
         </Link>
       </p>
     </form>

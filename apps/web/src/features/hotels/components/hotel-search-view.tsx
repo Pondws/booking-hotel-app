@@ -1,6 +1,7 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { parseSearchParams } from "../search-params";
 import { FilterPanel } from "./filter-panel";
 import { HotelResults } from "./hotel-results";
@@ -8,6 +9,7 @@ import { SearchBar } from "./search-bar";
 
 /** `/hotels`: the URL is the only source of search state. */
 export function HotelSearchView() {
+  const t = useTranslations("hotels.search");
   const searchParams = useSearchParams();
   const query = parseSearchParams(new URLSearchParams(searchParams.toString()));
 
@@ -23,7 +25,7 @@ export function HotelSearchView() {
         <FilterPanel query={query} className="lg:sticky lg:top-24" />
         <div className="space-y-4 lg:col-span-3">
           <h1 className="text-2xl font-semibold tracking-tight">
-            {query.city ? `ที่พักใน ${query.city}` : "ที่พักทั้งหมด"}
+            {query.city ? t("titleCity", { city: query.city }) : t("titleAll")}
           </h1>
           <HotelResults query={query} showCount />
         </div>
