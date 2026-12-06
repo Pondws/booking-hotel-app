@@ -21,7 +21,8 @@ import { formatDateTime } from "@/features/audit-logs/format";
 import { HotelFilterSelect } from "@/features/hotels/components/hotel-filter-select";
 import { useAdminReviews } from "../hooks";
 import { parseListParams, serializeListParams } from "../list-params";
-import { ReviewVisibilityDialog } from "./review-visibility-dialog";
+import { ROW_ACTIONS_COLUMN } from "@/components/row-actions";
+import { ReviewRowActions } from "./review-visibility-dialog";
 
 const VISIBILITY_LABELS: Record<AdminReviewVisibilityFilter, string> = {
   all: "ทุกสถานะ",
@@ -75,9 +76,9 @@ const COLUMNS: DataTableColumn<AdminReview>[] = [
     id: "status",
     header: "สถานะ",
     cell: (r) =>
-      r.isHidden ? <Badge variant="outline">ซ่อนแล้ว</Badge> : <Badge variant="secondary">แสดงอยู่</Badge>,
+      r.isHidden ? <Badge variant="orange">ซ่อนแล้ว</Badge> : <Badge variant="success">แสดงอยู่</Badge>,
   },
-  { id: "actions", header: <span className="sr-only">การทำงาน</span>, cell: (r) => <ReviewVisibilityDialog review={r} /> },
+  { ...ROW_ACTIONS_COLUMN, cell: (r) => <ReviewRowActions review={r} /> },
 ];
 
 export function ReviewList() {

@@ -1,12 +1,14 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Plus } from "lucide-react";
 import type { AdminRoomTypeSummary } from "@booking/shared";
 import { Button } from "@booking/ui/components/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@booking/ui/components/card";
 import { DataTable, DataTableSkeleton, type DataTableColumn } from "@booking/ui/components/data-table";
 import { Pagination } from "@/components/pagination";
+import { ROW_ACTIONS_COLUMN, RowActions } from "@/components/row-actions";
 import { HotelStatusBadge } from "@/features/hotels/components/hotel-list";
 import { useClientPagination } from "@/lib/use-client-pagination";
 import { formatMoney } from "../format";
@@ -38,11 +40,23 @@ function columns(hotelId: string, currency: string): DataTableColumn<AdminRoomTy
       cell: (rt) => `${rt.activeRoomCount} / ${rt.roomCount}`,
     },
     { id: "status", header: "สถานะ", cell: (rt) => <HotelStatusBadge isActive={rt.isActive} /> },
+    { ...ROW_ACTIONS_COLUMN, cell: (rt) => <RoomTypeRowActions hotelId={hotelId} roomType={rt} /> },
   ];
+}
+
+function RoomTypeRowActions({ hotelId, roomType }: { hotelId: string; roomType: AdminRoomTypeSummary }) {
+  const router = useRouter();
+  return (
+    <RowActions
+      label={roomType.name}
+      onEdit={() => router.push(`/hotels/${hotelId}/room-types/${roomType.id}`)}
+    />
+  );
 }
 
 /** Room types of one hotel, shown under the hotel form. */
 export function RoomTypeList({ hotelId, currency }: { hotelId: string; currency: string }) {
+  const router = useRouter();
   const { data, isPending, isError, refetch, isFetching } = useRoomTypes(hotelId);
   const { pageRows, paginationProps } = useClientPagination(data);
 
@@ -73,6 +87,7 @@ export function RoomTypeList({ hotelId, currency }: { hotelId: string; currency:
             columns={columns(hotelId, currency)}
             rows={pageRows}
             getRowKey={(rt) => rt.id}
+            onRowClick={(rt) => router.push(`/hotels/${hotelId}/room-types/${rt.id}`)}
             busy={isFetching}
             empty="ยังไม่มีประเภทห้อง เพิ่มอย่างน้อย 1 ประเภทเพื่อให้ลูกค้าจองโรงแรมนี้ได้"
             pagination={

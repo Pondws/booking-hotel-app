@@ -36,7 +36,7 @@ function Stays({
                   ห้อง {s.room.number} · {s.roomType.name} · {s.hotel.name}
                 </p>
               </div>
-              <Badge variant={s.done ? "outline" : "secondary"}>{s.done ? labels.done : labels.pending}</Badge>
+              <Badge variant={s.done ? "success" : "warning"}>{s.done ? labels.done : labels.pending}</Badge>
             </li>
           ))}
         </ul>

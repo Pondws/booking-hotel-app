@@ -16,6 +16,14 @@ const badgeVariants = cva(
         outline:
           "border-border text-foreground [a&]:hover:bg-accent [a&]:hover:text-accent-foreground",
         ghost: "[a&]:hover:bg-accent [a&]:hover:text-accent-foreground",
+        // Soft status colours: tinted background + coloured text (admin status columns)
+        success: "bg-success/15 text-success",
+        warning: "bg-warning/15 text-warning",
+        info: "bg-info/15 text-info",
+        danger: "bg-destructive/15 text-destructive",
+        violet: "bg-violet/15 text-violet",
+        orange: "bg-orange/15 text-orange",
+        neutral: "bg-muted text-muted-foreground",
         link: "text-primary underline-offset-4 [a&]:hover:underline",
       },
     },
@@ -25,22 +33,30 @@ const badgeVariants = cva(
   }
 )
 
+/** Status variants start with a dot in the text colour. */
+const STATUS_VARIANTS = new Set(["success", "warning", "info", "danger", "neutral", "violet", "orange"])
+
 function Badge({
   className,
   variant = "default",
   asChild = false,
+  children,
   ...props
 }: React.ComponentProps<"span"> &
   VariantProps<typeof badgeVariants> & { asChild?: boolean }) {
   const Comp = asChild ? Slot.Root : "span"
+  const dot = !asChild && variant != null && STATUS_VARIANTS.has(variant)
 
   return (
     <Comp
       data-slot="badge"
       data-variant={variant}
-      className={cn(badgeVariants({ variant }), className)}
+      className={cn(badgeVariants({ variant }), dot && "gap-1.5", className)}
       {...props}
-    />
+    >
+      {dot && <span className="size-1.5 shrink-0 rounded-full bg-current" aria-hidden />}
+      {children}
+    </Comp>
   )
 }
 

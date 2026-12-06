@@ -11,6 +11,7 @@ import { Label } from "@booking/ui/components/label";
 import { SearchX } from "lucide-react";
 import { EmptyState } from "@/components/empty-state";
 import { Pagination } from "@/components/pagination";
+import { ROW_ACTIONS_COLUMN, RowActions } from "@/components/row-actions";
 import { useStaffList } from "../hooks";
 import { StaffStatusBadge } from "./staff-access-card";
 import { parseListParams, serializeListParams } from "../list-params";
@@ -49,7 +50,13 @@ const COLUMNS: DataTableColumn<AdminStaffSummary>[] = [
       ),
   },
   { id: "status", header: "สถานะ", cell: (s) => <StaffStatusBadge isActive={s.isActive} /> },
+  { ...ROW_ACTIONS_COLUMN, cell: (s) => <StaffRowActions staff={s} /> },
 ];
+
+function StaffRowActions({ staff }: { staff: AdminStaffSummary }) {
+  const router = useRouter();
+  return <RowActions label={staff.name} onEdit={() => router.push(`/staff/${staff.id}`)} />;
+}
 
 export function StaffList() {
   const router = useRouter();
@@ -99,6 +106,7 @@ export function StaffList() {
             columns={COLUMNS}
             rows={data.items}
             getRowKey={(s) => s.id}
+            onRowClick={(s) => router.push(`/staff/${s.id}`)}
             busy={isPlaceholderData}
             emptyIcon={query.q !== undefined ? <SearchX className="size-6" /> : undefined}
             empty={

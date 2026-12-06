@@ -16,6 +16,7 @@ import { SelectField } from "@booking/ui/components/select-field";
 import { SearchX } from "lucide-react";
 import { EmptyState } from "@/components/empty-state";
 import { Pagination } from "@/components/pagination";
+import { ROW_ACTIONS_COLUMN, RowActions } from "@/components/row-actions";
 import { useMe } from "@/features/auth/hooks";
 import { useAdminHotels } from "../hooks";
 import { parseListParams, serializeListParams } from "../list-params";
@@ -34,7 +35,7 @@ const dateFormat = new Intl.DateTimeFormat("th-TH", {
 });
 
 export function HotelStatusBadge({ isActive }: { isActive: boolean }) {
-  return <Badge variant={isActive ? "secondary" : "outline"}>{isActive ? "เปิดใช้งาน" : "ปิดใช้งาน"}</Badge>;
+  return <Badge variant={isActive ? "success" : "danger"}>{isActive ? "เปิดใช้งาน" : "ปิดใช้งาน"}</Badge>;
 }
 
 const COLUMNS: DataTableColumn<AdminHotelSummary>[] = [
@@ -56,7 +57,13 @@ const COLUMNS: DataTableColumn<AdminHotelSummary>[] = [
     className: "text-muted-foreground tabular-nums",
     cell: (hotel) => dateFormat.format(new Date(hotel.updatedAt)),
   },
+  { ...ROW_ACTIONS_COLUMN, cell: (hotel) => <HotelRowActions hotel={hotel} /> },
 ];
+
+function HotelRowActions({ hotel }: { hotel: AdminHotelSummary }) {
+  const router = useRouter();
+  return <RowActions label={hotel.name} onEdit={() => router.push(`/hotels/${hotel.id}`)} />;
+}
 
 export function HotelList() {
   const router = useRouter();
@@ -120,6 +127,7 @@ export function HotelList() {
             columns={COLUMNS}
             rows={data.items}
             getRowKey={(hotel) => hotel.id}
+            onRowClick={(hotel) => router.push(`/hotels/${hotel.id}`)}
             busy={isPlaceholderData}
             emptyIcon={hasFilters ? <SearchX className="size-6" /> : undefined}
             empty={

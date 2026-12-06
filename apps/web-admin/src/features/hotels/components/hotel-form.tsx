@@ -16,6 +16,7 @@ import { AmenitiesSection } from "@/features/amenities/components/amenities-fiel
 import { ImagesSection } from "@/features/uploads/components/images-field";
 import { applyServerFieldErrors } from "@/lib/form-errors";
 import { thaiResolver } from "@/lib/messages-th";
+import { useResetOnLeave } from "@/lib/use-reset-on-leave";
 import { useCreateHotel, useSaveHotel } from "../hooks";
 
 type FormInput = z.input<typeof hotelContentInputSchema>;
@@ -58,7 +59,7 @@ function toFormValues(hotel: AdminHotel): FormInput {
 }
 
 type HotelFormProps = {
-  /** Edit this hotel; without it the form creates a new one (ADMIN) and opens its page. */
+  /** Edit this hotel; without it the form creates a new one (ADMIN). Either way a save returns to the list. */
   hotel?: AdminHotel;
   /** Left side of the header (page title, status…). */
   heading: ReactNode;
@@ -84,9 +85,14 @@ export function HotelForm({ hotel, heading, tabs, children }: HotelFormProps) {
     handleSubmit,
     setError,
     reset,
-    formState: { errors, isDirty },
+    formState: { errors, isDirty, isSubmitting },
   } = form;
   const hasFieldError = FIELDS.some((f) => errors[f]?.type === "server");
+  // Coming back later (the page stays mounted) shows a fresh form, not the last values / "saved"
+  useResetOnLeave(() => {
+    reset();
+    mutation.reset();
+  });
 
   const onSubmit = handleSubmit((values) => {
     mutation.reset();
@@ -97,10 +103,17 @@ export function HotelForm({ hotel, heading, tabs, children }: HotelFormProps) {
     const onError = (error: unknown) => {
       applyServerFieldErrors(error, setError, FIELDS);
     };
+    // Saved → back to the list (the header keeps Save disabled meanwhile, so it can't be sent twice)
     if (isCreate) {
-      create.mutate(input, { onSuccess: (created) => router.push(`/hotels/${created.id}`), onError });
+      create.mutate(input, { onSuccess: () => router.push("/hotels"), onError });
     } else {
-      save.mutate(input, { onSuccess: (updated) => reset(toFormValues(updated)), onError });
+      save.mutate(input, {
+        onSuccess: (updated) => {
+          reset(toFormValues(updated));
+          router.push("/hotels");
+        },
+        onError,
+      });
     }
   });
 
@@ -123,7 +136,7 @@ export function HotelForm({ hotel, heading, tabs, children }: HotelFormProps) {
         isCreate={isCreate}
         createLabel="สร้างโรงแรม"
         isDirty={isDirty}
-        isPending={mutation.isPending}
+        isPending={isSubmitting || mutation.isPending}
         isSuccess={mutation.isSuccess}
         error={mutation.error}
         hasFieldError={hasFieldError}

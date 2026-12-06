@@ -23,6 +23,12 @@
   --accent: oklch(0.97 0 0);
   --accent-foreground: oklch(0.205 0 0);
   --destructive: oklch(0.577 0.245 27.325);
+  /* Status colours (badges): text colour; the background is the same colour at low opacity */
+  --success: oklch(0.527 0.154 150.069);
+  --warning: oklch(0.555 0.163 48.998);
+  --info: oklch(0.546 0.215 262.881);
+  --violet: oklch(0.541 0.247 293.009);
+  --orange: oklch(0.553 0.195 38.402);
   --border: oklch(0.922 0 0);
   --input: oklch(0.922 0 0);
   --ring: oklch(0.708 0 0);
@@ -57,6 +63,11 @@
   --accent: oklch(0.269 0 0);
   --accent-foreground: oklch(0.985 0 0);
   --destructive: oklch(0.704 0.191 22.216);
+  --success: oklch(0.792 0.209 151.711);
+  --warning: oklch(0.837 0.128 66.29);
+  --info: oklch(0.707 0.165 254.624);
+  --violet: oklch(0.702 0.183 293.541);
+  --orange: oklch(0.75 0.183 55.934);
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);
   --ring: oklch(0.556 0 0);
@@ -93,6 +104,11 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-info: var(--info);
+  --color-violet: var(--violet);
+  --color-orange: var(--orange);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);

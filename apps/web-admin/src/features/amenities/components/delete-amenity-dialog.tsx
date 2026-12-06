@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { Trash2 } from "lucide-react";
 import type { AdminAmenity } from "@booking/shared";
 import {
   AlertDialog,
@@ -23,10 +24,23 @@ export function usageText(a: AdminAmenity): string {
   return a.roomTypeCount === 0 ? "ยังไม่มีประเภทห้องใช้" : `${a.roomTypeCount} ประเภทห้อง`;
 }
 
-/** Delete from the amenity page, then back to the catalog. The dialog says where it's in use first. */
-export function DeleteAmenityDialog({ amenity }: { amenity: AdminAmenity }) {
+type DeleteAmenityDialogProps = {
+  amenity: AdminAmenity;
+  /** Controlled (opened from a table row's ⋮ menu): no trigger button is rendered. */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+};
+
+/**
+ * Delete an amenity, then go to the catalog. The dialog says where it's in use first. Renders its own Delete
+ * button (amenity page header) unless `open` is controlled.
+ */
+export function DeleteAmenityDialog({ amenity, open: controlledOpen, onOpenChange }: DeleteAmenityDialogProps) {
   const router = useRouter();
-  const [open, setOpen] = useState(false);
+  const [ownOpen, setOwnOpen] = useState(false);
+  const isControlled = controlledOpen !== undefined;
+  const open = isControlled ? controlledOpen : ownOpen;
+  const setOpen = (next: boolean) => (isControlled ? onOpenChange?.(next) : setOwnOpen(next));
   const mutation = useDeleteAmenity();
   const inUse = amenity.hotelCount + amenity.roomTypeCount > 0;
   return (
@@ -38,11 +52,14 @@ export function DeleteAmenityDialog({ amenity }: { amenity: AdminAmenity }) {
         setOpen(next);
       }}
     >
-      <AlertDialogTrigger asChild>
-        <Button type="button" variant="outline" className="text-destructive">
-          ลบ
-        </Button>
-      </AlertDialogTrigger>
+      {!isControlled && (
+        <AlertDialogTrigger asChild>
+          <Button type="button" variant="outline" className="text-destructive">
+            <Trash2 className="size-4" aria-hidden />
+            ลบ
+          </Button>
+        </AlertDialogTrigger>
+      )}
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>ลบ {amenity.name}?</AlertDialogTitle>
@@ -65,7 +82,12 @@ export function DeleteAmenityDialog({ amenity }: { amenity: AdminAmenity }) {
             onClick={(event) => {
               // Stay open to show a failure; leave the page on success
               event.preventDefault();
-              mutation.mutate(amenity.id, { onSuccess: () => router.push("/amenities") });
+              mutation.mutate(amenity.id, {
+                onSuccess: () => {
+                  setOpen(false);
+                  router.push("/amenities");
+                },
+              });
             }}
           >
             {mutation.isPending ? "กำลังลบ…" : "ลบ"}
