@@ -147,7 +147,8 @@ export async function updateStaff(actor: PublicUser, userId: string, data: Updat
 
 export async function assignHotel(actor: PublicUser, userId: string, hotelId: string): Promise<AdminStaff> {
   const before = await getStaff(userId);
-  const hotel = await prisma.hotel.count({ where: { id: hotelId } });
+  // An archived (deleted) hotel can't get staff back
+  const hotel = await prisma.hotel.count({ where: { id: hotelId, archivedAt: null } });
   if (hotel === 0) throw new AppError(404, "NOT_FOUND", "Hotel not found");
   const existing = await prisma.hotelStaff.count({ where: { userId, hotelId } });
   if (existing > 0) throw new AppError(409, "CONFLICT", "This staff member already works at this hotel");

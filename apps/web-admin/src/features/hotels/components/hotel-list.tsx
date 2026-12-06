@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useState } from "react";
 import type { AdminHotelListQuery, AdminHotelSummary } from "@booking/shared";
 import { Badge } from "@booking/ui/components/badge";
 import { Button } from "@booking/ui/components/button";
@@ -20,6 +21,7 @@ import { ROW_ACTIONS_COLUMN, RowActions } from "@/components/row-actions";
 import { useMe } from "@/features/auth/hooks";
 import { useAdminHotels } from "../hooks";
 import { parseListParams, serializeListParams } from "../list-params";
+import { DeleteHotelDialog } from "./delete-hotel-dialog";
 
 const STATUS_OPTIONS = [
   { value: "all", label: "ทุกสถานะ" },
@@ -60,9 +62,22 @@ const COLUMNS: DataTableColumn<AdminHotelSummary>[] = [
   { ...ROW_ACTIONS_COLUMN, cell: (hotel) => <HotelRowActions hotel={hotel} /> },
 ];
 
+/** Delete shows for ADMIN on deactivated hotels with no delete blockers (the API enforces all of it). */
 function HotelRowActions({ hotel }: { hotel: AdminHotelSummary }) {
   const router = useRouter();
-  return <RowActions label={hotel.name} onEdit={() => router.push(`/hotels/${hotel.id}`)} />;
+  const { data: me } = useMe();
+  const [deleting, setDeleting] = useState(false);
+  const canDelete = me?.role === "ADMIN" && hotel.deletable && !hotel.isActive;
+  return (
+    <>
+      <RowActions
+        label={hotel.name}
+        onEdit={() => router.push(`/hotels/${hotel.id}`)}
+        onDelete={canDelete ? () => setDeleting(true) : undefined}
+      />
+      {canDelete && <DeleteHotelDialog hotel={hotel} open={deleting} onOpenChange={setDeleting} />}
+    </>
+  );
 }
 
 export function HotelList() {
