@@ -13,6 +13,7 @@ import type { Prisma } from "../generated/prisma/client";
 import { AppError } from "../lib/app-error";
 import { prisma } from "../lib/prisma";
 import { imageOrder } from "../lib/image-order";
+import { isForeignKeyViolation, isRecordNotFound } from "../lib/prisma-errors";
 import { assertAmenityScope } from "./amenity.service";
 import { hotelSnapshot, recordAudit } from "./audit.service";
 import { assertStoredImages } from "./upload.service";
@@ -38,14 +39,26 @@ export const adminHotelSelect = {
     select: { amenity: { select: { id: true, code: true, name: true } } },
     orderBy: { amenity: { name: "asc" } },
   },
+  roomTypes: bookedRoomTypeSelect(),
 } satisfies Prisma.HotelSelect;
+
+/** At most one room type that has a booking (any status) — empty = the hotel can be deleted. */
+function bookedRoomTypeSelect() {
+  return {
+    where: { rooms: { some: { bookings: { some: {} } } } },
+    select: { id: true },
+    take: 1,
+  } satisfies Prisma.Hotel$roomTypesArgs;
+}
 
 export type AdminHotelRow = Prisma.HotelGetPayload<{ select: typeof adminHotelSelect }>;
 
 export function toAdminHotel(row: AdminHotelRow): AdminHotel {
+  const { roomTypes, ...rest } = row;
   return {
-    ...row,
+    ...rest,
     amenities: row.amenities.map((a) => a.amenity),
+    deletable: roomTypes.length === 0,
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
   };
@@ -82,6 +95,7 @@ export async function listAdminHotels(
         isActive: true,
         updatedAt: true,
         images: { select: { url: true, alt: true }, orderBy: [...imageOrder], take: 1 },
+        roomTypes: bookedRoomTypeSelect(),
       },
     }),
   ]);
@@ -94,6 +108,7 @@ export async function listAdminHotels(
       city: h.city,
       isActive: h.isActive,
       coverImage: h.images[0] ?? null,
+      deletable: h.roomTypes.length === 0,
       updatedAt: h.updatedAt.toISOString(),
     })),
     page,
@@ -216,6 +231,47 @@ export async function saveHotelContent(
     prisma.hotelAmenity.createMany({ data: amenityIds.map((amenityId) => ({ hotelId, amenityId })) }),
   ]);
   return auditHotel(actor, hotelId, before);
+}
+
+const hasBookings = () =>
+  new AppError(409, "CONFLICT", "This hotel has bookings, so it can't be deleted. Deactivate it instead.");
+const stillActive = () => new AppError(409, "CONFLICT", "Deactivate the hotel before deleting it.");
+
+/**
+ * ADMIN only, only once the hotel is deactivated, and only while no booking (any status) was ever made at it —
+ * bookings keep the guest's history and payments. Deletes the hotel with its room types, rooms and rate periods
+ * (those are `onDelete: Restrict`, so they go first) in one transaction; images, amenity links, staff
+ * assignments, promotions and wishlist items cascade, and the hotel's audit rows keep their history
+ * (hotelId → null). Races are caught inside the transaction: a booking made after the check fails the
+ * `Booking.room` Restrict FK, and a reactivation makes the conditional hotel delete miss (P2025) — both → 409.
+ */
+export async function deleteHotel(actor: PublicUser, hotelId: string): Promise<void> {
+  const before = await getAdminHotel(hotelId);
+  if (before.isActive) throw stillActive();
+  if (!before.deletable) throw hasBookings();
+  const roomType = { hotelId };
+  try {
+    await prisma.$transaction([
+      prisma.ratePeriod.deleteMany({ where: { roomType } }),
+      prisma.room.deleteMany({ where: { roomType } }),
+      prisma.roomType.deleteMany({ where: roomType }),
+      prisma.hotel.delete({ where: { id: hotelId, isActive: false } }),
+    ]);
+  } catch (err) {
+    if (isForeignKeyViolation(err)) throw hasBookings();
+    if (isRecordNotFound(err)) throw stillActive();
+    throw err;
+  }
+  await recordAudit({
+    actor,
+    entityType: "HOTEL",
+    entityId: hotelId,
+    entityLabel: before.name,
+    // The hotel row is gone, so the entry can't point at it
+    hotelId: null,
+    before: hotelSnapshot(before),
+    after: null,
+  });
 }
 
 export async function setHotelStatus(actor: PublicUser, hotelId: string, isActive: boolean): Promise<AdminHotel> {

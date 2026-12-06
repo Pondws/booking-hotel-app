@@ -9,7 +9,7 @@ import type {
 } from "@booking/shared";
 import type { Request, Response } from "express";
 import { AppError } from "../lib/app-error";
-import { ok } from "../lib/http";
+import { noContent, ok } from "../lib/http";
 import * as adminHotelService from "../services/admin-hotel.service";
 import { currentUser } from "./booking.controller";
 
@@ -58,6 +58,11 @@ export async function replaceHotelAmenities(
   res: Response<unknown, HotelParams>,
 ) {
   ok(res, await adminHotelService.replaceHotelAmenities(currentUser(req), res.locals.params.hotelId, req.body));
+}
+
+export async function deleteHotel(req: Request, res: Response<unknown, HotelParams>) {
+  await adminHotelService.deleteHotel(currentUser(req), res.locals.params.hotelId);
+  noContent(res);
 }
 
 export async function setHotelStatus(

@@ -51,6 +51,9 @@ const EXACT: Record<string, string> = {
   "Too many attempts, try again later": "พยายามหลายครั้งเกินไป กรุณาลองใหม่ภายหลัง",
   "This room type has rooms or rates, so it can't be deleted. Deactivate it instead.":
     "ประเภทห้องนี้มีห้องหรือช่วงราคาอยู่ จึงลบไม่ได้ ให้ปิดใช้งานแทน",
+  "This hotel has bookings, so it can't be deleted. Deactivate it instead.":
+    "โรงแรมนี้มีการจองแล้ว จึงลบไม่ได้ ให้ปิดใช้งานแทน",
+  "Deactivate the hotel before deleting it.": "ต้องปิดใช้งานโรงแรมก่อนจึงจะลบได้",
   "Only hotel amenities can be added": "เลือกได้เฉพาะสิ่งอำนวยความสะดวกของโรงแรม",
   "Only room amenities can be added": "เลือกได้เฉพาะสิ่งอำนวยความสะดวกของห้อง",
   "Upload a JPEG, PNG or WebP image": "กรุณาอัปโหลดรูปภาพ JPEG, PNG หรือ WebP",
