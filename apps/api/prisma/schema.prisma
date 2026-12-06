@@ -115,6 +115,9 @@ model Hotel {
   checkInTime  String  @default("14:00") @map("check_in_time") @db.VarChar(5)
   checkOutTime String  @default("12:00") @map("check_out_time") @db.VarChar(5)
   isActive    Boolean  @default(true) @map("is_active")
+  /// Set when an ADMIN deletes a hotel that has (finished) bookings: the row stays so guests' bookings,
+  /// payments and reviews keep their hotel, but admin pages treat it as gone. Always isActive = false.
+  archivedAt  DateTime? @map("archived_at")
   createdAt   DateTime @default(now()) @map("created_at")
   updatedAt   DateTime @updatedAt @map("updated_at")
 
@@ -129,6 +132,7 @@ model Hotel {
   supportRequests SupportRequest[]
 
   @@index([city])
+  @@index([archivedAt])
   @@map("hotels")
 }
 

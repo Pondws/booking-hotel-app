@@ -87,7 +87,10 @@ apps/
                          # never store a balance; pointsEarned is written with COMPLETED at check-out),
                          # availability.service.ts availableRoomCounts,
                          # payment.service.ts — settlePayment is the ONLY code that moves a Payment out of PENDING,
-                         # admin-hotel.service.ts — admin hotel list/detail/writes, all writes return AdminHotel,
+                         # admin-hotel.service.ts — admin hotel list/detail/writes, all writes return AdminHotel;
+                         # deleteHotel (ADMIN, inactive, no deleteBlockers): never booked → removed, else archived
+                         # (Hotel.archivedAt — every admin read/write + requireHotelAccess treat it as 404; guests'
+                         # bookings keep it; archived hotels stay isActive = false),
                          # admin-room-type.service.ts — room types + rooms, all writes return AdminRoomType,
                          # admin-rate-period.service.ts — overlap pre-check → 409, rate_periods_no_overlap backstop,
                          # admin-booking.service.ts — list/detail, CSV export (GET /api/admin/bookings/export = the list's
