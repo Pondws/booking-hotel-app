@@ -49,8 +49,21 @@ describe("DELETE /api/admin/hotels/:hotelId", () => {
     assert.equal((await del("does-not-exist")).status, 404);
   });
 
-  test("a hotel with a booking (any status) → 409, deletable = false, nothing removed", async () => {
+  test("an active hotel → 409 (deactivate first), even with no bookings; nothing removed", async () => {
     const fx = await createCatalogFixture(LABEL, {
+      roomTypes: [{ capacity: 2, basePrice: 1000, rooms: 1 }],
+    });
+    assert.equal(adminHotelSchema.parse((await get(fx.hotelId)).body.data).deletable, true);
+    const res = await del(fx.hotelId);
+    assert.equal(res.status, 409);
+    assert.equal(res.body.error.message, "Deactivate the hotel before deleting it.");
+    assert.equal(await prisma.hotel.count({ where: { id: fx.hotelId } }), 1);
+    assert.equal(await prisma.room.count({ where: { roomType: { hotelId: fx.hotelId } } }), 1);
+  });
+
+  test("an inactive hotel with a booking (any status) → 409, deletable = false, nothing removed", async () => {
+    const fx = await createCatalogFixture(LABEL, {
+      isActive: false,
       roomTypes: [{ capacity: 2, basePrice: 1000, rooms: 1 }],
     });
     await addBooking(fx, fx.roomTypes[0]!.roomIds[0]!, "2030-01-10", "2030-01-12", "CANCELLED");
@@ -65,13 +78,14 @@ describe("DELETE /api/admin/hotels/:hotelId", () => {
 
     const res = await del(fx.hotelId);
     assert.equal(res.status, 409);
-    assert.equal(res.body.error.code, "CONFLICT");
+    assert.match(res.body.error.message, /has bookings/);
     assert.equal(await prisma.hotel.count({ where: { id: fx.hotelId } }), 1);
     assert.equal(await prisma.room.count({ where: { roomType: { hotelId: fx.hotelId } } }), 1);
   });
 
-  test("no bookings → 204: hotel, room types, rooms, rates and promotions go; audit DELETE kept", async () => {
+  test("inactive, no bookings → 204: hotel, room types, rooms, rates and promotions go; audit DELETE kept", async () => {
     const fx = await createCatalogFixture(LABEL, {
+      isActive: false,
       roomTypes: [{ capacity: 2, basePrice: 1000, rooms: 2 }],
     });
     const roomTypeId = fx.roomTypes[0]!.id;

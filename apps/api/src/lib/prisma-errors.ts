@@ -71,6 +71,11 @@ export function isForeignKeyViolation(err: unknown): boolean {
   return isRecord(cause) && (cause.originalCode === "23503" || cause.kind === "ForeignKeyConstraintViolation");
 }
 
+/** True when `err` is P2025 — e.g. a `delete` / `update` whose (conditional) `where` matched no row. */
+export function isRecordNotFound(err: unknown): boolean {
+  return err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2025";
+}
+
 /**
  * True when Postgres aborted the statement as a deadlock / serialization failure (Prisma P2034,
  * "Transaction failed due to a write conflict or a deadlock"). Two concurrent inserts that conflict on

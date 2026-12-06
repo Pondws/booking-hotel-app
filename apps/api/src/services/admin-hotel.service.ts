@@ -13,7 +13,7 @@ import type { Prisma } from "../generated/prisma/client";
 import { AppError } from "../lib/app-error";
 import { prisma } from "../lib/prisma";
 import { imageOrder } from "../lib/image-order";
-import { isForeignKeyViolation } from "../lib/prisma-errors";
+import { isForeignKeyViolation, isRecordNotFound } from "../lib/prisma-errors";
 import { assertAmenityScope } from "./amenity.service";
 import { hotelSnapshot, recordAudit } from "./audit.service";
 import { assertStoredImages } from "./upload.service";
@@ -235,16 +235,19 @@ export async function saveHotelContent(
 
 const hasBookings = () =>
   new AppError(409, "CONFLICT", "This hotel has bookings, so it can't be deleted. Deactivate it instead.");
+const stillActive = () => new AppError(409, "CONFLICT", "Deactivate the hotel before deleting it.");
 
 /**
- * ADMIN only, and only while no booking (any status) was ever made at the hotel — bookings keep the
- * guest's history and payments. Deletes the hotel with its room types, rooms and rate periods (those are
- * `onDelete: Restrict`, so they go first) in one transaction; images, amenity links, staff assignments,
- * promotions and wishlist items cascade, and the hotel's audit rows keep their history (hotelId → null).
- * A booking made after the check still blocks it: `Booking.room` is Restrict, so the transaction fails → 409.
+ * ADMIN only, only once the hotel is deactivated, and only while no booking (any status) was ever made at it —
+ * bookings keep the guest's history and payments. Deletes the hotel with its room types, rooms and rate periods
+ * (those are `onDelete: Restrict`, so they go first) in one transaction; images, amenity links, staff
+ * assignments, promotions and wishlist items cascade, and the hotel's audit rows keep their history
+ * (hotelId → null). Races are caught inside the transaction: a booking made after the check fails the
+ * `Booking.room` Restrict FK, and a reactivation makes the conditional hotel delete miss (P2025) — both → 409.
  */
 export async function deleteHotel(actor: PublicUser, hotelId: string): Promise<void> {
   const before = await getAdminHotel(hotelId);
+  if (before.isActive) throw stillActive();
   if (!before.deletable) throw hasBookings();
   const roomType = { hotelId };
   try {
@@ -252,10 +255,11 @@ export async function deleteHotel(actor: PublicUser, hotelId: string): Promise<v
       prisma.ratePeriod.deleteMany({ where: { roomType } }),
       prisma.room.deleteMany({ where: { roomType } }),
       prisma.roomType.deleteMany({ where: roomType }),
-      prisma.hotel.delete({ where: { id: hotelId } }),
+      prisma.hotel.delete({ where: { id: hotelId, isActive: false } }),
     ]);
   } catch (err) {
     if (isForeignKeyViolation(err)) throw hasBookings();
+    if (isRecordNotFound(err)) throw stillActive();
     throw err;
   }
   await recordAudit({

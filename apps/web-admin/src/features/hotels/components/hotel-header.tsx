@@ -23,7 +23,7 @@ export function HotelHeading({ hotel }: { hotel: AdminHotel }) {
 }
 
 /**
- * ADMIN only — Deactivate / Reactivate, and Delete while the hotel never had a booking; at the bottom of the
+ * ADMIN only — Deactivate / Reactivate, and Delete once deactivated if it never had a booking; at the bottom of the
  * details tab (kept out of the form header).
  */
 export function HotelStatusCard({ hotel }: { hotel: AdminHotel }) {
@@ -42,13 +42,15 @@ export function HotelStatusCard({ hotel }: { hotel: AdminHotel }) {
       <CardContent className="space-y-3">
         <div className="flex flex-wrap gap-2">
           <HotelStatusDialog hotel={hotel} />
-          {hotel.deletable && <DeleteHotelDialog hotel={hotel} />}
+          {hotel.deletable && !hotel.isActive && <DeleteHotelDialog hotel={hotel} />}
         </div>
-        {!hotel.deletable && (
-          <p className="text-sm text-muted-foreground">
-            โรงแรมนี้มีการจองแล้ว จึงลบไม่ได้ ถ้าไม่ต้องการให้จองต่อ ให้ปิดใช้งานแทน
-          </p>
-        )}
+        <p className="text-sm text-muted-foreground">
+          {!hotel.deletable
+            ? "โรงแรมนี้มีการจองแล้ว จึงลบไม่ได้ ถ้าไม่ต้องการให้จองต่อ ให้ปิดใช้งานแทน"
+            : hotel.isActive
+              ? "ต้องปิดใช้งานโรงแรมก่อนจึงจะลบได้"
+              : "ลบได้ เพราะปิดใช้งานแล้วและยังไม่เคยมีการจอง"}
+        </p>
       </CardContent>
     </Card>
   );
