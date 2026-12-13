@@ -14,7 +14,10 @@ import {
   DialogTrigger,
 } from "@booking/ui/components/dialog";
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "@booking/ui/components/popover";
-import { DESKTOP_QUERY, useMediaQuery } from "@/lib/use-media-query";
+import { useMediaQuery } from "@booking/ui/hooks/use-media-query";
+
+/** Tailwind `lg` — the desktop layout. */
+const DESKTOP_QUERY = "(min-width: 64rem)";
 
 function FilterButton({ activeCount, ...props }: { activeCount: number } & ComponentProps<typeof Button>) {
   return (

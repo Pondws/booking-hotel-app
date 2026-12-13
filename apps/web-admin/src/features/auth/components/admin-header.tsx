@@ -21,7 +21,7 @@ export function AdminUserBlock({ onNavigate }: { onNavigate?: () => void }) {
         href="/account"
         onClick={onNavigate}
         title="บัญชีของฉัน"
-        className="flex min-w-0 flex-1 items-center gap-2.5 rounded-md p-1.5 transition-colors duration-200 hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:outline-none"
+        className="flex min-w-0 flex-1 items-center gap-2.5 rounded-md p-1.5 group-data-[collapsible=icon]:p-0 transition-colors duration-200 hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:outline-none"
       >
         <span
           aria-hidden
@@ -29,7 +29,7 @@ export function AdminUserBlock({ onNavigate }: { onNavigate?: () => void }) {
         >
           {user.name.trim().charAt(0).toUpperCase()}
         </span>
-        <span className="min-w-0 leading-tight">
+        <span className="min-w-0 leading-tight group-data-[collapsible=icon]:hidden">
           <span className="block truncate text-sm font-medium text-sidebar-accent-foreground">{user.name}</span>
           <span className="block truncate text-xs text-sidebar-foreground/80">{ROLE_LABELS[user.role]}</span>
         </span>
@@ -37,7 +37,7 @@ export function AdminUserBlock({ onNavigate }: { onNavigate?: () => void }) {
       <Button
         variant="ghost"
         size="icon"
-        className="shrink-0 text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-sidebar-ring"
+        className="shrink-0 text-sidebar-foreground group-data-[collapsible=icon]:hidden hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-sidebar-ring"
         aria-label={logout.isPending ? "กำลังออกจากระบบ…" : "ออกจากระบบ"}
         title="ออกจากระบบ"
         disabled={logout.isPending}

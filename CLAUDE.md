@@ -65,7 +65,9 @@ apps/
     components.json      # shadcn config — aliases point to @booking/ui
   web-admin/             # back-office — same layout as web, except: app/login/ is public and every other page
                          # lives in app/(protected)/ (layout = RequireAuth + AdminShell); no register page;
-                         # components/admin-shell.tsx (sidebar; below md no top bar — floating menu button opens it as a drawer) + nav-items.ts (NAV_ITEMS — append
+                         # components/admin-shell.tsx (shadcn Sidebar, collapsible="icon": md+ collapses to an icon
+                         # rail via the header trigger / rail / Ctrl+B, state in the sidebar_state cookie; below md a drawer from
+                         # the slim top bar) + nav-items.ts (NAV_ITEMS — append
                          # per phase); features/hotels/ (adminHotelKeys, list-params.ts), features/amenities/,
                          # features/room-types/ (adminRoomTypeKeys), features/bookings/ (adminBookingKeys, list-params.ts; actions shown from the API's can* flags),
                          # features/dashboard/ (adminDashboardKeys, dashboard-params.ts; `/` home = dashboard, DailyChart = shadcn chart),
