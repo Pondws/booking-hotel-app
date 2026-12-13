@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import type { z } from "zod";
+import { Eye, EyeOff } from "lucide-react";
 import { loginSchema, safeNextPath } from "@booking/shared";
 import { Button } from "@booking/ui/components/button";
 import { Input } from "@booking/ui/components/input";
@@ -28,6 +29,7 @@ export function LoginForm() {
   const { data: me } = useMe();
   const login = useLogin();
   const [formError, setFormError] = useState<string | null>(null);
+  const [showPassword, setShowPassword] = useState(false);
   const {
     register,
     handleSubmit,
@@ -60,13 +62,27 @@ export function LoginForm() {
       </div>
       <div className="space-y-2">
         <Label htmlFor="password">รหัสผ่าน</Label>
-        <Input
-          id="password"
-          type="password"
-          autoComplete="current-password"
-          aria-invalid={!!errors.password}
-          {...register("password")}
-        />
+        <div className="relative">
+          <Input
+            id="password"
+            type={showPassword ? "text" : "password"}
+            autoComplete="current-password"
+            className="pr-10"
+            aria-invalid={!!errors.password}
+            {...register("password")}
+          />
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            className="absolute inset-y-0 right-0 h-full text-muted-foreground"
+            aria-label={showPassword ? "ซ่อนรหัสผ่าน" : "แสดงรหัสผ่าน"}
+            aria-pressed={showPassword}
+            onClick={() => setShowPassword((shown) => !shown)}
+          >
+            {showPassword ? <EyeOff className="size-4" aria-hidden /> : <Eye className="size-4" aria-hidden />}
+          </Button>
+        </div>
         {errors.password && <p className="text-sm text-destructive">{errors.password.message}</p>}
       </div>
       {formError && (

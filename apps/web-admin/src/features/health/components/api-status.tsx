@@ -1,11 +1,23 @@
 "use client";
 
-import { Badge } from "@booking/ui/components/badge";
+import { TriangleAlert } from "lucide-react";
 import { useHealth } from "../hooks";
 
+/**
+ * Speaks up only when something is wrong: staff don't need a permanent "API online" badge, but they do need to
+ * know why saves are failing. Healthy or still checking → nothing.
+ */
 export function ApiStatus() {
-  const { data, isPending, isError } = useHealth();
-  if (isPending) return <Badge variant="warning">กำลังตรวจสอบ API…</Badge>;
-  if (isError) return <Badge variant="danger">API ออฟไลน์</Badge>;
-  return <Badge variant={data.db ? "success" : "danger"}>{data.db ? "API + DB ออนไลน์" : "DB ออฟไลน์"}</Badge>;
+  const { data, isError } = useHealth();
+  const message = isError ? "เชื่อมต่อเซิร์ฟเวอร์ไม่ได้" : data && !data.db ? "ฐานข้อมูลไม่พร้อมใช้งาน" : null;
+  if (!message) return null;
+  return (
+    <p
+      role="status"
+      className="flex items-center gap-2 rounded-md bg-destructive px-3 py-2 text-xs font-medium text-white"
+    >
+      <TriangleAlert className="size-4 shrink-0" aria-hidden />
+      {message}
+    </p>
+  );
 }

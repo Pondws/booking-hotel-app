@@ -8,5 +8,6 @@ export const healthKeys = {
 };
 
 export function useHealth() {
-  return useQuery({ queryKey: healthKeys.all, queryFn: fetchHealth });
+  // Re-checked every minute: the sidebar warns only while the API or DB is down, so it must notice recovery too
+  return useQuery({ queryKey: healthKeys.all, queryFn: fetchHealth, refetchInterval: 60_000 });
 }

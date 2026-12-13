@@ -86,10 +86,11 @@ function DataTable<T>({
       data-slot="data-table"
       aria-busy={busy}
       className={cn(
-        "rounded-lg border bg-card",
+        // overflow-hidden: the tinted header keeps the rounded corners (scrolling happens in the Table's container)
+        "overflow-hidden rounded-lg border bg-card",
         // the Table's own container becomes the bounded scroll area (still scrollable, scrollbar hidden)
         fill &&
-          "flex min-h-0 flex-1 flex-col overflow-hidden [&>[data-slot=table-container]]:min-h-0 [&>[data-slot=table-container]]:flex-1 [&>[data-slot=table-container]]:overflow-auto [&>[data-slot=table-container]]:[scrollbar-width:none] [&>[data-slot=table-container]::-webkit-scrollbar]:hidden",
+          "flex min-h-0 flex-1 flex-col [&>[data-slot=table-container]]:min-h-0 [&>[data-slot=table-container]]:flex-1 [&>[data-slot=table-container]]:overflow-auto [&>[data-slot=table-container]]:[scrollbar-width:none] [&>[data-slot=table-container]::-webkit-scrollbar]:hidden",
         // header only — the empty block below takes the rest
         fill && isEmpty && "[&>[data-slot=table-container]]:flex-none",
         busy && "opacity-60",
@@ -100,9 +101,11 @@ function DataTable<T>({
         {caption && <TableCaption className="sr-only">{caption}</TableCaption>}
         <TableHeader
           className={cn(
+            // tinted header band: column names read as labels, not data
+            "bg-muted [&_th]:text-xs [&_th]:font-medium [&_th]:text-muted-foreground",
             fill &&
               // borders of a sticky row scroll away under border-collapse, so draw the line as a shadow
-              "sticky top-0 z-10 bg-card [&_th]:shadow-[inset_0_-1px_0_var(--color-border)] [&_tr]:border-b-0"
+              "sticky top-0 z-10 [&_th]:shadow-[inset_0_-1px_0_var(--color-border)] [&_tr]:border-b-0"
           )}
         >
           <TableRow>

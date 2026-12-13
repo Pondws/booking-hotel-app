@@ -36,7 +36,7 @@ export function Dashboard() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end gap-3">
+      <div className="flex flex-wrap items-end gap-3 rounded-lg border bg-card p-4">
         <div className="space-y-2">
           <Label htmlFor="dashboard-hotel">โรงแรม</Label>
           <HotelFilterSelect
