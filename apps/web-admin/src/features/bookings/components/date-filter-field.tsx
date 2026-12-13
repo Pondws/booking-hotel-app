@@ -40,10 +40,13 @@ export function DateFilterField({
   id,
   value,
   onChange,
+  className,
 }: {
   id?: string;
   value: DateFilterValue;
   onChange: (value: DateFilterValue) => void;
+  /** Applied to the trigger (default width `w-56`). */
+  className?: string;
 }) {
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState<{ from?: Date; to?: Date } | undefined>();
@@ -66,7 +69,7 @@ export function DateFilterField({
           id={id}
           type="button"
           variant="outline"
-          className={cn("w-56 justify-start font-normal", !hasValue && "text-muted-foreground")}
+          className={cn("w-56 justify-start font-normal", !hasValue && "text-muted-foreground", className)}
         >
           {label(value)}
         </Button>

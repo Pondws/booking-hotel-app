@@ -68,9 +68,11 @@ function staffSortOrder(sort: AdminStaffSort | undefined, dir: SortDirection): P
 }
 
 export async function listStaff(query: AdminStaffListQuery): Promise<Paginated<AdminStaffSummary>> {
-  const { q, page, pageSize, sort, dir } = query;
+  const { q, status, hotelId, page, pageSize, sort, dir } = query;
   const where: Prisma.UserWhereInput = {
     role: "STAFF",
+    ...(status !== "all" && { isActive: status === "active" }),
+    ...(hotelId !== undefined && { staffOf: { some: { hotelId } } }),
     ...(q !== undefined && {
       OR: [
         { name: { contains: q, mode: "insensitive" } },

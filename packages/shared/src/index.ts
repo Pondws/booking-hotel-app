@@ -1149,8 +1149,14 @@ export type AdminDashboard = z.infer<typeof adminDashboardSchema>;
 export const ADMIN_STAFF_SORTS = ["name", "email", "hotels", "status"] as const;
 export type AdminStaffSort = (typeof ADMIN_STAFF_SORTS)[number];
 
+export const ADMIN_STAFF_STATUS_FILTERS = ["all", "active", "inactive"] as const;
+export type AdminStaffStatusFilter = (typeof ADMIN_STAFF_STATUS_FILTERS)[number];
+
 export const adminStaffListQuerySchema = z.object({
   q: z.preprocess(blankToUndefined, z.string().trim().max(120).optional()),
+  status: z.enum(ADMIN_STAFF_STATUS_FILTERS).default("all"),
+  /** Staff assigned to this hotel. */
+  hotelId: z.preprocess(blankToUndefined, z.string().min(1).max(64).optional()),
   ...listSortShape(ADMIN_STAFF_SORTS),
   page: z.coerce.number().int().min(1).default(1),
   pageSize: z.coerce.number().int().min(1).max(50).default(20),
@@ -1255,6 +1261,8 @@ export type AdminReviewSort = (typeof ADMIN_REVIEW_SORTS)[number];
 export const adminReviewListQuerySchema = z.object({
   hotelId: z.preprocess(blankToUndefined, z.string().min(1).max(64).optional()),
   visibility: z.enum(ADMIN_REVIEW_VISIBILITY_FILTERS).default("all"),
+  /** Exactly this many stars. */
+  rating: z.preprocess(blankToUndefined, z.coerce.number().int().min(1).max(5).optional()),
   ...listSortShape(ADMIN_REVIEW_SORTS),
   page: z.coerce.number().int().min(1).default(1),
   pageSize: z.coerce.number().int().min(1).max(50).default(20),
@@ -1610,6 +1618,7 @@ export type AdminSupportSort = (typeof ADMIN_SUPPORT_SORTS)[number];
 export const adminSupportListQuerySchema = z.object({
   hotelId: z.preprocess(blankToUndefined, z.string().min(1).max(64).optional()),
   status: z.enum(ADMIN_SUPPORT_STATUS_FILTERS).default("OPEN"),
+  topic: z.preprocess(blankToUndefined, supportTopicSchema.optional()),
   ...listSortShape(ADMIN_SUPPORT_SORTS),
   page: z.coerce.number().int().min(1).default(1),
   pageSize: z.coerce.number().int().min(1).max(50).default(20),

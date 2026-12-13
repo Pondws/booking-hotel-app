@@ -74,7 +74,8 @@ apps/
                          # features/rate-periods/ (adminRatePeriodKeys, RatesCard on
                          # the room type page); features/promotions/ (adminPromotionKeys, PromotionsCard on the hotel page); column sort: DataTable `sortable` columns —
                          # server lists put `sort` + `dir` in the URL (shared ADMIN_*_SORTS, lib/list-sort.ts, API maps each to orderBy),
-                         # whole-list tables use lib/use-client-sort.ts before useClientPagination; components/form-header.tsx + form-field.tsx and
+                         # whole-list tables use lib/use-client-sort.ts before useClientPagination; 3+ filters (besides search) go behind
+                         # components/filter-popover.tsx (ตัวกรอง button + active count), fewer stay inline; components/form-header.tsx + form-field.tsx and
                          # ImagesSection / AmenitiesSection (useFormContext) are shared by the hotel + room type forms;
                          # UI copy is Thai (hardcoded, no i18n lib): lib/messages-th.ts toThai() translates shared-schema
                          # + API messages, thaiResolver(zodResolver(...)) for forms; lib/zod-locale.ts = zod's th locale

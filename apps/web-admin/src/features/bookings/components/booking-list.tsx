@@ -18,6 +18,7 @@ import { Label } from "@booking/ui/components/label";
 import { SelectField } from "@booking/ui/components/select-field";
 import { Download, Eye, SearchX } from "lucide-react";
 import { EmptyState } from "@/components/empty-state";
+import { FilterPopover } from "@/components/filter-popover";
 import { Pagination } from "@/components/pagination";
 import { ROW_ACTIONS_COLUMN, RowActions } from "@/components/row-actions";
 import { HotelFilterSelect } from "@/features/hotels/components/hotel-filter-select";
@@ -129,12 +130,12 @@ export function BookingList() {
 
   const navigate = (next: Partial<AdminBookingListQuery>) =>
     router.push(`${pathname}${serializeListParams({ ...query, ...next, page: 1 })}`);
-  const hasFilters =
-    query.hotelId !== undefined ||
-    query.status !== "all" ||
-    query.from !== undefined ||
-    query.to !== undefined ||
-    query.q !== undefined;
+  const filterCount = [
+    query.hotelId !== undefined,
+    query.status !== "all",
+    query.from !== undefined || query.to !== undefined,
+  ].filter(Boolean).length;
+  const hasFilters = filterCount > 0 || query.q !== undefined;
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-4">
@@ -162,32 +163,39 @@ export function BookingList() {
             ค้นหา
           </Button>
         </form>
-        <div className="space-y-2">
-          <Label htmlFor="booking-hotel">โรงแรม</Label>
-          <HotelFilterSelect
-            id="booking-hotel"
-            value={query.hotelId}
-            onChange={(hotelId) => navigate({ hotelId })}
-          />
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor="booking-status">สถานะ</Label>
-          <SelectField
-            id="booking-status"
-            className="w-40"
-            options={STATUS_OPTIONS}
-            value={query.status}
-            onValueChange={(status) => navigate({ status })}
-          />
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor="booking-dates">วันที่เข้าพัก</Label>
-          <DateFilterField
-            id="booking-dates"
-            value={{ from: query.from, to: query.to }}
-            onChange={({ from, to }) => navigate({ from, to })}
-          />
-        </div>
+        <FilterPopover
+          activeCount={filterCount}
+          onClear={() => navigate({ hotelId: undefined, status: "all", from: undefined, to: undefined })}
+        >
+          <div className="space-y-2">
+            <Label htmlFor="booking-hotel">โรงแรม</Label>
+            <HotelFilterSelect
+              id="booking-hotel"
+              className="w-full"
+              value={query.hotelId}
+              onChange={(hotelId) => navigate({ hotelId })}
+            />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="booking-status">สถานะ</Label>
+            <SelectField
+              id="booking-status"
+              className="w-full"
+              options={STATUS_OPTIONS}
+              value={query.status}
+              onValueChange={(status) => navigate({ status })}
+            />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="booking-dates">วันที่เข้าพัก</Label>
+            <DateFilterField
+              id="booking-dates"
+              className="w-full"
+              value={{ from: query.from, to: query.to }}
+              onChange={({ from, to }) => navigate({ from, to })}
+            />
+          </div>
+        </FilterPopover>
         <div className="ml-auto flex flex-col items-end gap-1">
           <Button
             type="button"

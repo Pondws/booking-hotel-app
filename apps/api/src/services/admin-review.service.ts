@@ -78,12 +78,17 @@ export async function listAdminReviews(
   user: PublicUser,
   query: AdminReviewListQuery,
 ): Promise<Paginated<AdminReview>> {
-  const { hotelId, visibility, page, pageSize, sort, dir } = query;
+  const { hotelId, visibility, rating, page, pageSize, sort, dir } = query;
   if (hotelId !== undefined && !(await canAccessHotel(user, hotelId))) {
     throw new AppError(403, "FORBIDDEN", "No access to this hotel");
   }
   const where: Prisma.ReviewWhereInput = {
-    AND: [visibleWhere(user), visibilityWhere(visibility), hotelId !== undefined ? { hotelId } : {}],
+    AND: [
+      visibleWhere(user),
+      visibilityWhere(visibility),
+      hotelId !== undefined ? { hotelId } : {},
+      rating !== undefined ? { rating } : {},
+    ],
   };
   const [total, rows] = await prisma.$transaction([
     prisma.review.count({ where }),

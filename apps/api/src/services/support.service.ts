@@ -146,12 +146,17 @@ export async function listAdminSupportRequests(
   user: PublicUser,
   query: AdminSupportListQuery,
 ): Promise<Paginated<AdminSupportRequest>> {
-  const { hotelId, status, page, pageSize, sort, dir } = query;
+  const { hotelId, status, topic, page, pageSize, sort, dir } = query;
   if (hotelId !== undefined && !(await canAccessHotel(user, hotelId))) {
     throw new AppError(403, "FORBIDDEN", "No access to this hotel");
   }
   const where: Prisma.SupportRequestWhereInput = {
-    AND: [visibleWhere(user), status === "all" ? {} : { status }, hotelId !== undefined ? { hotelId } : {}],
+    AND: [
+      visibleWhere(user),
+      status === "all" ? {} : { status },
+      hotelId !== undefined ? { hotelId } : {},
+      topic !== undefined ? { topic } : {},
+    ],
   };
   const [total, rows] = await prisma.$transaction([
     prisma.supportRequest.count({ where }),

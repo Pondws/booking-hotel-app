@@ -111,4 +111,20 @@ describe("support requests", () => {
     const seen = await request(app).get(`/api/bookings/${code}/support-requests`).set("Cookie", webCookie);
     assert.equal(supportRequestListSchema.parse(seen.body.data)[0]?.reply, reply.reply);
   });
+
+  test("the admin inbox filters by topic", async () => {
+    const special = supportRequestSchema.parse((await post(code)).body.data);
+    const payment = supportRequestSchema.parse(
+      (await post(code, { topic: "PAYMENT", message: "Was my card charged twice?" })).body.data,
+    );
+    const ids = async (qs: string) => {
+      const res = await request(app).get(`/api/admin/support-requests?hotelId=${mine.hotelId}&${qs}`).set("Cookie", staffCookie);
+      assert.equal(res.status, 200);
+      return adminSupportRequestListSchema.parse(res.body.data).items.map((r) => r.id);
+    };
+    assert.deepEqual(await ids("topic=PAYMENT"), [payment.id]);
+    assert.deepEqual(await ids("topic=SPECIAL_REQUEST"), [special.id]);
+    const bad = await request(app).get("/api/admin/support-requests?topic=NOPE").set("Cookie", staffCookie);
+    assert.equal(bad.status, 400);
+  });
 });

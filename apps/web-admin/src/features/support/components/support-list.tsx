@@ -6,6 +6,8 @@ import { SearchX } from "lucide-react";
 import {
   ADMIN_SUPPORT_SORTS,
   ADMIN_SUPPORT_STATUS_FILTERS,
+  SUPPORT_TOPICS,
+  type SupportTopic,
   type AdminSupportListQuery,
   type AdminSupportRequest,
   type AdminSupportStatusFilter,
@@ -14,8 +16,9 @@ import { Badge } from "@booking/ui/components/badge";
 import { Button } from "@booking/ui/components/button";
 import { DataTable, DataTableSkeleton, type DataTableColumn } from "@booking/ui/components/data-table";
 import { Label } from "@booking/ui/components/label";
-import { SelectField } from "@booking/ui/components/select-field";
+import { SelectField, type SelectOption } from "@booking/ui/components/select-field";
 import { EmptyState } from "@/components/empty-state";
+import { FilterPopover } from "@/components/filter-popover";
 import { Pagination } from "@/components/pagination";
 import { formatDateTime } from "@/features/audit-logs/format";
 import { HotelFilterSelect } from "@/features/hotels/components/hotel-filter-select";
@@ -33,6 +36,12 @@ const STATUS_LABELS: Record<AdminSupportStatusFilter, string> = {
   all: "ทั้งหมด",
 };
 const STATUS_OPTIONS = ADMIN_SUPPORT_STATUS_FILTERS.map((v) => ({ value: v, label: STATUS_LABELS[v] }));
+
+const ALL_TOPICS = "all";
+const TOPIC_OPTIONS: SelectOption<SupportTopic | typeof ALL_TOPICS>[] = [
+  { value: ALL_TOPICS, label: "ทุกหัวข้อ" },
+  ...SUPPORT_TOPICS.map((t) => ({ value: t, label: SUPPORT_TOPIC_LABEL[t] })),
+];
 
 const COLUMNS: DataTableColumn<AdminSupportRequest>[] = [
   {
@@ -97,25 +106,48 @@ export function SupportList() {
 
   const navigate = (next: Partial<AdminSupportListQuery>) =>
     router.push(`${pathname}${serializeListParams({ ...query, ...next, page: 1 })}`);
-  const hasFilters = query.hotelId !== undefined || query.status !== "OPEN";
+  const filterCount = [query.hotelId !== undefined, query.status !== "OPEN", query.topic !== undefined].filter(
+    Boolean,
+  ).length;
+  const hasFilters = filterCount > 0;
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-4">
       <div className="flex flex-wrap items-end gap-3">
-        <div className="space-y-2">
-          <Label htmlFor="support-hotel">โรงแรม</Label>
-          <HotelFilterSelect id="support-hotel" value={query.hotelId} onChange={(hotelId) => navigate({ hotelId })} />
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor="support-status">สถานะ</Label>
-          <SelectField
-            id="support-status"
-            className="w-40"
-            options={STATUS_OPTIONS}
-            value={query.status}
-            onValueChange={(status) => navigate({ status })}
-          />
-        </div>
+        <FilterPopover
+          activeCount={filterCount}
+          onClear={() => navigate({ hotelId: undefined, status: "OPEN", topic: undefined })}
+        >
+          <div className="space-y-2">
+            <Label htmlFor="support-hotel">โรงแรม</Label>
+            <HotelFilterSelect
+              id="support-hotel"
+              className="w-full"
+              value={query.hotelId}
+              onChange={(hotelId) => navigate({ hotelId })}
+            />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="support-topic">หัวข้อ</Label>
+            <SelectField
+              id="support-topic"
+              className="w-full"
+              options={TOPIC_OPTIONS}
+              value={query.topic ?? ALL_TOPICS}
+              onValueChange={(topic) => navigate({ topic: topic === ALL_TOPICS ? undefined : topic })}
+            />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="support-status">สถานะ</Label>
+            <SelectField
+              id="support-status"
+              className="w-full"
+              options={STATUS_OPTIONS}
+              value={query.status}
+              onValueChange={(status) => navigate({ status })}
+            />
+          </div>
+        </FilterPopover>
       </div>
 
       {isPending ? (

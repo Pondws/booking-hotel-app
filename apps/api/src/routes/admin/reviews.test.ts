@@ -142,6 +142,13 @@ describe("admin reviews API", () => {
       [hidden.id],
     );
     assert.equal((await list(`${base}&visibility=nope`)).status, 400);
+
+    const ones = adminReviewListSchema.parse((await list(`${base}&rating=1`)).body.data);
+    assert.deepEqual(
+      ones.items.map((r) => r.id),
+      [hidden.id],
+    );
+    assert.equal((await list(`${base}&rating=6`)).status, 400);
   });
 
   test("hide → rating recomputed, gone from the hotel page, audited on the review and the hotel", async () => {

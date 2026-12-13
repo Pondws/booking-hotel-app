@@ -85,6 +85,18 @@ describe("admin staff API", () => {
     assert.ok(!ids.includes(admin.id) && !ids.includes(customer.id));
   });
 
+  test("list filters by status and by assigned hotel", async () => {
+    const ids = async (qs: string) =>
+      adminStaffListSchema
+        .parse((await as(adminCookie).get(`/api/admin/staff?q=${encodeURIComponent(staff.email)}&${qs}`)).body.data)
+        .items.map((i) => i.id);
+    assert.deepEqual(await ids("status=active"), [staff.id]);
+    assert.deepEqual(await ids("status=inactive"), []);
+    assert.deepEqual(await ids(`hotelId=${h1.hotelId}`), [staff.id]);
+    assert.deepEqual(await ids(`hotelId=${h2.hotelId}`), []);
+    assert.equal((await as(adminCookie).get("/api/admin/staff?status=gone")).status, 400);
+  });
+
   test("detail of an ADMIN / CUSTOMER / unknown id → 404", async () => {
     for (const id of [admin.id, customer.id, "does-not-exist"]) {
       const res = await as(adminCookie).get(`/api/admin/staff/${id}`);
