@@ -37,7 +37,7 @@ export function HotelCard({ hotel, stay, priority = false }: Props) {
         onFocus={warm}
         className="group block h-full rounded-xl outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
       >
-        <Card className="h-full gap-0 overflow-hidden rounded-xl py-0 transition-shadow group-hover:shadow-lg">
+        <Card className="h-full gap-0 overflow-hidden rounded-xl py-0 shadow-none transition-[border-color,box-shadow] duration-200 group-hover:border-primary/40 group-hover:shadow-md">
           <div className="relative aspect-[4/3] overflow-hidden bg-muted">
             {hotel.coverImage && (
               <Image
@@ -46,7 +46,7 @@ export function HotelCard({ hotel, stay, priority = false }: Props) {
                 fill
                 priority={priority}
                 sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-                className="object-cover transition-transform duration-300 group-hover:scale-105"
+                className="object-cover transition-transform duration-300 motion-safe:group-hover:scale-105"
               />
             )}
           </div>
@@ -58,13 +58,13 @@ export function HotelCard({ hotel, stay, priority = false }: Props) {
             </p>
             <RatingLine ratingAvg={hotel.ratingAvg} reviewCount={hotel.reviewCount} />
           </CardHeader>
-          <CardContent className="mt-auto px-4 pt-3 pb-4 text-right text-sm">
+          <CardContent className="mx-4 mt-auto border-t px-0 pt-3 pb-4 text-right text-sm">
             {hotel.fromPrice === null ? (
               <span className="text-muted-foreground">{t("priceOnRequest")}</span>
             ) : (
               <p>
                 <span className="text-muted-foreground">{t("from")}</span>
-                <span className="text-lg font-semibold tabular-nums">
+                <span className="text-lg font-semibold text-primary tabular-nums">
                   {format.money(hotel.fromPrice, hotel.currency)}
                 </span>
                 <span className="text-muted-foreground">{t("perNight")}</span>
