@@ -1,79 +1,74 @@
 "use client";
 
+import { useSearchParams } from "next/navigation";
 import { createContext, useCallback, useContext } from "react";
 import type { Locale } from "next-intl";
-import { useRouter } from "@/i18n/navigation";
-import { routing } from "@/i18n/routing";
-
-const LOCALE_PREFIX = new RegExp(`^/(${routing.locales.join("|")})(?=/|$)`);
+import { safeNextPath } from "@booking/shared";
+import { usePathname, useRouter } from "@/i18n/navigation";
 
 /**
- * /login and /register open as a dialog over the current page on client navigations (app/@modal
- * intercepts them) and as a full page on a hard load. This module decides where to go when the
- * user signs in or closes the dialog.
+ * Login / register come in two forms:
+ * - the dialog (`AuthDialogProvider`, opened from the header or the wishlist heart): plain React state,
+ *   the URL never changes; signing in or closing it leaves the user on the page underneath;
+ * - the full pages /login and /register: protected pages (`RequireAuth` → /login?next=), the Google error
+ *   redirect (/login?oauth_error=) and the password-reset links land there; signing in goes to ?next.
  */
+
+export type AuthView = "login" | "register";
+
+export type AuthDialogApi = {
+  open: (view: AuthView) => void;
+  close: () => void;
+};
+
+/** Set by AuthDialogProvider (opening the dialog) and by AuthDialog (inside it). */
+export const AuthDialogContext = createContext<AuthDialogApi | null>(null);
 
 /** True inside the dialog version of the login / register forms. */
-export const InAuthModalContext = createContext(false);
+export const InAuthDialogContext = createContext(false);
 
-// Set by RequireAuth before it *replaces* a protected page with /login: going back would then skip
-// that page, so a sign-in must go to ?next instead. A module flag like logout-intent: only soft
-// navigations open the dialog, and those keep module state.
-let loginGate = false;
-export const markLoginGate = (): void => {
-  loginGate = true;
-};
-export const resetLoginGate = (): void => {
-  loginGate = false;
-};
-
-const AUTH_PATHS = ["/login", "/register", "/forgot-password", "/reset-password"];
-
-// The page the dialog was opened over (with its locale prefix), so Google sign-in (which leaves the site)
-// can come back to it without a ?next in the URL. Lost on a reload — the full /login page then falls back to "/".
-let returnPath: string | null = null;
-
-/** Call right before opening /login or /register (link click / router.push). */
-export function rememberReturnPath(): void {
-  const { pathname, search } = window.location;
-  if (!AUTH_PATHS.includes(pathname.replace(LOCALE_PREFIX, "") || "/")) returnPath = pathname + search;
+/** Opens the login / register dialog over the current page. */
+export function useAuthDialog(): AuthDialogApi {
+  const api = useContext(AuthDialogContext);
+  if (!api) throw new Error("useAuthDialog must be used inside AuthDialogProvider");
+  return api;
 }
 
 /**
- * Where Google sign-in should land, in the current language: ?next when there is one (locale-less, like
- * every in-app path), else the page under the dialog.
+ * Where the user goes after signing in (locale-less, like every in-app path): the full page uses ?next;
+ * the dialog stays on the page it was opened over.
  */
-export function googleReturnPath(next: string, locale: Locale): string {
-  if (next !== "/") return `/${locale}${next}`;
-  return returnPath ?? `/${locale}`;
+export function useAuthTarget(): string {
+  const inDialog = useContext(InAuthDialogContext);
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  if (inDialog) {
+    const search = searchParams.toString();
+    return search ? `${pathname}?${search}` : pathname;
+  }
+  return safeNextPath(searchParams.get("next"));
 }
 
-/** Keeps ?next when switching between /login and /register. */
+/** Google sign-in leaves the site, so its return path carries the current language. */
+export function googleReturnPath(target: string, locale: Locale): string {
+  return target === "/" ? `/${locale}` : `/${locale}${target}`;
+}
+
+/** Keeps ?next when switching between the /login and /register pages. */
 export function withNext(path: "/login" | "/register", next: string): string {
   return next === "/" ? path : `${path}?next=${encodeURIComponent(next)}`;
 }
 
-/** After signing in / registering: back to the page under the dialog, or to `target` on the full page. */
+/** After signing in / registering: close the dialog (same page), or go to `target` from the full page. */
 export function useLeaveAuth(): (target: string) => void {
-  const inModal = useContext(InAuthModalContext);
+  const inDialog = useContext(InAuthDialogContext);
+  const dialog = useContext(AuthDialogContext);
   const router = useRouter();
   return useCallback(
     (target: string) => {
-      const gated = loginGate;
-      resetLoginGate();
-      if (inModal && !gated) router.back();
+      if (inDialog && dialog) dialog.close();
       else router.replace(target);
     },
-    [inModal, router],
+    [inDialog, dialog, router],
   );
-}
-
-/** Closing the dialog without signing in: back to the page under it (home when there is none). */
-export function useCloseAuthModal(): () => void {
-  const router = useRouter();
-  return useCallback(() => {
-    resetLoginGate();
-    if (window.history.length > 1) router.back();
-    else router.replace("/");
-  }, [router]);
 }

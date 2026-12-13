@@ -6,14 +6,15 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
 import type { z } from "zod";
-import { loginSchema, safeNextPath } from "@booking/shared";
+import { loginSchema } from "@booking/shared";
 import { Button } from "@booking/ui/components/button";
 import { Input } from "@booking/ui/components/input";
 import { Label } from "@booking/ui/components/label";
 import { Link } from "@/i18n/navigation";
 import { useFormErrors } from "@/lib/form-errors";
-import { useLeaveAuth, withNext } from "../auth-navigation";
+import { useAuthTarget, useLeaveAuth } from "../auth-navigation";
 import { useLogin, useMe } from "../hooks";
+import { AuthSwitchLink } from "./auth-switch-link";
 import { GoogleLoginButton, useGoogleLoginErrorMessage } from "./google-login-button";
 
 type FormInput = z.input<typeof loginSchema>;
@@ -24,7 +25,7 @@ export function LoginForm() {
   const formErrors = useFormErrors();
   const leave = useLeaveAuth();
   const searchParams = useSearchParams();
-  const target = safeNextPath(searchParams.get("next"));
+  const target = useAuthTarget();
   const googleError = useGoogleLoginErrorMessage(searchParams.get("oauth_error"));
   const { data: me } = useMe();
   const login = useLogin();
@@ -89,9 +90,9 @@ export function LoginForm() {
       <GoogleLoginButton next={target} />
       <p className="text-center text-sm text-muted-foreground">
         {t("login.noAccount")}{" "}
-        <Link href={withNext("/register", target)} replace className="text-foreground underline underline-offset-4">
+        <AuthSwitchLink to="register" target={target}>
           {t("login.register")}
-        </Link>
+        </AuthSwitchLink>
       </p>
     </form>
   );

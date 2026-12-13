@@ -5,6 +5,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import "../globals.css";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import { AuthDialogProvider } from "@/features/auth/components/auth-modal";
 import { routing } from "@/i18n/routing";
 import { Providers } from "./providers";
 
@@ -40,19 +41,20 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-// The root layout (app/[locale] is the top segment). `modal` = @modal: login / register as a dialog over
-// whatever page is open. The locale comes from the root param via i18n/request.ts.
-export default async function RootLayout({ children, modal }: LayoutProps<"/[locale]">) {
+// The root layout (app/[locale] is the top segment). AuthDialogProvider = login / register as a dialog over
+// whatever page is open (state only, no URL). The locale comes from the root param via i18n/request.ts.
+export default async function RootLayout({ children }: LayoutProps<"/[locale]">) {
   const locale = await getLocale();
   return (
     <html lang={locale} className={`${anuphan.variable} ${pridi.variable} ${geistMono.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
         <NextIntlClientProvider>
           <Providers>
-            <SiteHeader />
-            <div className="flex flex-1 flex-col">{children}</div>
-            <SiteFooter />
-            {modal}
+            <AuthDialogProvider>
+              <SiteHeader />
+              <div className="flex flex-1 flex-col">{children}</div>
+              <SiteFooter />
+            </AuthDialogProvider>
           </Providers>
         </NextIntlClientProvider>
       </body>

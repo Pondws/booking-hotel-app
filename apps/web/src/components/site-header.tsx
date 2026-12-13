@@ -1,5 +1,5 @@
 import { useTranslations } from "next-intl";
-import { BedDouble, Heart } from "lucide-react";
+import { BedDouble } from "lucide-react";
 import { buttonVariants } from "@booking/ui/components/button";
 import { cn } from "@booking/ui/lib/utils";
 import { UserNav } from "@/features/auth/components/user-nav";
@@ -45,13 +45,7 @@ export function SiteHeader() {
         </nav>
         <div className="ml-auto flex items-center gap-1">
           <LanguageSwitcher />
-          <Link
-            href="/wishlist"
-            aria-label={t("wishlist")}
-            className={buttonVariants({ variant: "ghost", size: "icon" })}
-          >
-            <Heart aria-hidden className="size-4" />
-          </Link>
+          {/* Wishlist, bookings, rewards… live in the account menu */}
           <UserNav />
         </div>
       </div>

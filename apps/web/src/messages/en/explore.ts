@@ -1,12 +1,10 @@
-/** Destinations, trip ideas, deals/rewards/help page headings and the help center UI. */
+/** Destinations, deals/rewards/help page headings and the help center UI. */
 const explore = {
   pages: {
     destinations: {
       title: "Destinations",
-      intro: "Pick a city to see all its hotels, or start from a trip idea below.",
+      intro: "Pick a city to see all its hotels.",
       cities: "All cities",
-      ideas: "Trip ideas by theme",
-      ideasIntro: "Search every city by travel style, then refine the filters on the results page.",
     },
     deals: {
       title: "Deals",
@@ -39,15 +37,6 @@ const explore = {
     empty: "No hotels yet. Check back soon.",
     hotels: "{count, plural, one {# hotel} other {# hotels}}",
     from: "from {price}",
-  },
-  ideas: {
-    loading: "Loading trip ideas",
-    pool: { title: "Beach and pool", body: "Stays with a pool — relax all day" },
-    family: { title: "Family trip", body: "Rooms for 4 or more" },
-    breakfast: { title: "Breakfast included", body: "Start sightseeing without hunting for a café" },
-    parking: { title: "Road trip", body: "Stays with parking" },
-    wifi: { title: "Work while you travel", body: "Wi-Fi ready — great for a workation" },
-    topRated: { title: "Top rated", body: "Review score 4.5 or higher" },
   },
   help: {
     search: "Search questions",

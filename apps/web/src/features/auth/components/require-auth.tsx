@@ -5,7 +5,6 @@ import { useEffect, useSyncExternalStore, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@booking/ui/components/button";
 import { usePathname, useRouter } from "@/i18n/navigation";
-import { markLoginGate } from "../auth-navigation";
 import { useMe } from "../hooks";
 import { isExplicitLogout, resetExplicitLogout } from "../logout-intent";
 
@@ -40,17 +39,15 @@ export function RequireAuth({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    // This page stays mounted under the login / register dialog, whose URL is already /login or /register
-    if (user !== null || pathname === "/login" || pathname === "/register") return;
+    if (user !== null) return;
     // Explicit logout always lands home; any other session loss keeps the path in ?next
     if (isExplicitLogout()) {
       router.replace("/");
       return;
     }
-    // Opens the login dialog over this page; replaced, so signing in must go to ?next (not back)
-    markLoginGate();
+    // The full login page (not the dialog): signing in goes to ?next
     router.replace(`/login?next=${encodeURIComponent(current)}`);
-  }, [user, current, pathname, router]);
+  }, [user, current, router]);
 
   if (!hydrated) {
     return <p className="py-10 text-center text-muted-foreground">{t("loading")}</p>;

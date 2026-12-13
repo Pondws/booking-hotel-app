@@ -10,7 +10,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: `${t("register")} · Booking Hotel` };
 }
 
-/** Full page on a hard load; client navigations open @modal/(.)register. */
+/** Full page (e.g. "Sign up" from /login?next=); the header opens a dialog instead. */
 export default function RegisterPage() {
   const t = useTranslations("auth.register");
   return (
