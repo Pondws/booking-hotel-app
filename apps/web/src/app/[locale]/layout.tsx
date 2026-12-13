@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Anuphan, Geist_Mono } from "next/font/google";
+import { Anuphan, Geist_Mono, Pridi } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 import "../globals.css";
@@ -13,6 +13,13 @@ import { Providers } from "./providers";
 const anuphan = Anuphan({
   variable: "--font-anuphan",
   subsets: ["thai", "latin"],
+});
+
+// Headings (h1/h2 via globals.css, `font-heading`): a Thai + Latin serif with Latin-style terminals
+const pridi = Pridi({
+  variable: "--font-pridi",
+  subsets: ["thai", "latin"],
+  weight: ["500", "600", "700"],
 });
 
 const geistMono = Geist_Mono({
@@ -38,7 +45,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function RootLayout({ children, modal }: LayoutProps<"/[locale]">) {
   const locale = await getLocale();
   return (
-    <html lang={locale} className={`${anuphan.variable} ${geistMono.variable} h-full antialiased`}>
+    <html lang={locale} className={`${anuphan.variable} ${pridi.variable} ${geistMono.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
         <NextIntlClientProvider>
           <Providers>

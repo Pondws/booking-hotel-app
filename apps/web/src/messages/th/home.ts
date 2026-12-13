@@ -3,7 +3,10 @@ import type { Translation } from "../types";
 
 const home: Translation<typeof en> = {
   heroTitle: "หาที่พักที่ใช่ ในราคาที่เห็นจริง",
+  heroEyebrow: "โรงแรมทั่วประเทศไทย",
   heroBody: "ค้นหาตามเมืองและวันที่ ดูห้องว่างและราคารวมทุกคืนก่อนจอง ยกเลิกได้ก่อนวันเช็คอิน",
+  videoPause: "หยุดวิดีโอพื้นหลัง",
+  videoPlay: "เล่นวิดีโอพื้นหลัง",
   destinationsTitle: "จุดหมายยอดนิยม",
   destinationsSubtitle: "เมืองที่มีโรงแรมให้เลือกมากที่สุด",
   hotelsTitle: "โรงแรมแนะนำ",

@@ -22,11 +22,13 @@ type Props = {
   /** Prefill (e.g. the current /hotels URL). */
   defaultValues?: Partial<HotelSearchQuery>;
   className?: string;
+  /** `glass` = frosted card laid over the home hero video; `solid` everywhere else. */
+  variant?: "solid" | "glass";
 };
 
 const LABEL = "flex items-center gap-1.5 text-xs font-medium text-muted-foreground";
 
-export function SearchBar({ defaultValues, className }: Props) {
+export function SearchBar({ defaultValues, className, variant = "solid" }: Props) {
   const t = useTranslations("hotels.search");
   const formErrors = useFormErrors();
   const router = useRouter();
@@ -71,7 +73,8 @@ export function SearchBar({ defaultValues, className }: Props) {
       role="search"
       aria-label={t("label")}
       className={cn(
-        "grid gap-3 rounded-xl border bg-card p-3 text-card-foreground shadow-lg sm:grid-cols-2 lg:grid-cols-12 lg:items-start",
+        "grid gap-3 rounded-xl border p-3 text-card-foreground shadow-lg sm:grid-cols-2 lg:grid-cols-12 lg:items-start",
+        variant === "glass" ? "glass border-white/40" : "bg-card",
         className,
       )}
     >

@@ -45,14 +45,23 @@ variants only where shadcn components already do.
 
 - Font: Geist Sans (`font-sans`) for everything; Geist Mono (`font-mono`) only for codes/IDs (booking refs).
   Both apps are Thai UI and set `font-sans` in their `globals.css`: web = Anuphan (variable, Thai + Latin),
-  web-admin = IBM Plex Sans Thai.
-- web theme (ref: Booking.com / Airbnb / Expedia): its `globals.css` sets a navy `#1B3A6B` `primary` (search, book, pay,
-  rating score badge, hero band) on near-white, navy-tinted neutrals, `--radius` 0.5rem. Gold `#C9A227` is the
-  web-only `highlight` token (+ `highlight-foreground`) and the focus `ring`: rating stars use `fill-highlight
-  text-highlight`; `secondary` is a pale gold tint. Gold is a fill, never text on white (too low contrast). Home + `/hotels` open with a
-  `bg-primary` band holding the search card; hotel detail = photo mosaic (md+, ≥5 photos) + content in
-  `lg:col-span-2` beside a sticky summary card. Ratings show as a `bg-primary` score + word (`ratingWord`) + count.
-  Features not built yet get a `ComingSoon` page (no dead controls); copy is written in Thai, never machine-literal.
+  web-admin = IBM Plex Sans Thai. web headings: Pridi (Thai + Latin serif, `font-heading`) on every `h1`/`h2`
+  via a base rule; card titles, labels and body stay in the sans.
+- web theme — from the `ui-ux-pro-max` skill (Hotel/Hospitality): layout "Hero-Centric + Social Proof", style
+  Minimalism & Swiss (whitespace, grid, type hierarchy, few shadows; hover = border/colour change in 200 ms),
+  glass only for navigation and controls laid over content (`glass` utility: sticky header, the home hero search
+  card via `SearchBar variant="glass"`, the hero video toggle; opaque under `prefers-reduced-transparency`).
+  Palette: navy `#1E3A8A` `primary` (search, book, pay, rating score badge, hero / deals / footer bands) and gold
+  `#A16207` `highlight` (+ white `highlight-foreground`; rating stars `fill-highlight text-highlight`, the deals CTA)
+  on a `#F8FAFC` page with white cards; `secondary` = a warm gold tint (perk icons, notices); `ring` = navy;
+  `--radius` 0.5rem. Home: full-bleed video hero (eyebrow + serif headline + glass search, pause/play button —
+  moving content needs one) → value-prop strip (the four promises) → destinations → hotels → navy deals band.
+  On navy surfaces text is `text-primary-foreground` at ≥ 80 % and focus rings `ring-primary-foreground/70`.
+  Social proof is real data only (ratings, review counts) — never invented testimonials or counts.
+  `/hotels` opens with a `bg-primary` band holding the search card; hotel detail = photo mosaic (md+, ≥5 photos)
+  + content in `lg:col-span-2` beside a sticky summary card. Ratings show as a `bg-primary` score + word
+  (`ratingWord`) + count. Features not built yet get a `ComingSoon` page (no dead controls); copy is written in
+  Thai, never machine-literal.
 - web-admin theme: its `globals.css` redefines the colour tokens (blue primary on slate-tinted neutrals, white
   cards on a tinted page, `--radius` 0.5rem). Same token names — components still use `bg-primary`, `bg-sidebar` etc., never raw colours.
 - Scale (Tailwind defaults): page title `text-2xl font-semibold tracking-tight` (hero may use `text-3xl`/`text-4xl`

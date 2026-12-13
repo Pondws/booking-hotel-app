@@ -1,6 +1,9 @@
 const home = {
   heroTitle: "Find the right stay at the price you actually see",
+  heroEyebrow: "Hotels across Thailand",
   heroBody: "Search by city and dates, see available rooms and the total for every night before you book. Cancel before check-in.",
+  videoPause: "Pause background video",
+  videoPlay: "Play background video",
   destinationsTitle: "Popular destinations",
   destinationsSubtitle: "Cities with the most hotels to choose from",
   hotelsTitle: "Recommended hotels",

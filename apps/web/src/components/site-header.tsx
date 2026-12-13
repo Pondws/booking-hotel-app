@@ -1,21 +1,31 @@
 import { useTranslations } from "next-intl";
 import { BedDouble, Heart } from "lucide-react";
 import { buttonVariants } from "@booking/ui/components/button";
+import { cn } from "@booking/ui/lib/utils";
 import { UserNav } from "@/features/auth/components/user-nav";
 import { Link } from "@/i18n/navigation";
 import { LanguageSwitcher } from "./language-switcher";
 import { MAIN_NAV } from "./nav-links";
 
-export function Logo() {
+/** Mark + serif wordmark. `inverted` = on a bg-primary surface (the footer). */
+export function Logo({ inverted = false }: { inverted?: boolean }) {
   return (
     <Link
       href="/"
-      className="flex items-center gap-2 rounded-md font-semibold tracking-tight outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+      className={cn(
+        "flex items-center gap-2 rounded-md outline-none focus-visible:ring-[3px]",
+        inverted ? "focus-visible:ring-primary-foreground/70" : "focus-visible:ring-ring/50",
+      )}
     >
-      <span className="flex size-8 items-center justify-center rounded-md bg-primary text-primary-foreground">
+      <span
+        className={cn(
+          "flex size-8 items-center justify-center rounded-md",
+          inverted ? "bg-primary-foreground text-primary" : "bg-primary text-primary-foreground",
+        )}
+      >
         <BedDouble aria-hidden className="size-5" />
       </span>
-      <span className="text-lg">Booking Hotel</span>
+      <span className="font-heading text-lg font-semibold">Booking Hotel</span>
     </Link>
   );
 }
@@ -23,7 +33,7 @@ export function Logo() {
 export function SiteHeader() {
   const t = useTranslations("common.nav");
   return (
-    <header className="sticky top-0 z-40 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
+    <header className="glass sticky top-0 z-40 border-b">
       <div className="mx-auto flex w-full max-w-6xl items-center gap-6 px-4 py-3">
         <Logo />
         <nav aria-label={t("main")} className="hidden items-center gap-1 md:flex">

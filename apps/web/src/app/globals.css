@@ -4,61 +4,84 @@
 
 @theme inline {
   --font-sans: var(--font-anuphan);
+  --font-heading: var(--font-pridi);
   --color-highlight: var(--highlight);
   --color-highlight-foreground: var(--highlight-foreground);
 }
 
 /*
- * Customer theme: navy #1B3A6B primary (search, book, pay, rating badges and the hero band) with gold
- * #C9A227 as the highlight (rating stars, focus ring, the `highlight` token) on near-white, faintly
- * navy-tinted neutrals, so hotel photos carry the colour. Secondary = a pale gold tint (chips, perk icons,
- * notices). Same token names as the shared theme, so every @booking/ui component picks it up. Slightly
- * tighter corners than the shared theme (cards/photos use rounded-xl = 12px, controls rounded-md = 6px). Gold is too light for text on white: use it as a fill
- * (`bg-highlight text-highlight-foreground`, `fill-highlight`), never as body text.
+ * Customer theme (ui-ux-pro-max, Hotel/Hospitality): "Hero-Centric + Social Proof" layout, Minimalism & Swiss
+ * style (whitespace, grid, clear type hierarchy, few shadows), glass only on navigation and the hero search
+ * controls. Palette = luxury navy #1E3A8A (primary: search, book, pay, rating badges, hero/deals bands) + gold
+ * #A16207 (`highlight`: rating stars, the deals CTA; dark enough for text and for white text on it) on a cool
+ * #F8FAFC page with white cards, so hotel photos carry the colour. Secondary = a warm gold tint (chips, perk
+ * icons, notices). Headings use Pridi (Thai + Latin serif, "elegant + welcoming"), body Anuphan.
+ * Same token names as the shared theme, so every @booking/ui component picks it up.
  */
 :root {
   --radius: 0.5rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.22 0.03 259);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.22 0.03 259);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.22 0.03 259);
-  --primary: oklch(0.353 0.093 259); /* #1B3A6B */
-  --primary-foreground: oklch(0.985 0.005 259);
-  --secondary: oklch(0.965 0.035 90);
-  --secondary-foreground: oklch(0.4 0.08 80);
-  --muted: oklch(0.966 0.006 259);
-  --muted-foreground: oklch(0.48 0.025 259);
-  --accent: oklch(0.95 0.018 259);
-  --accent-foreground: oklch(0.353 0.093 259);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.915 0.01 259);
-  --input: oklch(0.88 0.014 259);
-  --ring: oklch(0.728 0.138 90); /* #C9A227 */
-  --highlight: oklch(0.728 0.138 90); /* #C9A227 */
-  --highlight-foreground: oklch(0.22 0.05 259);
+  --background: #f8fafc;
+  --foreground: #0f172a;
+  --card: #ffffff;
+  --card-foreground: #0f172a;
+  --popover: #ffffff;
+  --popover-foreground: #0f172a;
+  --primary: #1e3a8a;
+  --primary-foreground: #ffffff;
+  --secondary: #fef6e0;
+  --secondary-foreground: #713f12;
+  --muted: #eef2f7;
+  --muted-foreground: #475569;
+  --accent: #eff4ff;
+  --accent-foreground: #1e3a8a;
+  --destructive: #dc2626;
+  --border: #e2e8f0;
+  --input: #cbd5e1;
+  --ring: #1e3a8a;
+  --highlight: #a16207;
+  --highlight-foreground: #ffffff;
 }
 
 .dark {
-  --background: oklch(0.17 0.025 259);
-  --foreground: oklch(0.97 0.005 259);
-  --card: oklch(0.21 0.03 259);
-  --card-foreground: oklch(0.97 0.005 259);
-  --popover: oklch(0.21 0.03 259);
-  --popover-foreground: oklch(0.97 0.005 259);
-  --primary: oklch(0.72 0.09 259);
-  --primary-foreground: oklch(0.17 0.025 259);
-  --secondary: oklch(0.3 0.05 85);
-  --secondary-foreground: oklch(0.93 0.06 90);
-  --muted: oklch(0.26 0.025 259);
-  --muted-foreground: oklch(0.73 0.02 259);
-  --accent: oklch(0.3 0.05 259);
-  --accent-foreground: oklch(0.93 0.02 259);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.78 0.13 90);
-  --highlight: oklch(0.78 0.13 90);
-  --highlight-foreground: oklch(0.17 0.025 259);
+  --background: #0b1220;
+  --foreground: #f1f5f9;
+  --card: #111a2e;
+  --card-foreground: #f1f5f9;
+  --popover: #111a2e;
+  --popover-foreground: #f1f5f9;
+  --primary: #93b4f5;
+  --primary-foreground: #0b1220;
+  --secondary: #33270b;
+  --secondary-foreground: #fde68a;
+  --muted: #1a2338;
+  --muted-foreground: #a3b1c6;
+  --accent: #1e2a4a;
+  --accent-foreground: #e2e8f0;
+  --destructive: #f87171;
+  --border: rgb(255 255 255 / 10%);
+  --input: rgb(255 255 255 / 15%);
+  --ring: #93b4f5;
+  --highlight: #eab308;
+  --highlight-foreground: #0b1220;
+}
+
+@layer base {
+  /* Page and section titles in the serif; cards, labels and body text stay in the sans */
+  h1,
+  h2 {
+    font-family: var(--font-heading);
+  }
+}
+
+/*
+ * Frosted surface for navigation and controls laid over content (sticky header, hero search card) — never for
+ * reading surfaces. Opaque when the user asks for reduced transparency.
+ */
+@utility glass {
+  background-color: color-mix(in oklab, var(--card) 85%, transparent);
+  backdrop-filter: blur(16px) saturate(1.4);
+  @media (prefers-reduced-transparency: reduce) {
+    background-color: var(--card);
+    backdrop-filter: none;
+  }
 }
