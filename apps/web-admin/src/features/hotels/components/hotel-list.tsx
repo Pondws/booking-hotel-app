@@ -16,6 +16,7 @@ import { Label } from "@booking/ui/components/label";
 import { SelectField } from "@booking/ui/components/select-field";
 import { SearchX } from "lucide-react";
 import { EmptyState } from "@/components/empty-state";
+import { FilterPopover } from "@/components/filter-popover";
 import { Pagination } from "@/components/pagination";
 import { ROW_ACTIONS_COLUMN, RowActions } from "@/components/row-actions";
 import { useMe } from "@/features/auth/hooks";
@@ -121,16 +122,22 @@ export function HotelList() {
             ค้นหา
           </Button>
         </form>
-        <div className="space-y-2">
-          <Label htmlFor="hotel-status">สถานะ</Label>
-          <SelectField
-            id="hotel-status"
-            className="w-40"
-            options={STATUS_OPTIONS}
-            value={query.status}
-            onValueChange={(status) => navigate({ status, page: 1 })}
-          />
-        </div>
+        <FilterPopover
+          inline
+          activeCount={query.status !== "all" ? 1 : 0}
+          onClear={() => navigate({ status: "all", page: 1 })}
+        >
+          <div className="space-y-2">
+            <Label htmlFor="hotel-status">สถานะ</Label>
+            <SelectField
+              id="hotel-status"
+              className="w-full lg:w-40"
+              options={STATUS_OPTIONS}
+              value={query.status}
+              onValueChange={(status) => navigate({ status, page: 1 })}
+            />
+          </div>
+        </FilterPopover>
       </div>
 
       {isPending ? (

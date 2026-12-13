@@ -15,7 +15,7 @@ export default function RoomTypePage() {
   const { data: roomType, isPending, isError, error, refetch } = useRoomType(hotelId, roomTypeId);
 
   return (
-    <main className="w-full space-y-6 px-4 py-8">
+    <main className="w-full space-y-4 px-4 py-4 lg:space-y-6 lg:py-8">
       {isPending ? (
         <RoomTypePageSkeleton />
       ) : isError ? (

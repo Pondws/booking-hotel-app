@@ -11,6 +11,7 @@ import { DataTable, DataTableSkeleton, type DataTableColumn } from "@booking/ui/
 import { Input } from "@booking/ui/components/input";
 import { Label } from "@booking/ui/components/label";
 import { SelectField, type SelectOption } from "@booking/ui/components/select-field";
+import { FilterPopover } from "@/components/filter-popover";
 import { Pagination } from "@/components/pagination";
 import { formErrorMessage } from "@/lib/form-errors";
 import { useClientPagination } from "@/lib/use-client-pagination";
@@ -110,19 +111,28 @@ export function AmenityCatalog() {
             }}
           />
         </div>
-        <div className="space-y-2">
-          <Label htmlFor="amenity-scope-filter">ใช้กับ</Label>
-          <SelectField
-            id="amenity-scope-filter"
-            className="w-40"
-            options={SCOPE_OPTIONS}
-            value={scope}
-            onValueChange={(next) => {
-              setScope(next);
-              setPage(1);
-            }}
-          />
-        </div>
+        <FilterPopover
+          inline
+          activeCount={scope !== "all" ? 1 : 0}
+          onClear={() => {
+            setScope("all");
+            setPage(1);
+          }}
+        >
+          <div className="space-y-2">
+            <Label htmlFor="amenity-scope-filter">ใช้กับ</Label>
+            <SelectField
+              id="amenity-scope-filter"
+              className="w-full lg:w-40"
+              options={SCOPE_OPTIONS}
+              value={scope}
+              onValueChange={(next) => {
+                setScope(next);
+                setPage(1);
+              }}
+            />
+          </div>
+        </FilterPopover>
       </div>
 
       {isPending ? (

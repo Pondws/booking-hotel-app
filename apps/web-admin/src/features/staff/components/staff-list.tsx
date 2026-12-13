@@ -17,6 +17,7 @@ import { Label } from "@booking/ui/components/label";
 import { SelectField } from "@booking/ui/components/select-field";
 import { SearchX } from "lucide-react";
 import { EmptyState } from "@/components/empty-state";
+import { FilterPopover } from "@/components/filter-popover";
 import { Pagination } from "@/components/pagination";
 import { ROW_ACTIONS_COLUMN, RowActions } from "@/components/row-actions";
 import { HotelFilterSelect } from "@/features/hotels/components/hotel-filter-select";
@@ -109,24 +110,31 @@ export function StaffList() {
             ค้นหา
           </Button>
         </form>
-        <div className="space-y-2">
-          <Label htmlFor="staff-hotel">โรงแรมที่ดูแล</Label>
-          <HotelFilterSelect
-            id="staff-hotel"
-            value={query.hotelId}
-            onChange={(hotelId) => navigate({ hotelId, page: 1 })}
-          />
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor="staff-status">สถานะ</Label>
-          <SelectField
-            id="staff-status"
-            className="w-40"
-            options={STATUS_OPTIONS}
-            value={query.status}
-            onValueChange={(status) => navigate({ status, page: 1 })}
-          />
-        </div>
+        <FilterPopover
+          inline
+          activeCount={[query.hotelId !== undefined, query.status !== "all"].filter(Boolean).length}
+          onClear={() => navigate({ hotelId: undefined, status: "all", page: 1 })}
+        >
+          <div className="space-y-2">
+            <Label htmlFor="staff-hotel">โรงแรมที่ดูแล</Label>
+            <HotelFilterSelect
+              id="staff-hotel"
+              className="w-full lg:w-48"
+              value={query.hotelId}
+              onChange={(hotelId) => navigate({ hotelId, page: 1 })}
+            />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="staff-status">สถานะ</Label>
+            <SelectField
+              id="staff-status"
+              className="w-full lg:w-40"
+              options={STATUS_OPTIONS}
+              value={query.status}
+              onValueChange={(status) => navigate({ status, page: 1 })}
+            />
+          </div>
+        </FilterPopover>
       </div>
 
       {isPending ? (

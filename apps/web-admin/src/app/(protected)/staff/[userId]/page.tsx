@@ -15,7 +15,7 @@ import { ApiError } from "@/lib/api";
 
 export default function StaffMemberPage() {
   return (
-    <main className="w-full space-y-6 px-4 py-8">
+    <main className="w-full space-y-4 px-4 py-4 lg:space-y-6 lg:py-8">
       <AdminOnly>
         <StaffMember />
       </AdminOnly>
