@@ -23,6 +23,7 @@ import {
 import { cn } from "@booking/ui/lib/utils";
 import { AdminUserBlock } from "@/features/auth/components/admin-header";
 import { useMe } from "@/features/auth/hooks";
+import { BookingQuickSearch } from "@/features/bookings/components/booking-quick-search";
 import { ApiStatus } from "@/features/health/components/api-status";
 import { NAV_GROUPS } from "./nav-items";
 
@@ -108,12 +109,11 @@ function AdminSidebar() {
   const closeMobile = useCloseMobile();
   return (
     <Sidebar collapsible="icon">
-      {/* Expanded: brand + collapse button. Collapsed to icons: only the expand button. */}
-      <SidebarHeader className="flex-row items-center justify-between gap-2 px-3 py-4 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-2">
-        <div className="min-w-0 group-data-[collapsible=icon]:hidden">
-          <Brand />
-        </div>
-        <SidebarTrigger className={TRIGGER_CLASS} />
+      {/* Expanded: booking search + collapse button. Collapsed to icons: expand button over a search button.
+          No brand here — the "ภาพรวม" link goes home. */}
+      <SidebarHeader className="flex-row items-center gap-2 py-3 group-data-[collapsible=icon]:flex-col">
+        <BookingQuickSearch onSearch={closeMobile} />
+        <SidebarTrigger className={cn(TRIGGER_CLASS, "group-data-[collapsible=icon]:order-first")} />
       </SidebarHeader>
       <SidebarContent>
         <nav aria-label="เมนูหลัก">
