@@ -19,15 +19,15 @@ import { formErrorMessage } from "@/lib/form-errors";
 import { useDeleteHotel } from "../hooks";
 
 type DeleteHotelDialogProps = {
-  hotel: { id: string; name: string };
+  hotel: { id: string; name: string; hasBookings: boolean };
   /** Controlled (opened from a table row's ⋮ menu): no trigger button is rendered. */
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
 };
 
 /**
- * ADMIN — delete a hotel that never had a booking (callers show it only when `deletable`; the API still
- * answers 409 if a booking came in meanwhile), then go to the hotel list.
+ * ADMIN — delete a deactivated hotel (callers show it only when `deletable` and inactive; the API re-checks):
+ * removed if it never had a booking, archived otherwise. Then go to the hotel list.
  */
 export function DeleteHotelDialog({ hotel, open: controlledOpen, onOpenChange }: DeleteHotelDialogProps) {
   const router = useRouter();
@@ -58,8 +58,9 @@ export function DeleteHotelDialog({ hotel, open: controlledOpen, onOpenChange }:
         <AlertDialogHeader>
           <AlertDialogTitle>ลบ {hotel.name}?</AlertDialogTitle>
           <AlertDialogDescription>
-            ประเภทห้อง ห้องพัก ช่วงราคา โปรโมชัน รูปภาพ และการมอบหมายพนักงานของโรงแรมนี้จะถูกลบไปด้วย
-            และย้อนกลับไม่ได้
+            {hotel.hasBookings
+              ? "โรงแรมเคยมีการจอง จึงจะถูกเก็บเข้าคลังแทนการลบจริง: หายจากหลังบ้านทุกหน้า การมอบหมายพนักงานและรายการโปรดของลูกค้าจะถูกนำออก ส่วนประวัติการจอง การชำระเงิน แต้ม และรีวิวของลูกค้ายังอยู่ครบ ย้อนกลับจากหน้านี้ไม่ได้"
+              : "ประเภทห้อง ห้องพัก ช่วงราคา โปรโมชัน รูปภาพ และการมอบหมายพนักงานของโรงแรมนี้จะถูกลบไปด้วย และย้อนกลับไม่ได้"}
           </AlertDialogDescription>
         </AlertDialogHeader>
         {mutation.isError && (

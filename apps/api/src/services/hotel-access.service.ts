@@ -10,3 +10,9 @@ export async function canAccessHotel(user: PublicUser, hotelId: string): Promise
   });
   return count > 0;
 }
+
+/** True for a hotel an ADMIN deleted while it had bookings (`archivedAt` set). Missing hotels are false. */
+export async function isArchivedHotel(hotelId: string): Promise<boolean> {
+  const count = await prisma.hotel.count({ where: { id: hotelId, archivedAt: { not: null } } });
+  return count > 0;
+}

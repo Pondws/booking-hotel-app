@@ -62,7 +62,7 @@ const COLUMNS: DataTableColumn<AdminHotelSummary>[] = [
   { ...ROW_ACTIONS_COLUMN, cell: (hotel) => <HotelRowActions hotel={hotel} /> },
 ];
 
-/** Delete shows for ADMIN on deactivated hotels that never had a booking (the API enforces all three). */
+/** Delete shows for ADMIN on deactivated hotels with no delete blockers (the API enforces all of it). */
 function HotelRowActions({ hotel }: { hotel: AdminHotelSummary }) {
   const router = useRouter();
   const { data: me } = useMe();

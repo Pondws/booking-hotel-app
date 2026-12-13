@@ -506,6 +506,24 @@ export type HotelSummary = z.infer<typeof hotelSummarySchema>;
 export const hotelSearchResultSchema = paginated(hotelSummarySchema);
 
 // ---------- Admin hotels ----------
+/**
+ * What stops an ADMIN from deleting a (deactivated) hotel: a booking still pending / confirmed (incl. in
+ * house), a cancelled paid booking whose refund hasn't gone through, or an unanswered support request.
+ */
+export const HOTEL_DELETE_BLOCKERS = ["ACTIVE_BOOKINGS", "PENDING_REFUND", "OPEN_SUPPORT"] as const;
+export type HotelDeleteBlocker = (typeof HOTEL_DELETE_BLOCKERS)[number];
+
+/**
+ * Delete state shared by the hotel list + detail. `deletable` = no blockers (the hotel must still be
+ * deactivated first). Deleting a hotel without bookings removes it; with (finished) bookings it is archived:
+ * gone from admin pages, while guests keep their booking history.
+ */
+const hotelDeleteStateShape = {
+  hasBookings: z.boolean(),
+  deleteBlockers: z.array(z.enum(HOTEL_DELETE_BLOCKERS)),
+  deletable: z.boolean(),
+};
+
 export const adminHotelSummarySchema = z.object({
   id: z.string(),
   name: z.string(),
@@ -513,8 +531,7 @@ export const adminHotelSummarySchema = z.object({
   city: z.string(),
   isActive: z.boolean(),
   coverImage: imageSchema.nullable(),
-  /** No booking (in any status) was ever made at this hotel — only then can it be deleted. */
-  deletable: z.boolean(),
+  ...hotelDeleteStateShape,
   updatedAt: z.iso.datetime(),
 });
 export type AdminHotelSummary = z.infer<typeof adminHotelSummarySchema>;
@@ -553,8 +570,7 @@ export const adminHotelSchema = z.object({
   isActive: z.boolean(),
   images: z.array(adminHotelImageSchema),
   amenities: z.array(z.object({ id: z.string(), code: z.string(), name: z.string() })),
-  /** No booking (in any status) was ever made at this hotel — only then can it be deleted. */
-  deletable: z.boolean(),
+  ...hotelDeleteStateShape,
   createdAt: z.iso.datetime(),
   updatedAt: z.iso.datetime(),
 });

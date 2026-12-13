@@ -2,6 +2,7 @@ import type {
   AdminHotel,
   AdminHotelListQuery,
   AdminHotelSummary,
+  HotelDeleteBlocker,
   HotelAmenitiesInput,
   HotelContentData,
   HotelImagesInput,
@@ -39,29 +40,66 @@ export const adminHotelSelect = {
     select: { amenity: { select: { id: true, code: true, name: true } } },
     orderBy: { amenity: { name: "asc" } },
   },
-  roomTypes: bookedRoomTypeSelect(),
 } satisfies Prisma.HotelSelect;
-
-/** At most one room type that has a booking (any status) — empty = the hotel can be deleted. */
-function bookedRoomTypeSelect() {
-  return {
-    where: { rooms: { some: { bookings: { some: {} } } } },
-    select: { id: true },
-    take: 1,
-  } satisfies Prisma.Hotel$roomTypesArgs;
-}
 
 export type AdminHotelRow = Prisma.HotelGetPayload<{ select: typeof adminHotelSelect }>;
 
-export function toAdminHotel(row: AdminHotelRow): AdminHotel {
-  const { roomTypes, ...rest } = row;
+type DeleteState = Pick<AdminHotel, "hasBookings" | "deleteBlockers" | "deletable">;
+
+export function toAdminHotel(row: AdminHotelRow, state: DeleteState): AdminHotel {
   return {
-    ...rest,
+    ...row,
+    ...state,
     amenities: row.amenities.map((a) => a.amenity),
-    deletable: roomTypes.length === 0,
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
   };
+}
+
+/** Archived hotels are gone for every admin read and write (guests' bookings still point at them). */
+const notArchived = { archivedAt: null } satisfies Prisma.HotelWhereInput;
+
+/**
+ * Delete state of each hotel in `hotelIds` — four queries however many hotels. A PENDING hold only counts
+ * while it hasn't lapsed (maintenance expires lapsed ones); CONFIRMED includes guests in house.
+ */
+async function deleteStates(hotelIds: string[], now = new Date()): Promise<Map<string, DeleteState>> {
+  const roomTypesWith = (booking: Prisma.BookingWhereInput) =>
+    prisma.roomType.findMany({
+      where: { hotelId: { in: hotelIds }, rooms: { some: { bookings: { some: booking } } } },
+      select: { hotelId: true },
+      distinct: ["hotelId"],
+    });
+  const [booked, active, refund, support] = await Promise.all([
+    roomTypesWith({}),
+    roomTypesWith({
+      OR: [{ status: "CONFIRMED" }, { status: "PENDING", expiresAt: { gt: now } }],
+    }),
+    // Cancelled / expired after paying, refund not through yet (maintenance retries it)
+    roomTypesWith({ status: { in: ["CANCELLED", "EXPIRED"] }, payments: { some: { status: "SUCCEEDED" } } }),
+    prisma.supportRequest.findMany({
+      where: { hotelId: { in: hotelIds }, status: "OPEN" },
+      select: { hotelId: true },
+      distinct: ["hotelId"],
+    }),
+  ]);
+  const ids = (rows: { hotelId: string }[]) => new Set(rows.map((r) => r.hotelId));
+  const [bookedIds, activeIds, refundIds, supportIds] = [booked, active, refund, support].map(ids);
+  return new Map(
+    hotelIds.map((id) => {
+      const deleteBlockers: HotelDeleteBlocker[] = [];
+      if (activeIds.has(id)) deleteBlockers.push("ACTIVE_BOOKINGS");
+      if (refundIds.has(id)) deleteBlockers.push("PENDING_REFUND");
+      if (supportIds.has(id)) deleteBlockers.push("OPEN_SUPPORT");
+      return [id, { hasBookings: bookedIds.has(id), deleteBlockers, deletable: deleteBlockers.length === 0 }];
+    }),
+  );
+}
+
+async function deleteStateOf(hotelId: string): Promise<DeleteState> {
+  const state = (await deleteStates([hotelId])).get(hotelId);
+  if (!state) throw new Error("unreachable: deleteStates returns every id");
+  return state;
 }
 
 export async function listAdminHotels(
@@ -70,6 +108,7 @@ export async function listAdminHotels(
 ): Promise<Paginated<AdminHotelSummary>> {
   const { q, status, page, pageSize } = query;
   const where: Prisma.HotelWhereInput = {
+    ...notArchived,
     ...(user.role === "STAFF" && { staff: { some: { userId: user.id } } }),
     ...(q !== undefined && {
       OR: [
@@ -95,22 +134,26 @@ export async function listAdminHotels(
         isActive: true,
         updatedAt: true,
         images: { select: { url: true, alt: true }, orderBy: [...imageOrder], take: 1 },
-        roomTypes: bookedRoomTypeSelect(),
       },
     }),
   ]);
+  const states = await deleteStates(hotels.map((h) => h.id));
 
   return {
-    items: hotels.map((h) => ({
-      id: h.id,
-      name: h.name,
-      slug: h.slug,
-      city: h.city,
-      isActive: h.isActive,
-      coverImage: h.images[0] ?? null,
-      deletable: h.roomTypes.length === 0,
-      updatedAt: h.updatedAt.toISOString(),
-    })),
+    items: hotels.map((h) => {
+      const state = states.get(h.id);
+      if (!state) throw new Error("unreachable: deleteStates returns every id");
+      return {
+        id: h.id,
+        name: h.name,
+        slug: h.slug,
+        city: h.city,
+        isActive: h.isActive,
+        coverImage: h.images[0] ?? null,
+        ...state,
+        updatedAt: h.updatedAt.toISOString(),
+      };
+    }),
     page,
     pageSize,
     total,
@@ -119,14 +162,14 @@ export async function listAdminHotels(
 }
 
 export async function getAdminHotel(hotelId: string): Promise<AdminHotel> {
-  const row = await prisma.hotel.findUnique({ where: { id: hotelId }, select: adminHotelSelect });
+  const row = await prisma.hotel.findFirst({ where: { id: hotelId, ...notArchived }, select: adminHotelSelect });
   if (!row) throw new AppError(404, "NOT_FOUND", "Hotel not found");
-  return toAdminHotel(row);
+  return toAdminHotel(row, await deleteStateOf(hotelId));
 }
 
-// Explicit existence check so a missing hotel is a clean 404 (not a Prisma error) before any write.
+// Explicit existence check so a missing (or archived) hotel is a clean 404 (not a Prisma error) before any write.
 export async function assertHotelExists(hotelId: string): Promise<void> {
-  const found = await prisma.hotel.findUnique({ where: { id: hotelId }, select: { id: true } });
+  const found = await prisma.hotel.findFirst({ where: { id: hotelId, ...notArchived }, select: { id: true } });
   if (!found) throw new AppError(404, "NOT_FOUND", "Hotel not found");
 }
 
@@ -233,32 +276,49 @@ export async function saveHotelContent(
   return auditHotel(actor, hotelId, before);
 }
 
-const hasBookings = () =>
-  new AppError(409, "CONFLICT", "This hotel has bookings, so it can't be deleted. Deactivate it instead.");
+const BLOCKER_MESSAGES: Record<HotelDeleteBlocker, string> = {
+  ACTIVE_BOOKINGS: "This hotel has bookings that haven't finished yet, so it can't be deleted.",
+  PENDING_REFUND: "This hotel has a cancelled booking whose refund hasn't gone through, so it can't be deleted.",
+  OPEN_SUPPORT: "This hotel has unanswered support requests, so it can't be deleted.",
+};
+const blocked = (blocker: HotelDeleteBlocker) => new AppError(409, "CONFLICT", BLOCKER_MESSAGES[blocker]);
 const stillActive = () => new AppError(409, "CONFLICT", "Deactivate the hotel before deleting it.");
 
 /**
- * ADMIN only, only once the hotel is deactivated, and only while no booking (any status) was ever made at it —
- * bookings keep the guest's history and payments. Deletes the hotel with its room types, rooms and rate periods
- * (those are `onDelete: Restrict`, so they go first) in one transaction; images, amenity links, staff
- * assignments, promotions and wishlist items cascade, and the hotel's audit rows keep their history
- * (hotelId → null). Races are caught inside the transaction: a booking made after the check fails the
- * `Booking.room` Restrict FK, and a reactivation makes the conditional hotel delete miss (P2025) — both → 409.
+ * ADMIN only, once the hotel is deactivated (an inactive hotel takes no new bookings) and nothing in
+ * `deleteBlockers` is left. Then:
+ * - never booked → removed: rate periods, rooms and room types (`onDelete: Restrict`, so they go first) and
+ *   the hotel in one transaction; images, amenity links, staff assignments, promotions and wishlist items
+ *   cascade; its audit rows keep their history (hotelId → null).
+ * - booked before → archived (`archivedAt`): the row and its rooms stay, so guests' bookings, payments, points
+ *   and reviews keep their hotel; staff assignments and wishlist items go, and admin reads treat it as gone.
+ * Both writes are conditional on `isActive = false` inside the transaction, so a reactivation race rolls back
+ * (P2025 → 409); a booking can't appear in between because inactive hotels can't be booked (FK backstop → 409).
  */
-export async function deleteHotel(actor: PublicUser, hotelId: string): Promise<void> {
+export async function deleteHotel(actor: PublicUser, hotelId: string, now = new Date()): Promise<void> {
   const before = await getAdminHotel(hotelId);
   if (before.isActive) throw stillActive();
-  if (!before.deletable) throw hasBookings();
-  const roomType = { hotelId };
+  const [blocker] = before.deleteBlockers;
+  if (blocker) throw blocked(blocker);
+  const inactive = { id: hotelId, isActive: false, archivedAt: null };
   try {
-    await prisma.$transaction([
-      prisma.ratePeriod.deleteMany({ where: { roomType } }),
-      prisma.room.deleteMany({ where: { roomType } }),
-      prisma.roomType.deleteMany({ where: roomType }),
-      prisma.hotel.delete({ where: { id: hotelId, isActive: false } }),
-    ]);
+    if (before.hasBookings) {
+      await prisma.$transaction([
+        prisma.hotel.update({ where: inactive, data: { archivedAt: now } }),
+        prisma.hotelStaff.deleteMany({ where: { hotelId } }),
+        prisma.wishlistItem.deleteMany({ where: { hotelId } }),
+      ]);
+    } else {
+      const roomType = { hotelId };
+      await prisma.$transaction([
+        prisma.ratePeriod.deleteMany({ where: { roomType } }),
+        prisma.room.deleteMany({ where: { roomType } }),
+        prisma.roomType.deleteMany({ where: roomType }),
+        prisma.hotel.delete({ where: inactive }),
+      ]);
+    }
   } catch (err) {
-    if (isForeignKeyViolation(err)) throw hasBookings();
+    if (isForeignKeyViolation(err)) throw blocked("ACTIVE_BOOKINGS");
     if (isRecordNotFound(err)) throw stillActive();
     throw err;
   }
@@ -267,8 +327,8 @@ export async function deleteHotel(actor: PublicUser, hotelId: string): Promise<v
     entityType: "HOTEL",
     entityId: hotelId,
     entityLabel: before.name,
-    // The hotel row is gone, so the entry can't point at it
-    hotelId: null,
+    // A removed hotel row is gone, so the entry can't point at it; an archived one still exists
+    hotelId: before.hasBookings ? hotelId : null,
     before: hotelSnapshot(before),
     after: null,
   });

@@ -90,7 +90,8 @@ export async function getAdminDashboard(
   const byGuest = [{ guestName: "asc" }, { code: "asc" }] satisfies Prisma.BookingOrderByWithRelationInput[];
 
   const [hotelCount, roomCount, stays, arrivals, departures, inHouse] = await Promise.all([
-    prisma.hotel.count({ where: hotel }),
+    // Archived hotels are gone; their past stays still count in revenue / occupancy history below
+    prisma.hotel.count({ where: { AND: [hotel, { archivedAt: null }] } }),
     prisma.room.count({ where: { isActive: true, roomType: { isActive: true, hotel: { AND: [hotel, { isActive: true }] } } } }),
     prisma.booking.findMany({
       where: { ...counted, checkIn: { lte: toDbDate(to) }, checkOut: { gt: toDbDate(from) } },
