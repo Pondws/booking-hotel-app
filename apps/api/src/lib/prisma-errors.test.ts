@@ -8,7 +8,13 @@ import {
   type CatalogFixture,
 } from "../test/catalog-fixtures";
 import { prisma } from "./prisma";
-import { isExclusionViolation, isUniqueViolationOn, isUniqueViolationOnIndex, isWriteConflict } from "./prisma-errors";
+import {
+  isExclusionViolation,
+  isForeignKeyViolation,
+  isUniqueViolationOn,
+  isUniqueViolationOnIndex,
+  isWriteConflict,
+} from "./prisma-errors";
 
 const LABEL = "bk-code";
 let fx: CatalogFixture;
@@ -91,6 +97,19 @@ test("a named (partial) unique index violation is matched by index name only", (
   assert.equal(isUniqueViolationOnIndex(err, "hotels_slug_key"), false);
   assert.equal(isUniqueViolationOnIndex(p2002({}), "payments_one_active_per_booking"), false);
   assert.equal(isUniqueViolationOnIndex(new Error("x"), "payments_one_active_per_booking"), false);
+});
+
+test("deleting a room that a booking needs (Restrict) is a foreign key violation", async () => {
+  let fkErr: unknown;
+  try {
+    await prisma.room.delete({ where: { id: fx.roomTypes[0]!.roomIds[0]! } });
+  } catch (err) {
+    fkErr = err;
+  }
+  assert.ok(fkErr, "delete should throw");
+  assert.equal(isForeignKeyViolation(fkErr), true);
+  assert.equal(isForeignKeyViolation(duplicateCodeErr), false);
+  assert.equal(isForeignKeyViolation(new Error("x")), false);
 });
 
 test("P2034 (deadlock / write conflict) is recognised; other errors are not", () => {
