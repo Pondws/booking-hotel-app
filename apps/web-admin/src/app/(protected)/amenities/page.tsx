@@ -5,7 +5,7 @@ import { AmenityCatalog } from "@/features/amenities/components/amenity-catalog"
 
 export default function AmenitiesPage() {
   return (
-    <main className="flex w-full flex-col gap-6 px-4 py-8 md:h-screen">
+    <main className="flex w-full flex-col gap-4 px-4 py-4 md:h-screen lg:gap-6 lg:py-8">
       <AdminOnly>
         <header className="flex flex-wrap items-start justify-between gap-3">
           <div className="space-y-1">

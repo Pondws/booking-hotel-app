@@ -10,7 +10,7 @@ import { HotelList } from "@/features/hotels/components/hotel-list";
 export default function HotelsPage() {
   const { data: me } = useMe();
   return (
-    <main className="flex w-full flex-col gap-6 px-4 py-8 md:h-screen">
+    <main className="flex w-full flex-col gap-4 px-4 py-4 md:h-screen lg:gap-6 lg:py-8">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-semibold tracking-tight">โรงแรม</h1>
         {me?.role === "ADMIN" && (

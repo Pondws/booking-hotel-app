@@ -36,7 +36,7 @@ export function BookingQuickSearch() {
         enterKeyHint="search"
         placeholder="ค้นหาการจอง…"
         title="รหัสการจอง ชื่อ หรืออีเมลผู้เข้าพัก แล้วกด Enter"
-        className="h-9 bg-background pl-8 text-foreground"
+        className="h-9 pl-8"
       />
     </form>
   );

@@ -160,8 +160,8 @@ export function AdminShell({ children }: { children: ReactNode }) {
       <div className="relative flex w-full min-w-0 flex-1 flex-col bg-background">
         {/* below md only: menu button + booking search (no brand — the "ภาพรวม" link goes home).
             Not sticky: form pages pin their own header to the top. */}
-        <div className="flex items-center gap-2 bg-sidebar px-2 py-2.5 text-sidebar-foreground md:hidden">
-          <SidebarTrigger className={TRIGGER_CLASS} />
+        <div className="flex items-center gap-2 border-b px-2 py-2 md:hidden">
+          <SidebarTrigger className="size-9" />
           <BookingQuickSearch />
         </div>
         <div id="content" tabIndex={-1} className="flex min-w-0 flex-1 flex-col focus:outline-none">
