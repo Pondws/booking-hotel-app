@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Hotel, Menu, X } from "lucide-react";
 import { Button } from "@booking/ui/components/button";
+import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "@booking/ui/components/sheet";
 import { cn } from "@booking/ui/lib/utils";
 import { AdminUserBlock } from "@/features/auth/components/admin-header";
 import { useMe } from "@/features/auth/hooks";
@@ -12,6 +13,8 @@ import { ApiStatus } from "@/features/health/components/api-status";
 import { NAV_GROUPS } from "./nav-items";
 
 const FOCUS_RING = "focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:outline-none";
+const SIDEBAR_ICON_BUTTON =
+  "text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-sidebar-ring";
 
 function isActive(pathname: string, href: string): boolean {
   return pathname === href || pathname.startsWith(`${href}/`);
@@ -89,15 +92,17 @@ function SidebarFooter({ onNavigate }: { onNavigate?: () => void }) {
 
 export function AdminShell({ children }: { children: ReactNode }) {
   const [menuOpen, setMenuOpen] = useState(false);
-  const toggleRef = useRef<HTMLButtonElement>(null);
   const closeMenu = () => setMenuOpen(false);
 
-  // Escape closes the open menu and returns focus to its toggle (disclosure pattern)
-  function onMobileKeyDown(event: KeyboardEvent<HTMLDivElement>) {
-    if (event.key !== "Escape" || !menuOpen) return;
-    setMenuOpen(false);
-    toggleRef.current?.focus();
-  }
+  // The drawer is portaled: close it when the window widens to the fixed-sidebar layout (Tailwind md)
+  useEffect(() => {
+    const md = window.matchMedia("(min-width: 48rem)");
+    const onChange = () => {
+      if (md.matches) setMenuOpen(false);
+    };
+    md.addEventListener("change", onChange);
+    return () => md.removeEventListener("change", onChange);
+  }, []);
 
   return (
     <div className="flex min-h-full flex-1 flex-col md:flex-row">
@@ -119,34 +124,37 @@ export function AdminShell({ children }: { children: ReactNode }) {
         <SidebarFooter />
       </aside>
 
-      {/* below md: top bar + toggleable menu (not sticky: form pages pin their own header to the top) */}
-      <div
-        className="bg-sidebar text-sidebar-foreground md:hidden"
-        onKeyDown={onMobileKeyDown}
-      >
-        <div className="flex items-center justify-between gap-3 px-4 py-2.5">
-          <Brand onNavigate={closeMenu} />
-          <Button
-            ref={toggleRef}
-            variant="ghost"
-            size="icon"
-            className="text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-sidebar-ring"
-            aria-label={menuOpen ? "ปิดเมนู" : "เปิดเมนู"}
-            aria-expanded={menuOpen}
-            aria-controls="admin-mobile-nav"
-            onClick={() => setMenuOpen((open) => !open)}
+      {/* below md: top bar (menu button on the left) + the sidebar as a drawer from the left.
+          Not sticky: form pages pin their own header to the top. */}
+      <div className="flex items-center gap-2 bg-sidebar px-2 py-2.5 text-sidebar-foreground md:hidden">
+        <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
+          <SheetTrigger asChild>
+            <Button variant="ghost" size="icon" className={SIDEBAR_ICON_BUTTON} aria-label="เปิดเมนู">
+              <Menu className="size-5" aria-hidden />
+            </Button>
+          </SheetTrigger>
+          <SheetContent
+            side="left"
+            showCloseButton={false}
+            aria-describedby={undefined}
+            className="w-72 max-w-[85vw] gap-0 border-sidebar-border bg-sidebar text-sidebar-foreground"
           >
-            {menuOpen ? <X className="size-5" aria-hidden /> : <Menu className="size-5" aria-hidden />}
-          </Button>
-        </div>
-        {menuOpen && (
-          <div id="admin-mobile-nav" className="border-t border-sidebar-border">
-            <nav aria-label="เมนูหลัก" className="px-3 py-3">
+            <SheetTitle className="sr-only">เมนูหลัก</SheetTitle>
+            <div className="flex items-center justify-between gap-2 py-4 pr-2 pl-4">
+              <Brand onNavigate={closeMenu} />
+              <SheetClose asChild>
+                <Button variant="ghost" size="icon" className={SIDEBAR_ICON_BUTTON} aria-label="ปิดเมนู">
+                  <X className="size-5" aria-hidden />
+                </Button>
+              </SheetClose>
+            </div>
+            <nav aria-label="เมนูหลัก" className="flex-1 overflow-y-auto px-3 pb-4">
               <NavLinks onNavigate={closeMenu} />
             </nav>
             <SidebarFooter onNavigate={closeMenu} />
-          </div>
-        )}
+          </SheetContent>
+        </Sheet>
+        <Brand />
       </div>
 
       <div id="content" tabIndex={-1} className="flex min-w-0 flex-1 flex-col focus:outline-none">
