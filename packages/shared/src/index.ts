@@ -538,12 +538,29 @@ export type AdminHotelSummary = z.infer<typeof adminHotelSummarySchema>;
 
 export const adminHotelListSchema = paginated(adminHotelSummarySchema);
 
+// ---------- Admin list sorting ----------
+export const SORT_DIRECTIONS = ["asc", "desc"] as const;
+export type SortDirection = (typeof SORT_DIRECTIONS)[number];
+
+/**
+ * `sort` + `dir` of an admin list: `sort` is a column id from `fields` (no sort = the list's default order);
+ * `dir` only matters with a `sort`. The API maps each id to its own `orderBy` (+ a unique tiebreaker).
+ */
+export const listSortShape = <const F extends readonly [string, ...string[]]>(fields: F) => ({
+  sort: z.preprocess((v) => (v === "" ? undefined : v), z.enum(fields).optional()),
+  dir: z.enum(SORT_DIRECTIONS).default("asc"),
+});
+
+export const ADMIN_HOTEL_SORTS = ["name", "city", "status", "updated"] as const;
+export type AdminHotelSort = (typeof ADMIN_HOTEL_SORTS)[number];
+
 export const adminHotelListQuerySchema = z.object({
   q: z.preprocess(
     (v) => (typeof v === "string" && v.trim() === "" ? undefined : v),
     z.string().trim().max(120).optional(),
   ),
   status: z.enum(["active", "inactive", "all"]).default("all"),
+  ...listSortShape(ADMIN_HOTEL_SORTS),
   page: z.coerce.number().int().min(1).default(1),
   pageSize: z.coerce.number().int().min(1).max(50).default(20),
 });
@@ -955,9 +972,14 @@ const checkFilterRange = (v: { from?: string; to?: string }, ctx: z.RefinementCt
   }
 };
 
+/** Every column but payment (the latest of many payments — not orderable in one query). */
+export const ADMIN_BOOKING_SORTS = ["code", "guest", "room", "stay", "status", "total"] as const;
+export type AdminBookingSort = (typeof ADMIN_BOOKING_SORTS)[number];
+
 export const adminBookingListQuerySchema = z
   .object({
     ...adminBookingFilterShape,
+    ...listSortShape(ADMIN_BOOKING_SORTS),
     page: z.coerce.number().int().min(1).default(1),
     pageSize: z.coerce.number().int().min(1).max(50).default(20),
   })
@@ -1124,8 +1146,18 @@ export const adminDashboardSchema = z.object({
 export type AdminDashboard = z.infer<typeof adminDashboardSchema>;
 
 // ---------- Admin staff (ADMIN only) ----------
+export const ADMIN_STAFF_SORTS = ["name", "email", "hotels", "status"] as const;
+export type AdminStaffSort = (typeof ADMIN_STAFF_SORTS)[number];
+
+export const ADMIN_STAFF_STATUS_FILTERS = ["all", "active", "inactive"] as const;
+export type AdminStaffStatusFilter = (typeof ADMIN_STAFF_STATUS_FILTERS)[number];
+
 export const adminStaffListQuerySchema = z.object({
   q: z.preprocess(blankToUndefined, z.string().trim().max(120).optional()),
+  status: z.enum(ADMIN_STAFF_STATUS_FILTERS).default("all"),
+  /** Staff assigned to this hotel. */
+  hotelId: z.preprocess(blankToUndefined, z.string().min(1).max(64).optional()),
+  ...listSortShape(ADMIN_STAFF_SORTS),
   page: z.coerce.number().int().min(1).default(1),
   pageSize: z.coerce.number().int().min(1).max(50).default(20),
 });
@@ -1221,10 +1253,17 @@ export type AssignStaffHotelInput = z.output<typeof assignStaffHotelSchema>;
 export const ADMIN_REVIEW_VISIBILITY_FILTERS = ["all", "visible", "hidden"] as const;
 export type AdminReviewVisibilityFilter = (typeof ADMIN_REVIEW_VISIBILITY_FILTERS)[number];
 
+/** review = by rating. */
+export const ADMIN_REVIEW_SORTS = ["review", "guest", "hotel", "createdAt", "status"] as const;
+export type AdminReviewSort = (typeof ADMIN_REVIEW_SORTS)[number];
+
 /** Newest first. STAFF only see reviews of their own hotels. */
 export const adminReviewListQuerySchema = z.object({
   hotelId: z.preprocess(blankToUndefined, z.string().min(1).max(64).optional()),
   visibility: z.enum(ADMIN_REVIEW_VISIBILITY_FILTERS).default("all"),
+  /** Exactly this many stars. */
+  rating: z.preprocess(blankToUndefined, z.coerce.number().int().min(1).max(5).optional()),
+  ...listSortShape(ADMIN_REVIEW_SORTS),
   page: z.coerce.number().int().min(1).default(1),
   pageSize: z.coerce.number().int().min(1).max(50).default(20),
 });
@@ -1571,10 +1610,16 @@ export const supportRequestListSchema = z.array(supportRequestSchema);
 export const ADMIN_SUPPORT_STATUS_FILTERS = ["OPEN", "RESOLVED", "all"] as const;
 export type AdminSupportStatusFilter = (typeof ADMIN_SUPPORT_STATUS_FILTERS)[number];
 
+/** message = by topic, guest = by the booking's guest name. */
+export const ADMIN_SUPPORT_SORTS = ["message", "guest", "hotel", "createdAt", "status"] as const;
+export type AdminSupportSort = (typeof ADMIN_SUPPORT_SORTS)[number];
+
 /** Open ones first by default (oldest first, so nobody waits longest); resolved / all = newest first. */
 export const adminSupportListQuerySchema = z.object({
   hotelId: z.preprocess(blankToUndefined, z.string().min(1).max(64).optional()),
   status: z.enum(ADMIN_SUPPORT_STATUS_FILTERS).default("OPEN"),
+  topic: z.preprocess(blankToUndefined, supportTopicSchema.optional()),
+  ...listSortShape(ADMIN_SUPPORT_SORTS),
   page: z.coerce.number().int().min(1).default(1),
   pageSize: z.coerce.number().int().min(1).max(50).default(20),
 });

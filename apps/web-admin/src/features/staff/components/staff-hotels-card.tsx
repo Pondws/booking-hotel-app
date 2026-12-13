@@ -80,7 +80,7 @@ export function StaffHotelsCard({ staff }: { staff: AdminStaff }) {
 
 function HotelPicker({ staff, onDone }: { staff: AdminStaff; onDone: () => void }) {
   const [q, setQ] = useState<string | undefined>(undefined);
-  const hotels = useAdminHotels({ q, status: "all", page: 1, pageSize: PICKER_PAGE_SIZE });
+  const hotels = useAdminHotels({ q, status: "all", dir: "asc", page: 1, pageSize: PICKER_PAGE_SIZE });
   const assign = useAssignStaffHotel(staff.id);
   const assigned = new Set(staff.hotels.map((h) => h.id));
 

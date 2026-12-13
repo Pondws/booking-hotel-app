@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Plus } from "lucide-react";
 import { BOOKING_TZ, todayIn, type AdminPromotion } from "@booking/shared";
 import {
@@ -22,6 +22,7 @@ import { ROW_ACTIONS_COLUMN, RowActions } from "@/components/row-actions";
 import { formatDate } from "@/features/room-types/format";
 import { formErrorMessage } from "@/lib/form-errors";
 import { useClientPagination } from "@/lib/use-client-pagination";
+import { useClientSort, type SortValues } from "@/lib/use-client-sort";
 import { useDeletePromotion, usePromotions } from "../hooks";
 import { PromotionForm } from "./promotion-form";
 import { PROMOTION_TYPE_LABEL } from "./promotion-type-label";
@@ -37,19 +38,49 @@ function conditions(p: AdminPromotion): string {
   return parts.length > 0 ? parts.join(" · ") : "ทุกการเข้าพัก";
 }
 
+type PromotionState = "active" | "upcoming" | "ended" | "inactive";
+
+function promotionState(p: AdminPromotion, today: string): PromotionState {
+  if (!p.isActive) return "inactive";
+  if (p.validUntil !== null && p.validUntil < today) return "ended";
+  if (p.validFrom !== null && p.validFrom > today) return "upcoming";
+  return "active";
+}
+
+/** Status sort order (ascending): running deals first. */
+const STATE_RANK: Record<PromotionState, number> = { active: 0, upcoming: 1, ended: 2, inactive: 3 };
+
 function PromotionStatus({ p, today }: { p: AdminPromotion; today: string }) {
-  if (!p.isActive) return <Badge variant="danger">ปิดใช้งาน</Badge>;
-  if (p.validUntil !== null && p.validUntil < today) return <Badge variant="orange">หมดเขตแล้ว</Badge>;
-  if (p.validFrom !== null && p.validFrom > today) return <Badge variant="info">ยังไม่เริ่ม</Badge>;
-  return <Badge variant="success">ใช้งานอยู่</Badge>;
+  switch (promotionState(p, today)) {
+    case "inactive":
+      return <Badge variant="danger">ปิดใช้งาน</Badge>;
+    case "ended":
+      return <Badge variant="orange">หมดเขตแล้ว</Badge>;
+    case "upcoming":
+      return <Badge variant="info">ยังไม่เริ่ม</Badge>;
+    case "active":
+      return <Badge variant="success">ใช้งานอยู่</Badge>;
+  }
+}
+
+function sortValues(today: string): SortValues<AdminPromotion> {
+  return {
+    name: (p) => p.name,
+    percent: (p) => p.percentOff,
+    // open-ended starts sort first
+    window: (p) => p.validFrom ?? "",
+    status: (p) => STATE_RANK[promotionState(p, today)],
+  };
 }
 
 /** A hotel's deals (11.5). The best eligible one comes off each new quote; deals never stack. */
 export function PromotionsCard({ hotelId }: { hotelId: string }) {
   const { data, isPending, isError, error, refetch, isFetching } = usePromotions(hotelId);
   const [editor, setEditor] = useState<Editor>(null);
-  const { pageRows, paginationProps } = useClientPagination(data);
   const today = todayIn(BOOKING_TZ);
+  const values = useMemo(() => sortValues(today), [today]);
+  const { sortedRows, sort, setSort, sortable } = useClientSort(data, values);
+  const { pageRows, setPage, paginationProps } = useClientPagination(sortedRows);
 
   const columns: DataTableColumn<AdminPromotion>[] = [
     {
@@ -136,10 +167,15 @@ export function PromotionsCard({ hotelId }: { hotelId: string }) {
         ) : (
           <DataTable
             caption="โปรโมชันของโรงแรม"
-            columns={columns}
+            columns={sortable(columns)}
             rows={pageRows}
             getRowKey={(p) => p.id}
             onRowClick={(promotion) => setEditor({ mode: "edit", promotion })}
+            sort={sort}
+            onSortChange={(next) => {
+              setSort(next);
+              setPage(1);
+            }}
             busy={isFetching}
             empty="ยังไม่มีโปรโมชัน ลูกค้าจ่ายราคาปกติ"
             pagination={<Pagination {...paginationProps} label="หน้ารายการโปรโมชัน" />}

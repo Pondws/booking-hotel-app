@@ -22,10 +22,17 @@ import { Pagination } from "@/components/pagination";
 import { ROW_ACTIONS_COLUMN, RowActions } from "@/components/row-actions";
 import { formErrorMessage } from "@/lib/form-errors";
 import { useClientPagination } from "@/lib/use-client-pagination";
+import { useClientSort, type SortValues } from "@/lib/use-client-sort";
 import { useDeleteRatePeriod, useRatePeriods } from "../hooks";
 import { RatePeriodForm } from "./rate-period-form";
 
 type Editor = { mode: "new" } | { mode: "edit"; period: AdminRatePeriod } | null;
+
+const SORT_VALUES: SortValues<AdminRatePeriod> = {
+  name: (p) => p.name,
+  dates: (p) => p.startDate,
+  price: (p) => p.price,
+};
 
 /** Seasonal prices of a room type: a period replaces the base price for the nights it covers. */
 export function RatesCard({ roomType }: { roomType: AdminRoomType }) {
@@ -36,7 +43,8 @@ export function RatesCard({ roomType }: { roomType: AdminRoomType }) {
     roomType.id,
   );
   const [editor, setEditor] = useState<Editor>(null);
-  const { pageRows, paginationProps } = useClientPagination(periods);
+  const { sortedRows, sort, setSort, sortable } = useClientSort(periods, SORT_VALUES);
+  const { pageRows, setPage, paginationProps } = useClientPagination(sortedRows);
 
   return (
     <Card>
@@ -79,10 +87,15 @@ export function RatesCard({ roomType }: { roomType: AdminRoomType }) {
         ) : (
           <DataTable
             caption={`ช่วงราคาของ ${roomType.name}`}
-            columns={columns(roomType, currency, (period) => setEditor({ mode: "edit", period }))}
+            columns={sortable(columns(roomType, currency, (period) => setEditor({ mode: "edit", period })))}
             rows={pageRows}
             getRowKey={(p) => p.id}
             onRowClick={(period) => setEditor({ mode: "edit", period })}
+            sort={sort}
+            onSortChange={(next) => {
+              setSort(next);
+              setPage(1);
+            }}
             busy={isFetching}
             empty="ยังไม่มีช่วงราคา ทุกคืนใช้ราคาพื้นฐาน"
             pagination={

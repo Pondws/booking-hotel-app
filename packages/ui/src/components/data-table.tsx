@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { Inbox } from "lucide-react"
+import { ArrowDown, ArrowUp, ArrowUpDown, Inbox } from "lucide-react"
 import { cn } from "@booking/ui/lib/utils"
 import { Skeleton } from "@booking/ui/components/skeleton"
 import {
@@ -21,6 +21,16 @@ export type DataTableColumn<T> = {
   cell: (row: T) => React.ReactNode
   /** Applied to both the header and the body cells of this column. */
   className?: string
+  /** The header becomes a sort button (needs the table's `onSortChange`); the sort key is the column `id`. */
+  sortable?: boolean
+}
+
+export type DataTableSort = { id: string; dir: "asc" | "desc" }
+
+/** Header click cycle: ascending → descending → off (the list's default order). */
+export function nextSort(current: DataTableSort | undefined, id: string): DataTableSort | undefined {
+  if (current?.id !== id) return { id, dir: "asc" }
+  return current.dir === "asc" ? { id, dir: "desc" } : undefined
 }
 
 type DataTableProps<T> = {
@@ -48,7 +58,16 @@ type DataTableProps<T> = {
    * Clicks on links, buttons and form controls inside the row keep their own behaviour.
    */
   onRowClick?: (row: T) => void
+  /** The current column sort (undefined = the list's default order). */
+  sort?: DataTableSort
+  /** Makes `sortable` columns' headers clickable; gets the next sort from `nextSort`. */
+  onSortChange?: (sort: DataTableSort | undefined) => void
   className?: string
+}
+
+function SortIcon({ dir }: { dir: DataTableSort["dir"] | undefined }) {
+  const Icon = dir === "asc" ? ArrowUp : dir === "desc" ? ArrowDown : ArrowUpDown
+  return <Icon className={cn("size-3.5 shrink-0", !dir && "opacity-50")} aria-hidden />
 }
 
 /** Clicks that start on (or inside) these keep their own behaviour instead of opening the row. */
@@ -78,6 +97,8 @@ function DataTable<T>({
   emptyIcon,
   fill = false,
   onRowClick,
+  sort,
+  onSortChange,
   className,
 }: DataTableProps<T>) {
   const isEmpty = rows.length === 0
@@ -109,11 +130,36 @@ function DataTable<T>({
           )}
         >
           <TableRow>
-            {columns.map((column) => (
-              <TableHead key={column.id} className={column.className}>
-                {column.header}
-              </TableHead>
-            ))}
+            {columns.map((column) => {
+              const dir = sort?.id === column.id ? sort.dir : undefined
+              const sortable = column.sortable && onSortChange
+              return (
+                <TableHead
+                  key={column.id}
+                  className={column.className}
+                  aria-sort={
+                    sortable ? (dir === "asc" ? "ascending" : dir === "desc" ? "descending" : "none") : undefined
+                  }
+                >
+                  {sortable ? (
+                    <button
+                      type="button"
+                      onClick={() => onSortChange(nextSort(sort, column.id))}
+                      className={cn(
+                        "-mx-1.5 inline-flex items-center gap-1 rounded-sm px-1.5 py-1 transition-colors hover:text-foreground",
+                        "focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+                        dir && "text-foreground"
+                      )}
+                    >
+                      {column.header}
+                      <SortIcon dir={dir} />
+                    </button>
+                  ) : (
+                    column.header
+                  )}
+                </TableHead>
+              )
+            })}
           </TableRow>
         </TableHeader>
         <TableBody>

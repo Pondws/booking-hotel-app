@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Star } from "lucide-react";
 import {
+  ADMIN_REVIEW_SORTS,
   ADMIN_REVIEW_VISIBILITY_FILTERS,
   type AdminReview,
   type AdminReviewListQuery,
@@ -16,9 +17,11 @@ import { Label } from "@booking/ui/components/label";
 import { SelectField } from "@booking/ui/components/select-field";
 import { SearchX } from "lucide-react";
 import { EmptyState } from "@/components/empty-state";
+import { FilterPopover } from "@/components/filter-popover";
 import { Pagination } from "@/components/pagination";
 import { formatDateTime } from "@/features/audit-logs/format";
 import { HotelFilterSelect } from "@/features/hotels/components/hotel-filter-select";
+import { querySort, tableSort } from "@/lib/list-sort";
 import { useAdminReviews } from "../hooks";
 import { parseListParams, serializeListParams } from "../list-params";
 import { ROW_ACTIONS_COLUMN } from "@/components/row-actions";
@@ -32,10 +35,17 @@ const VISIBILITY_LABELS: Record<AdminReviewVisibilityFilter, string> = {
 
 const VISIBILITY_OPTIONS = ADMIN_REVIEW_VISIBILITY_FILTERS.map((v) => ({ value: v, label: VISIBILITY_LABELS[v] }));
 
+const ALL_RATINGS = "all";
+const RATING_OPTIONS = [
+  { value: ALL_RATINGS, label: "ทุกคะแนน" },
+  ...[5, 4, 3, 2, 1].map((n) => ({ value: String(n), label: `${n} ดาว` })),
+];
+
 const COLUMNS: DataTableColumn<AdminReview>[] = [
   {
     id: "review",
     header: "รีวิว",
+    sortable: true,
     cell: (r) => (
       <div className="min-w-0 max-w-md space-y-1">
         <p className="flex items-center gap-1 font-medium tabular-nums">
@@ -56,6 +66,7 @@ const COLUMNS: DataTableColumn<AdminReview>[] = [
   {
     id: "guest",
     header: "ผู้เข้าพัก",
+    sortable: true,
     cell: (r) => (
       <div className="min-w-0">
         <p className="truncate">{r.guestName}</p>
@@ -65,16 +76,18 @@ const COLUMNS: DataTableColumn<AdminReview>[] = [
       </div>
     ),
   },
-  { id: "hotel", header: "โรงแรม", cell: (r) => <span className="truncate">{r.hotel.name}</span> },
+  { id: "hotel", header: "โรงแรม", sortable: true, cell: (r) => <span className="truncate">{r.hotel.name}</span> },
   {
     id: "createdAt",
     header: "วันที่รีวิว",
+    sortable: true,
     className: "whitespace-nowrap tabular-nums",
     cell: (r) => formatDateTime(r.createdAt),
   },
   {
     id: "status",
     header: "สถานะ",
+    sortable: true,
     cell: (r) =>
       r.isHidden ? <Badge variant="orange">ซ่อนแล้ว</Badge> : <Badge variant="success">แสดงอยู่</Badge>,
   },
@@ -90,29 +103,48 @@ export function ReviewList() {
 
   const navigate = (next: Partial<AdminReviewListQuery>) =>
     router.push(`${pathname}${serializeListParams({ ...query, ...next, page: 1 })}`);
-  const hasFilters = query.hotelId !== undefined || query.visibility !== "all";
+  const filterCount = [query.hotelId !== undefined, query.visibility !== "all", query.rating !== undefined].filter(
+    Boolean,
+  ).length;
+  const hasFilters = filterCount > 0;
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-4">
       <div className="flex flex-wrap items-end gap-3">
-        <div className="space-y-2">
-          <Label htmlFor="review-hotel">โรงแรม</Label>
-          <HotelFilterSelect
-            id="review-hotel"
-            value={query.hotelId}
-            onChange={(hotelId) => navigate({ hotelId })}
-          />
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor="review-visibility">สถานะ</Label>
-          <SelectField
-            id="review-visibility"
-            className="w-40"
-            options={VISIBILITY_OPTIONS}
-            value={query.visibility}
-            onValueChange={(visibility) => navigate({ visibility })}
-          />
-        </div>
+        <FilterPopover
+          activeCount={filterCount}
+          onClear={() => navigate({ hotelId: undefined, visibility: "all", rating: undefined })}
+        >
+          <div className="space-y-2">
+            <Label htmlFor="review-hotel">โรงแรม</Label>
+            <HotelFilterSelect
+              id="review-hotel"
+              className="w-full"
+              value={query.hotelId}
+              onChange={(hotelId) => navigate({ hotelId })}
+            />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="review-rating">คะแนน</Label>
+            <SelectField
+              id="review-rating"
+              className="w-full"
+              options={RATING_OPTIONS}
+              value={query.rating === undefined ? ALL_RATINGS : String(query.rating)}
+              onValueChange={(v) => navigate({ rating: v === ALL_RATINGS ? undefined : Number(v) })}
+            />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="review-visibility">สถานะ</Label>
+            <SelectField
+              id="review-visibility"
+              className="w-full"
+              options={VISIBILITY_OPTIONS}
+              value={query.visibility}
+              onValueChange={(visibility) => navigate({ visibility })}
+            />
+          </div>
+        </FilterPopover>
       </div>
 
       {isPending ? (
@@ -132,6 +164,8 @@ export function ReviewList() {
             columns={COLUMNS}
             rows={data.items}
             getRowKey={(r) => r.id}
+            sort={tableSort(query)}
+            onSortChange={(next) => navigate(querySort(ADMIN_REVIEW_SORTS, next))}
             busy={isPlaceholderData}
             emptyIcon={hasFilters ? <SearchX className="size-6" /> : undefined}
             empty={

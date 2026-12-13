@@ -1,10 +1,12 @@
 import type {
   AdminStaff,
   AdminStaffListQuery,
+  AdminStaffSort,
   AdminStaffSummary,
   CreateStaffData,
   Paginated,
   PublicUser,
+  SortDirection,
   UpdateStaffData,
 } from "@booking/shared";
 import type { Prisma } from "../generated/prisma/client";
@@ -48,10 +50,29 @@ function toAdminStaff(u: StaffRow): AdminStaff {
 
 const notFound = () => new AppError(404, "NOT_FOUND", "Staff member not found");
 
+/** The list's column sort, name then id as tiebreakers; no sort = by name. Status ascending = active first. */
+function staffSortOrder(sort: AdminStaffSort | undefined, dir: SortDirection): Prisma.UserOrderByWithRelationInput[] {
+  const byName: Prisma.UserOrderByWithRelationInput[] = [{ name: dir }, { id: dir }];
+  switch (sort) {
+    case undefined:
+      return [{ name: "asc" }, { id: "asc" }];
+    case "name":
+      return byName;
+    case "email":
+      return [{ email: dir }, { id: dir }];
+    case "hotels":
+      return [{ staffOf: { _count: dir } }, ...byName];
+    case "status":
+      return [{ isActive: dir === "asc" ? "desc" : "asc" }, ...byName];
+  }
+}
+
 export async function listStaff(query: AdminStaffListQuery): Promise<Paginated<AdminStaffSummary>> {
-  const { q, page, pageSize } = query;
+  const { q, status, hotelId, page, pageSize, sort, dir } = query;
   const where: Prisma.UserWhereInput = {
     role: "STAFF",
+    ...(status !== "all" && { isActive: status === "active" }),
+    ...(hotelId !== undefined && { staffOf: { some: { hotelId } } }),
     ...(q !== undefined && {
       OR: [
         { name: { contains: q, mode: "insensitive" } },
@@ -63,7 +84,7 @@ export async function listStaff(query: AdminStaffListQuery): Promise<Paginated<A
     prisma.user.count({ where }),
     prisma.user.findMany({
       where,
-      orderBy: [{ name: "asc" }, { id: "asc" }],
+      orderBy: staffSortOrder(sort, dir),
       skip: (page - 1) * pageSize,
       take: pageSize,
       select: {
