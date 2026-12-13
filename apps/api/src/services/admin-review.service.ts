@@ -1,8 +1,10 @@
 import type {
   AdminReview,
   AdminReviewListQuery,
+  AdminReviewSort,
   Paginated,
   PublicUser,
+  SortDirection,
   UpdateReviewVisibilityInput,
 } from "@booking/shared";
 import type { Prisma } from "../generated/prisma/client";
@@ -50,11 +52,33 @@ function visibleWhere(user: PublicUser): Prisma.ReviewWhereInput {
 const visibilityWhere = (v: AdminReviewListQuery["visibility"]): Prisma.ReviewWhereInput =>
   v === "all" ? {} : { isHidden: v === "hidden" };
 
+/** The list's column sort, newest then id as tiebreakers; no sort = newest first. */
+function reviewSortOrder(
+  sort: AdminReviewSort | undefined,
+  dir: SortDirection,
+): Prisma.ReviewOrderByWithRelationInput[] {
+  const newest: Prisma.ReviewOrderByWithRelationInput[] = [{ createdAt: "desc" }, { id: "desc" }];
+  switch (sort) {
+    case undefined:
+      return newest;
+    case "review":
+      return [{ rating: dir }, ...newest];
+    case "guest":
+      return [{ user: { name: dir } }, ...newest];
+    case "hotel":
+      return [{ hotel: { name: dir } }, ...newest];
+    case "createdAt":
+      return [{ createdAt: dir }, { id: dir }];
+    case "status":
+      return [{ isHidden: dir }, ...newest];
+  }
+}
+
 export async function listAdminReviews(
   user: PublicUser,
   query: AdminReviewListQuery,
 ): Promise<Paginated<AdminReview>> {
-  const { hotelId, visibility, page, pageSize } = query;
+  const { hotelId, visibility, page, pageSize, sort, dir } = query;
   if (hotelId !== undefined && !(await canAccessHotel(user, hotelId))) {
     throw new AppError(403, "FORBIDDEN", "No access to this hotel");
   }
@@ -65,7 +89,7 @@ export async function listAdminReviews(
     prisma.review.count({ where }),
     prisma.review.findMany({
       where,
-      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+      orderBy: reviewSortOrder(sort, dir),
       skip: (page - 1) * pageSize,
       take: pageSize,
       select: adminReviewSelect,

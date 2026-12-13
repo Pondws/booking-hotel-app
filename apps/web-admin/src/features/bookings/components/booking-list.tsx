@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
+  ADMIN_BOOKING_SORTS,
   ADMIN_BOOKING_STATUS_FILTERS,
   BOOKING_TZ,
   todayIn,
@@ -23,6 +24,7 @@ import { HotelFilterSelect } from "@/features/hotels/components/hotel-filter-sel
 import { formatDateRange, formatMoney } from "@/features/room-types/format";
 import { saveFile } from "@/lib/download";
 import { formErrorMessage } from "@/lib/form-errors";
+import { querySort, tableSort } from "@/lib/list-sort";
 import { useAdminBookings, useExportBookingsCsv } from "../hooks";
 import { parseListParams, serializeListParams } from "../list-params";
 import { BookingStatusBadge, PaymentStatusBadge, STAGE_LABELS } from "./booking-badges";
@@ -37,6 +39,7 @@ const COLUMNS: DataTableColumn<AdminBookingSummary>[] = [
   {
     id: "code",
     header: "รหัส",
+    sortable: true,
     // mono only on the code itself: Geist Mono has no Thai glyphs, so the header "รหัส" would fall back to a system font
     className: "font-medium",
     cell: (b) => (
@@ -48,6 +51,7 @@ const COLUMNS: DataTableColumn<AdminBookingSummary>[] = [
   {
     id: "guest",
     header: "ผู้เข้าพัก",
+    sortable: true,
     cell: (b) => (
       <div className="min-w-0">
         <p className="truncate">{b.guestName}</p>
@@ -58,6 +62,7 @@ const COLUMNS: DataTableColumn<AdminBookingSummary>[] = [
   {
     id: "room",
     header: "โรงแรม / ห้อง",
+    sortable: true,
     cell: (b) => (
       <div className="min-w-0">
         <p className="truncate">{b.hotel.name}</p>
@@ -70,6 +75,7 @@ const COLUMNS: DataTableColumn<AdminBookingSummary>[] = [
   {
     id: "stay",
     header: "วันที่เข้าพัก",
+    sortable: true,
     className: "tabular-nums",
     cell: (b) => (
       <div>
@@ -78,8 +84,14 @@ const COLUMNS: DataTableColumn<AdminBookingSummary>[] = [
       </div>
     ),
   },
-  { id: "status", header: "สถานะ", cell: (b) => <BookingStatusBadge status={b.status} checkedIn={b.checkedIn} /> },
   {
+    id: "status",
+    header: "สถานะ",
+    sortable: true,
+    cell: (b) => <BookingStatusBadge status={b.status} checkedIn={b.checkedIn} />,
+  },
+  {
+    // not sortable: the latest of many payment attempts (the API can't order by it)
     id: "payment",
     header: "การชำระเงิน",
     cell: (b) => <PaymentStatusBadge status={b.paymentStatus} bookingStatus={b.status} />,
@@ -87,6 +99,7 @@ const COLUMNS: DataTableColumn<AdminBookingSummary>[] = [
   {
     id: "total",
     header: "ยอดรวม",
+    sortable: true,
     className: "text-right font-semibold tabular-nums",
     cell: (b) => formatMoney(b.totalAmount, b.currency),
   },
@@ -217,6 +230,8 @@ export function BookingList() {
             rows={data.items}
             getRowKey={(b) => b.code}
             onRowClick={(b) => router.push(`/bookings/${b.code}`)}
+            sort={tableSort(query)}
+            onSortChange={(next) => navigate(querySort(ADMIN_BOOKING_SORTS, next))}
             busy={isPlaceholderData}
             emptyIcon={hasFilters ? <SearchX className="size-6" /> : undefined}
             empty={

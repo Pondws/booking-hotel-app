@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Star } from "lucide-react";
 import {
+  ADMIN_REVIEW_SORTS,
   ADMIN_REVIEW_VISIBILITY_FILTERS,
   type AdminReview,
   type AdminReviewListQuery,
@@ -19,6 +20,7 @@ import { EmptyState } from "@/components/empty-state";
 import { Pagination } from "@/components/pagination";
 import { formatDateTime } from "@/features/audit-logs/format";
 import { HotelFilterSelect } from "@/features/hotels/components/hotel-filter-select";
+import { querySort, tableSort } from "@/lib/list-sort";
 import { useAdminReviews } from "../hooks";
 import { parseListParams, serializeListParams } from "../list-params";
 import { ROW_ACTIONS_COLUMN } from "@/components/row-actions";
@@ -36,6 +38,7 @@ const COLUMNS: DataTableColumn<AdminReview>[] = [
   {
     id: "review",
     header: "รีวิว",
+    sortable: true,
     cell: (r) => (
       <div className="min-w-0 max-w-md space-y-1">
         <p className="flex items-center gap-1 font-medium tabular-nums">
@@ -56,6 +59,7 @@ const COLUMNS: DataTableColumn<AdminReview>[] = [
   {
     id: "guest",
     header: "ผู้เข้าพัก",
+    sortable: true,
     cell: (r) => (
       <div className="min-w-0">
         <p className="truncate">{r.guestName}</p>
@@ -65,16 +69,18 @@ const COLUMNS: DataTableColumn<AdminReview>[] = [
       </div>
     ),
   },
-  { id: "hotel", header: "โรงแรม", cell: (r) => <span className="truncate">{r.hotel.name}</span> },
+  { id: "hotel", header: "โรงแรม", sortable: true, cell: (r) => <span className="truncate">{r.hotel.name}</span> },
   {
     id: "createdAt",
     header: "วันที่รีวิว",
+    sortable: true,
     className: "whitespace-nowrap tabular-nums",
     cell: (r) => formatDateTime(r.createdAt),
   },
   {
     id: "status",
     header: "สถานะ",
+    sortable: true,
     cell: (r) =>
       r.isHidden ? <Badge variant="orange">ซ่อนแล้ว</Badge> : <Badge variant="success">แสดงอยู่</Badge>,
   },
@@ -132,6 +138,8 @@ export function ReviewList() {
             columns={COLUMNS}
             rows={data.items}
             getRowKey={(r) => r.id}
+            sort={tableSort(query)}
+            onSortChange={(next) => navigate(querySort(ADMIN_REVIEW_SORTS, next))}
             busy={isPlaceholderData}
             emptyIcon={hasFilters ? <SearchX className="size-6" /> : undefined}
             empty={

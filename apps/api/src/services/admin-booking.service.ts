@@ -7,9 +7,11 @@ import {
   type AdminBookingExportQuery,
   type AdminBookingListQuery,
   type AdminBookingRoomOption,
+  type AdminBookingSort,
   type AdminBookingSummary,
   type Paginated,
   type PublicUser,
+  type SortDirection,
 } from "@booking/shared";
 import type { Prisma } from "../generated/prisma/client";
 import { AppError } from "../lib/app-error";
@@ -225,18 +227,48 @@ async function filteredWhere(
 
 const listOrder: Prisma.BookingOrderByWithRelationInput[] = [{ checkIn: "desc" }, { code: "asc" }];
 
+/** The list's column sort (code is unique, so it is the tiebreaker); no sort = `listOrder`. */
+function sortOrder(
+  sort: AdminBookingSort | undefined,
+  dir: SortDirection,
+): Prisma.BookingOrderByWithRelationInput[] {
+  const tiebreak: Prisma.BookingOrderByWithRelationInput = { code: dir };
+  switch (sort) {
+    case undefined:
+      return listOrder;
+    case "code":
+      return [tiebreak];
+    case "guest":
+      return [{ guestName: dir }, tiebreak];
+    case "room":
+      return [
+        { room: { roomType: { hotel: { name: dir } } } },
+        { room: { roomType: { name: dir } } },
+        { room: { number: dir } },
+        tiebreak,
+      ];
+    case "stay":
+      return [{ checkIn: dir }, { checkOut: dir }, tiebreak];
+    case "status":
+      // checked in (CONFIRMED + checkedInAt) sorts next to the other confirmed ones
+      return [{ status: dir }, { checkedInAt: { sort: dir, nulls: dir === "asc" ? "first" : "last" } }, tiebreak];
+    case "total":
+      return [{ totalAmount: dir }, tiebreak];
+  }
+}
+
 export async function listAdminBookings(
   user: PublicUser,
   query: AdminBookingListQuery,
   now: Date = new Date(),
 ): Promise<Paginated<AdminBookingSummary>> {
-  const { page, pageSize } = query;
+  const { page, pageSize, sort, dir } = query;
   const where = await filteredWhere(user, query, now);
   const [total, rows] = await prisma.$transaction([
     prisma.booking.count({ where }),
     prisma.booking.findMany({
       where,
-      orderBy: listOrder,
+      orderBy: sortOrder(sort, dir),
       skip: (page - 1) * pageSize,
       take: pageSize,
       select: adminBookingSelect,

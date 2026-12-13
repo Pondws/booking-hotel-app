@@ -188,6 +188,17 @@ describe("admin bookings API", () => {
       assert.equal((await list("q=SOMCHAI@test")).length, 2);
     });
 
+    test("sort: by a column in either direction; payment isn't sortable", async () => {
+      const zed = await book(mine, roomOf(mine), day(10), day(12), "CONFIRMED", { guestName: "Zed Sort" });
+      const amy = await book(mine, roomOf(mine), day(20), day(22), "CONFIRMED", { guestName: "Amy Sort" });
+      assert.deepEqual(await list("sort=stay&dir=asc"), [zed.code, amy.code]);
+      assert.deepEqual(await list("sort=stay&dir=desc"), [amy.code, zed.code]);
+      assert.deepEqual(await list("sort=guest&dir=asc"), [amy.code, zed.code]);
+      assert.deepEqual(await list("sort=guest&dir=desc"), [zed.code, amy.code]);
+      const bad = await send("get", `/api/admin/bookings?hotelId=${mine.hotelId}&sort=payment`);
+      assert.equal(bad.status, 400);
+    });
+
     test("pagination", async () => {
       for (let i = 0; i < 3; i++) await book(mine, roomOf(mine), day(1 + i * 2), day(2 + i * 2));
       const res = await send("get", `/api/admin/bookings?hotelId=${mine.hotelId}&pageSize=2&page=2`);

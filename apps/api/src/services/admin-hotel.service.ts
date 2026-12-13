@@ -1,6 +1,7 @@
 import type {
   AdminHotel,
   AdminHotelListQuery,
+  AdminHotelSort,
   AdminHotelSummary,
   HotelDeleteBlocker,
   HotelAmenitiesInput,
@@ -8,6 +9,7 @@ import type {
   HotelImagesInput,
   Paginated,
   PublicUser,
+  SortDirection,
   UpdateHotelData,
 } from "@booking/shared";
 import type { Prisma } from "../generated/prisma/client";
@@ -102,11 +104,28 @@ async function deleteStateOf(hotelId: string): Promise<DeleteState> {
   return state;
 }
 
+/** The list's column sort, name then id as tiebreakers; no sort = by name. Status ascending = active first. */
+function hotelSortOrder(sort: AdminHotelSort | undefined, dir: SortDirection): Prisma.HotelOrderByWithRelationInput[] {
+  const byName: Prisma.HotelOrderByWithRelationInput[] = [{ name: dir }, { id: dir }];
+  switch (sort) {
+    case undefined:
+      return [{ name: "asc" }, { id: "asc" }];
+    case "name":
+      return byName;
+    case "city":
+      return [{ city: dir }, ...byName];
+    case "status":
+      return [{ isActive: dir === "asc" ? "desc" : "asc" }, ...byName];
+    case "updated":
+      return [{ updatedAt: dir }, { id: dir }];
+  }
+}
+
 export async function listAdminHotels(
   user: PublicUser,
   query: AdminHotelListQuery,
 ): Promise<Paginated<AdminHotelSummary>> {
-  const { q, status, page, pageSize } = query;
+  const { q, status, page, pageSize, sort, dir } = query;
   const where: Prisma.HotelWhereInput = {
     ...notArchived,
     ...(user.role === "STAFF" && { staff: { some: { userId: user.id } } }),
@@ -123,7 +142,7 @@ export async function listAdminHotels(
     prisma.hotel.count({ where }),
     prisma.hotel.findMany({
       where,
-      orderBy: [{ name: "asc" }, { id: "asc" }],
+      orderBy: hotelSortOrder(sort, dir),
       skip: (page - 1) * pageSize,
       take: pageSize,
       select: {

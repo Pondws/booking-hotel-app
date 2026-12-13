@@ -7,7 +7,7 @@ import { useAdminHotels } from "../hooks";
 const ALL_HOTELS = "all";
 
 /** Staff see their own hotels here; 50 covers every real chain we manage. */
-const HOTEL_OPTIONS_QUERY = { status: "all", page: 1, pageSize: 50 } as const;
+const HOTEL_OPTIONS_QUERY = { status: "all", dir: "asc", page: 1, pageSize: 50 } as const;
 
 /** "ทุกโรงแรม" + the hotels the signed-in user can see; `undefined` = all hotels. */
 export function HotelFilterSelect({

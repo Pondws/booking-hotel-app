@@ -1,6 +1,7 @@
 import { adminSupportListQuerySchema, type AdminSupportListQuery } from "@booking/shared";
+import { setSortParams } from "@/lib/list-sort";
 
-const KEYS = ["hotelId", "status", "page", "pageSize"] as const;
+const KEYS = ["hotelId", "status", "sort", "dir", "page", "pageSize"] as const;
 const DEFAULTS = adminSupportListQuerySchema.parse({});
 
 /** URL → list query. Invalid values are dropped one by one so a hand-edited URL falls back to defaults. */
@@ -31,6 +32,7 @@ export function serializeListParams(q: Partial<AdminSupportListQuery>): string {
   const sp = new URLSearchParams();
   if (q.hotelId) sp.set("hotelId", q.hotelId);
   if (q.status && q.status !== DEFAULTS.status) sp.set("status", q.status);
+  setSortParams(sp, q);
   if (q.page !== undefined && q.page !== DEFAULTS.page) sp.set("page", String(q.page));
   if (q.pageSize !== undefined && q.pageSize !== DEFAULTS.pageSize) sp.set("pageSize", String(q.pageSize));
   const s = sp.toString();

@@ -85,6 +85,19 @@ describe("admin hotels read API", () => {
       assert.equal(paged.items.length, 1);
       assert.equal(paged.total, 2);
     });
+
+    test("sorts by a column (status ascending = active first) and rejects an unknown sort", async () => {
+      const q = encodeURIComponent(h1.city);
+      const ids = async (sort: string) =>
+        adminHotelListSchema
+          .parse((await get(`/api/admin/hotels?q=${q}&${sort}`, adminCookie)).body.data)
+          .items.map((i) => i.id);
+      assert.deepEqual(await ids("sort=status&dir=asc"), [h1.hotelId, h2.hotelId]);
+      assert.deepEqual(await ids("sort=status&dir=desc"), [h2.hotelId, h1.hotelId]);
+
+      const bad = await get(`/api/admin/hotels?sort=slug`, adminCookie);
+      assert.equal(bad.status, 400);
+    });
   });
 
   describe("GET /api/admin/hotels/:hotelId", () => {

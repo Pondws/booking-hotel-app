@@ -11,6 +11,7 @@ import { Pagination } from "@/components/pagination";
 import { ROW_ACTIONS_COLUMN, RowActions } from "@/components/row-actions";
 import { HotelStatusBadge } from "@/features/hotels/components/hotel-list";
 import { useClientPagination } from "@/lib/use-client-pagination";
+import { useClientSort, type SortValues } from "@/lib/use-client-sort";
 import { formatMoney } from "../format";
 import { useRoomTypes } from "../hooks";
 
@@ -44,6 +45,15 @@ function columns(hotelId: string, currency: string): DataTableColumn<AdminRoomTy
   ];
 }
 
+const SORT_VALUES: SortValues<AdminRoomTypeSummary> = {
+  name: (rt) => rt.name,
+  capacity: (rt) => rt.capacity,
+  basePrice: (rt) => rt.basePrice,
+  rooms: (rt) => rt.activeRoomCount,
+  // ascending = active first
+  status: (rt) => !rt.isActive,
+};
+
 function RoomTypeRowActions({ hotelId, roomType }: { hotelId: string; roomType: AdminRoomTypeSummary }) {
   const router = useRouter();
   return (
@@ -58,7 +68,8 @@ function RoomTypeRowActions({ hotelId, roomType }: { hotelId: string; roomType: 
 export function RoomTypeList({ hotelId, currency }: { hotelId: string; currency: string }) {
   const router = useRouter();
   const { data, isPending, isError, refetch, isFetching } = useRoomTypes(hotelId);
-  const { pageRows, paginationProps } = useClientPagination(data);
+  const { sortedRows, sort, setSort, sortable } = useClientSort(data, SORT_VALUES);
+  const { pageRows, setPage, paginationProps } = useClientPagination(sortedRows);
 
   return (
     <Card>
@@ -84,10 +95,15 @@ export function RoomTypeList({ hotelId, currency }: { hotelId: string; currency:
         ) : (
           <DataTable
             caption="ประเภทห้อง"
-            columns={columns(hotelId, currency)}
+            columns={sortable(columns(hotelId, currency))}
             rows={pageRows}
             getRowKey={(rt) => rt.id}
             onRowClick={(rt) => router.push(`/hotels/${hotelId}/room-types/${rt.id}`)}
+            sort={sort}
+            onSortChange={(next) => {
+              setSort(next);
+              setPage(1);
+            }}
             busy={isFetching}
             empty="ยังไม่มีประเภทห้อง เพิ่มอย่างน้อย 1 ประเภทเพื่อให้ลูกค้าจองโรงแรมนี้ได้"
             pagination={

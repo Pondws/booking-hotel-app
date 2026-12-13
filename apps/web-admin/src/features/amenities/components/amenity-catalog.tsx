@@ -12,6 +12,7 @@ import { SelectField, type SelectOption } from "@booking/ui/components/select-fi
 import { Pagination } from "@/components/pagination";
 import { formErrorMessage } from "@/lib/form-errors";
 import { useClientPagination } from "@/lib/use-client-pagination";
+import { useClientSort, type SortValues } from "@/lib/use-client-sort";
 import { useAmenities } from "../hooks";
 import { ROW_ACTIONS_COLUMN, RowActions } from "@/components/row-actions";
 import { DeleteAmenityDialog, usageText } from "./delete-amenity-dialog";
@@ -50,6 +51,13 @@ const COLUMNS: DataTableColumn<AdminAmenity>[] = [
   { ...ROW_ACTIONS_COLUMN, cell: (a) => <AmenityRowActions amenity={a} /> },
 ];
 
+const SORT_VALUES: SortValues<AdminAmenity> = {
+  name: (a) => a.name,
+  code: (a) => a.code,
+  scope: (a) => SCOPE_LABEL[a.scope],
+  usage: (a) => (a.scope === "HOTEL" ? a.hotelCount : a.roomTypeCount),
+};
+
 function AmenityRowActions({ amenity }: { amenity: AdminAmenity }) {
   const router = useRouter();
   const [deleting, setDeleting] = useState(false);
@@ -72,7 +80,8 @@ export function AmenityCatalog() {
   const { data, isPending, isError, error, refetch, isFetching } = useAmenities(
     scope === "all" ? undefined : scope,
   );
-  const { pageRows, setPage, paginationProps } = useClientPagination(data);
+  const { sortedRows, sort, setSort, sortable } = useClientSort(data, SORT_VALUES);
+  const { pageRows, setPage, paginationProps } = useClientPagination(sortedRows);
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-4">
@@ -103,10 +112,15 @@ export function AmenityCatalog() {
         <DataTable
           fill
           caption="สิ่งอำนวยความสะดวก"
-          columns={COLUMNS}
+          columns={sortable(COLUMNS)}
           rows={pageRows}
           getRowKey={(a) => a.id}
           onRowClick={(a) => router.push(`/amenities/${a.id}`)}
+          sort={sort}
+          onSortChange={(next) => {
+            setSort(next);
+            setPage(1);
+          }}
           busy={isFetching}
           empty={
             scope === "all" ? "ยังไม่มีสิ่งอำนวยความสะดวกในระบบ" : `ยังไม่มีสิ่งอำนวยความสะดวกของ${SCOPE_LABEL[scope]}`

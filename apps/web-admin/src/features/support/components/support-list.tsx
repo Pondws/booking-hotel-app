@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { SearchX } from "lucide-react";
 import {
+  ADMIN_SUPPORT_SORTS,
   ADMIN_SUPPORT_STATUS_FILTERS,
   type AdminSupportListQuery,
   type AdminSupportRequest,
@@ -19,6 +20,7 @@ import { Pagination } from "@/components/pagination";
 import { formatDateTime } from "@/features/audit-logs/format";
 import { HotelFilterSelect } from "@/features/hotels/components/hotel-filter-select";
 import { formatDateRange } from "@/features/room-types/format";
+import { querySort, tableSort } from "@/lib/list-sort";
 import { useSupportRequests } from "../hooks";
 import { parseListParams, serializeListParams } from "../list-params";
 import { ROW_ACTIONS_COLUMN } from "@/components/row-actions";
@@ -36,6 +38,7 @@ const COLUMNS: DataTableColumn<AdminSupportRequest>[] = [
   {
     id: "message",
     header: "ข้อความ",
+    sortable: true,
     cell: (r) => (
       <div className="min-w-0 max-w-md space-y-1">
         <p className="font-medium">{SUPPORT_TOPIC_LABEL[r.topic]}</p>
@@ -52,6 +55,7 @@ const COLUMNS: DataTableColumn<AdminSupportRequest>[] = [
   {
     id: "guest",
     header: "ลูกค้า / การจอง",
+    sortable: true,
     cell: (r) => (
       <div className="min-w-0 space-y-0.5">
         <p className="truncate">{r.booking.guestName}</p>
@@ -65,16 +69,18 @@ const COLUMNS: DataTableColumn<AdminSupportRequest>[] = [
       </div>
     ),
   },
-  { id: "hotel", header: "โรงแรม", cell: (r) => <span className="truncate">{r.hotel.name}</span> },
+  { id: "hotel", header: "โรงแรม", sortable: true, cell: (r) => <span className="truncate">{r.hotel.name}</span> },
   {
     id: "createdAt",
     header: "ส่งเมื่อ",
+    sortable: true,
     className: "whitespace-nowrap tabular-nums",
     cell: (r) => formatDateTime(r.createdAt),
   },
   {
     id: "status",
     header: "สถานะ",
+    sortable: true,
     cell: (r) =>
       r.status === "OPEN" ? <Badge variant="warning">รอตอบกลับ</Badge> : <Badge variant="success">ตอบแล้ว</Badge>,
   },
@@ -129,6 +135,8 @@ export function SupportList() {
             columns={COLUMNS}
             rows={data.items}
             getRowKey={(r) => r.id}
+            sort={tableSort(query)}
+            onSortChange={(next) => navigate(querySort(ADMIN_SUPPORT_SORTS, next))}
             busy={isPlaceholderData}
             emptyIcon={hasFilters ? <SearchX className="size-6" /> : undefined}
             empty={

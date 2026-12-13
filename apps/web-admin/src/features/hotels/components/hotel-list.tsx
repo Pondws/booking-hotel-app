@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
-import type { AdminHotelListQuery, AdminHotelSummary } from "@booking/shared";
+import { ADMIN_HOTEL_SORTS, type AdminHotelListQuery, type AdminHotelSummary } from "@booking/shared";
 import { Badge } from "@booking/ui/components/badge";
 import { Button } from "@booking/ui/components/button";
 import {
@@ -19,6 +19,7 @@ import { EmptyState } from "@/components/empty-state";
 import { Pagination } from "@/components/pagination";
 import { ROW_ACTIONS_COLUMN, RowActions } from "@/components/row-actions";
 import { useMe } from "@/features/auth/hooks";
+import { querySort, tableSort } from "@/lib/list-sort";
 import { useAdminHotels } from "../hooks";
 import { parseListParams, serializeListParams } from "../list-params";
 import { DeleteHotelDialog } from "./delete-hotel-dialog";
@@ -44,6 +45,7 @@ const COLUMNS: DataTableColumn<AdminHotelSummary>[] = [
   {
     id: "name",
     header: "ชื่อ",
+    sortable: true,
     className: "font-medium",
     cell: (hotel) => (
       <Link href={`/hotels/${hotel.id}`} className="hover:underline">
@@ -51,11 +53,17 @@ const COLUMNS: DataTableColumn<AdminHotelSummary>[] = [
       </Link>
     ),
   },
-  { id: "city", header: "เมือง", cell: (hotel) => hotel.city },
-  { id: "status", header: "สถานะ", cell: (hotel) => <HotelStatusBadge isActive={hotel.isActive} /> },
+  { id: "city", header: "เมือง", sortable: true, cell: (hotel) => hotel.city },
+  {
+    id: "status",
+    header: "สถานะ",
+    sortable: true,
+    cell: (hotel) => <HotelStatusBadge isActive={hotel.isActive} />,
+  },
   {
     id: "updated",
     header: "อัปเดตล่าสุด",
+    sortable: true,
     className: "text-muted-foreground tabular-nums",
     cell: (hotel) => dateFormat.format(new Date(hotel.updatedAt)),
   },
@@ -143,6 +151,8 @@ export function HotelList() {
             rows={data.items}
             getRowKey={(hotel) => hotel.id}
             onRowClick={(hotel) => router.push(`/hotels/${hotel.id}`)}
+            sort={tableSort(query)}
+            onSortChange={(next) => navigate({ ...querySort(ADMIN_HOTEL_SORTS, next), page: 1 })}
             busy={isPlaceholderData}
             emptyIcon={hasFilters ? <SearchX className="size-6" /> : undefined}
             empty={

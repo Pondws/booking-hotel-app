@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import type { AdminStaffListQuery, AdminStaffSummary } from "@booking/shared";
+import { ADMIN_STAFF_SORTS, type AdminStaffListQuery, type AdminStaffSummary } from "@booking/shared";
 import { Badge } from "@booking/ui/components/badge";
 import { Button } from "@booking/ui/components/button";
 import { DataTable, DataTableSkeleton, type DataTableColumn } from "@booking/ui/components/data-table";
@@ -12,6 +12,7 @@ import { SearchX } from "lucide-react";
 import { EmptyState } from "@/components/empty-state";
 import { Pagination } from "@/components/pagination";
 import { ROW_ACTIONS_COLUMN, RowActions } from "@/components/row-actions";
+import { querySort, tableSort } from "@/lib/list-sort";
 import { useStaffList } from "../hooks";
 import { StaffStatusBadge } from "./staff-access-card";
 import { parseListParams, serializeListParams } from "../list-params";
@@ -22,6 +23,7 @@ const COLUMNS: DataTableColumn<AdminStaffSummary>[] = [
   {
     id: "name",
     header: "ชื่อ",
+    sortable: true,
     className: "font-medium",
     cell: (s) => (
       <Link href={`/staff/${s.id}`} className="hover:underline">
@@ -29,10 +31,12 @@ const COLUMNS: DataTableColumn<AdminStaffSummary>[] = [
       </Link>
     ),
   },
-  { id: "email", header: "อีเมล", className: "text-muted-foreground", cell: (s) => s.email },
+  { id: "email", header: "อีเมล", sortable: true, className: "text-muted-foreground", cell: (s) => s.email },
   {
+    // sorted by how many hotels
     id: "hotels",
     header: "โรงแรมที่ดูแล",
+    sortable: true,
     cell: (s) =>
       s.hotels.length === 0 ? (
         <span className="text-sm text-muted-foreground">ยังไม่ได้มอบหมาย</span>
@@ -49,7 +53,7 @@ const COLUMNS: DataTableColumn<AdminStaffSummary>[] = [
         </div>
       ),
   },
-  { id: "status", header: "สถานะ", cell: (s) => <StaffStatusBadge isActive={s.isActive} /> },
+  { id: "status", header: "สถานะ", sortable: true, cell: (s) => <StaffStatusBadge isActive={s.isActive} /> },
   { ...ROW_ACTIONS_COLUMN, cell: (s) => <StaffRowActions staff={s} /> },
 ];
 
@@ -107,6 +111,8 @@ export function StaffList() {
             rows={data.items}
             getRowKey={(s) => s.id}
             onRowClick={(s) => router.push(`/staff/${s.id}`)}
+            sort={tableSort(query)}
+            onSortChange={(next) => navigate({ ...querySort(ADMIN_STAFF_SORTS, next), page: 1 })}
             busy={isPlaceholderData}
             emptyIcon={query.q !== undefined ? <SearchX className="size-6" /> : undefined}
             empty={

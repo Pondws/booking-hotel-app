@@ -2,10 +2,12 @@ import {
   SUPPORT_OPEN_LIMIT,
   type AdminSupportListQuery,
   type AdminSupportRequest,
+  type AdminSupportSort,
   type CreateSupportRequestData,
   type Paginated,
   type PublicUser,
   type ResolveSupportRequestData,
+  type SortDirection,
   type SupportRequest,
 } from "@booking/shared";
 import type { Prisma } from "../generated/prisma/client";
@@ -113,23 +115,49 @@ function visibleWhere(user: PublicUser): Prisma.SupportRequestWhereInput {
   return user.role === "ADMIN" ? {} : { hotel: { staff: { some: { userId: user.id } } } };
 }
 
+/**
+ * The inbox's column sort, with the default order (open: oldest first, else newest first) as tiebreaker;
+ * no sort = the default order.
+ */
+function supportSortOrder(
+  status: AdminSupportListQuery["status"],
+  sort: AdminSupportSort | undefined,
+  dir: SortDirection,
+): Prisma.SupportRequestOrderByWithRelationInput[] {
+  const byAge = status === "OPEN" ? "asc" : "desc";
+  const fallback: Prisma.SupportRequestOrderByWithRelationInput[] = [{ createdAt: byAge }, { id: byAge }];
+  switch (sort) {
+    case undefined:
+      return fallback;
+    case "message":
+      return [{ topic: dir }, ...fallback];
+    case "guest":
+      return [{ booking: { guestName: dir } }, ...fallback];
+    case "hotel":
+      return [{ hotel: { name: dir } }, ...fallback];
+    case "createdAt":
+      return [{ createdAt: dir }, { id: dir }];
+    case "status":
+      return [{ status: dir }, ...fallback];
+  }
+}
+
 export async function listAdminSupportRequests(
   user: PublicUser,
   query: AdminSupportListQuery,
 ): Promise<Paginated<AdminSupportRequest>> {
-  const { hotelId, status, page, pageSize } = query;
+  const { hotelId, status, page, pageSize, sort, dir } = query;
   if (hotelId !== undefined && !(await canAccessHotel(user, hotelId))) {
     throw new AppError(403, "FORBIDDEN", "No access to this hotel");
   }
   const where: Prisma.SupportRequestWhereInput = {
     AND: [visibleWhere(user), status === "all" ? {} : { status }, hotelId !== undefined ? { hotelId } : {}],
   };
-  const dir = status === "OPEN" ? "asc" : "desc";
   const [total, rows] = await prisma.$transaction([
     prisma.supportRequest.count({ where }),
     prisma.supportRequest.findMany({
       where,
-      orderBy: [{ createdAt: dir }, { id: dir }],
+      orderBy: supportSortOrder(status, sort, dir),
       skip: (page - 1) * pageSize,
       take: pageSize,
       select: adminRequestSelect,
