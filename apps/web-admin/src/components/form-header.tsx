@@ -12,7 +12,10 @@ type FormHeaderProps = {
   formId?: string;
   /** Shown at the bottom of the header (e.g. `DetailTabsList`), so it stays visible while scrolling. */
   tabs?: ReactNode;
-  backHref: string;
+  /** No Back button when omitted (e.g. the account page, which isn't opened from a list). */
+  backHref?: string;
+  /** Shown after a successful save (default: the form navigates back to its list). */
+  savedMessage?: string;
   /** Extra page actions before Back (e.g. a Delete dialog trigger). */
   actions?: ReactNode;
   /** Create mode: no Discard / "Saved", submit is enabled until it succeeds. */
@@ -38,6 +41,7 @@ export function FormHeader({
   formId,
   tabs,
   backHref,
+  savedMessage = "บันทึกแล้ว กำลังกลับไปที่รายการ…",
   actions,
   isCreate,
   createLabel,
@@ -54,9 +58,11 @@ export function FormHeader({
         <div className="min-w-0">{heading}</div>
         <div className="flex flex-wrap items-center gap-2">
           {actions}
-          <Button asChild variant="outline">
-            <Link href={backHref}>กลับ</Link>
-          </Button>
+          {backHref && (
+            <Button asChild variant="outline">
+              <Link href={backHref}>กลับ</Link>
+            </Button>
+          )}
           {/* Stays disabled after success: the form navigates to the list, and a second click would save twice */}
           <Button type="submit" form={formId} disabled={(!isCreate && !isDirty) || isPending || isSuccess}>
             {isCreate
@@ -86,7 +92,7 @@ export function FormHeader({
               </Button>
             </>
           ) : isSuccess ? (
-            <span>บันทึกแล้ว กำลังกลับไปที่รายการ…</span>
+            <span>{savedMessage}</span>
           ) : null}
         </div>
       )}
