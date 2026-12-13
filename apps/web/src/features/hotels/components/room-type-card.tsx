@@ -1,6 +1,8 @@
+"use client";
+
 import Image from "next/image";
 import { useTranslations } from "next-intl";
-import { ChevronDown, Users } from "lucide-react";
+import { CalendarDays, ChevronDown, Users } from "lucide-react";
 import type { Availability, RoomType, StayRange } from "@booking/shared";
 import { Badge } from "@booking/ui/components/badge";
 import { Button, buttonVariants } from "@booking/ui/components/button";
@@ -17,6 +19,7 @@ import { bookHref } from "@/features/bookings/book-params";
 import { Link } from "@/i18n/navigation";
 import { useFormat } from "../format";
 import { amenityIcon } from "./amenity-list";
+import { openStayDates } from "./stay-picker";
 
 export type RoomAvailability = Availability["roomTypes"][number];
 
@@ -94,15 +97,18 @@ export function RoomTypeCard({ roomType, currency, pricing, hotelSlug, range }: 
             >
               {t("book")}
             </Link>
+          ) : range ? (
+            // Price loading or sold out on these dates
+            <Button disabled>{t("book")}</Button>
           ) : (
+            // No dates yet: lead to the stay picker instead of a dead, disabled button
             <>
-              {!range && (
-                <p id={hintId} className="text-sm text-muted-foreground sm:order-first">
-                  {t("pickDatesFirst")}
-                </p>
-              )}
-              <Button disabled aria-describedby={range ? undefined : hintId}>
-                {t("book")}
+              <p id={hintId} className="text-sm text-muted-foreground sm:order-first">
+                {t("pickDatesFirst")}
+              </p>
+              <Button type="button" variant="outline" aria-describedby={hintId} onClick={openStayDates}>
+                <CalendarDays aria-hidden className="size-4" />
+                {t("selectDates")}
               </Button>
             </>
           )}

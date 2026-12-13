@@ -92,6 +92,8 @@ const auth: Translation<typeof en> = {
     hello: "สวัสดี, {name}",
     details: "ข้อมูลบัญชีของคุณ",
     menu: "เมนูบัญชี",
+    edit: "แก้ไข",
+    editLabel: "แก้ไขข้อมูลส่วนตัว",
     bookingsTitle: "การจองของฉัน",
     bookingsBody: "ดู ชำระเงิน หรือยกเลิกการจอง และเขียนรีวิว",
     wishlistTitle: "รายการโปรด",

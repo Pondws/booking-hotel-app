@@ -89,6 +89,8 @@ const auth = {
     hello: "Hello, {name}",
     details: "Your account details",
     menu: "Account menu",
+    edit: "Edit",
+    editLabel: "Edit personal details",
     bookingsTitle: "My bookings",
     bookingsBody: "View, pay or cancel bookings and write reviews",
     wishlistTitle: "Wishlist",

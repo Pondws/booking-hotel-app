@@ -32,9 +32,11 @@ type Props = {
   query: HotelSearchQuery;
   /** `/hotels` shows the count line; the home page doesn't. */
   showCount?: boolean;
+  /** Home page teaser: one page of cards, no pagination (its section links to /hotels). */
+  preview?: boolean;
 };
 
-export function HotelResults({ query, showCount = false }: Props) {
+export function HotelResults({ query, showCount = false, preview = false }: Props) {
   const t = useTranslations("hotels.results");
   const tc = useTranslations("common.actions");
   const { data, isPending, isError, refetch, isFetching, isPlaceholderData } = useHotelSearch(query);
@@ -122,7 +124,7 @@ export function HotelResults({ query, showCount = false }: Props) {
           <HotelCard key={hotel.id} hotel={hotel} stay={stay} priority={i < 3} />
         ))}
       </div>
-      <Pagination page={data.page} totalPages={data.totalPages} hrefFor={hrefFor} />
+      {!preview && <Pagination page={data.page} totalPages={data.totalPages} hrefFor={hrefFor} />}
     </section>
   );
 }

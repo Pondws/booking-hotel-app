@@ -94,6 +94,7 @@ const hotels = {
     capacity: "Sleeps {count}",
     book: "Book this room",
     pickDatesFirst: "Choose dates before booking",
+    selectDates: "Select dates",
     loadingPrice: "Loading price",
     soldOutOnDates: "This room type is full on your dates",
     percentOff: "{percent}% off",
