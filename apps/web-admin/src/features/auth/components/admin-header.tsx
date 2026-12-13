@@ -1,37 +1,45 @@
 "use client";
 
 import Link from "next/link";
+import { LogOut } from "lucide-react";
 import type { Role } from "@booking/shared";
-import { Badge } from "@booking/ui/components/badge";
 import { Button } from "@booking/ui/components/button";
 import { useLogout, useMe } from "../hooks";
 import { markExplicitLogout, resetExplicitLogout } from "../logout-intent";
 
 const ROLE_LABELS: Record<Role, string> = { ADMIN: "ผู้ดูแลระบบ", STAFF: "พนักงาน", CUSTOMER: "ลูกค้า" };
 
-/** Signed-in user's name (links to their account page), role and Log out — in the admin shell's sidebar footer. */
+/** Signed-in user (initial, name → their account page, role) and Log out — in the admin shell's sidebar footer. */
 export function AdminUserBlock({ onNavigate }: { onNavigate?: () => void }) {
   const { data: user } = useMe();
   const logout = useLogout();
 
   if (!user) return null;
   return (
-    <div className="space-y-2">
-      <div className="flex items-center justify-between gap-2">
-        <Link
-          href="/account"
-          onClick={onNavigate}
-          title="บัญชีของฉัน"
-          className="truncate rounded-sm text-sm font-medium hover:underline focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:outline-none"
+    <div className="flex items-center gap-2">
+      <Link
+        href="/account"
+        onClick={onNavigate}
+        title="บัญชีของฉัน"
+        className="flex min-w-0 flex-1 items-center gap-2.5 rounded-md p-1.5 transition-colors duration-200 hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:outline-none"
+      >
+        <span
+          aria-hidden
+          className="flex size-8 shrink-0 items-center justify-center rounded-full bg-sidebar-accent text-sm font-semibold text-sidebar-accent-foreground"
         >
-          {user.name}
-        </Link>
-        <Badge variant={user.role === "ADMIN" ? "violet" : "info"}>{ROLE_LABELS[user.role]}</Badge>
-      </div>
+          {user.name.trim().charAt(0).toUpperCase()}
+        </span>
+        <span className="min-w-0 leading-tight">
+          <span className="block truncate text-sm font-medium text-sidebar-accent-foreground">{user.name}</span>
+          <span className="block truncate text-xs text-sidebar-foreground/80">{ROLE_LABELS[user.role]}</span>
+        </span>
+      </Link>
       <Button
-        variant="outline"
-        size="sm"
-        className="w-full"
+        variant="ghost"
+        size="icon"
+        className="shrink-0 text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-sidebar-ring"
+        aria-label={logout.isPending ? "กำลังออกจากระบบ…" : "ออกจากระบบ"}
+        title="ออกจากระบบ"
         disabled={logout.isPending}
         onClick={() => {
           markExplicitLogout();
@@ -39,7 +47,7 @@ export function AdminUserBlock({ onNavigate }: { onNavigate?: () => void }) {
           logout.mutate(undefined, { onError: resetExplicitLogout });
         }}
       >
-        {logout.isPending ? "กำลังออกจากระบบ…" : "ออกจากระบบ"}
+        <LogOut className="size-4" aria-hidden />
       </Button>
     </div>
   );

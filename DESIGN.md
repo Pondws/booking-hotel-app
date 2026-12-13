@@ -62,8 +62,17 @@ variants only where shadcn components already do.
   + content in `lg:col-span-2` beside a sticky summary card. Ratings show as a `bg-primary` score + word
   (`ratingWord`) + count. Features not built yet get a `ComingSoon` page (no dead controls); copy is written in
   Thai, never machine-literal.
-- web-admin theme: its `globals.css` redefines the colour tokens (blue primary on slate-tinted neutrals, white
-  cards on a tinted page, `--radius` 0.5rem). Same token names — components still use `bg-primary`, `bg-sidebar` etc., never raw colours.
+- web-admin theme — from the `ui-ux-pro-max` skill (Hotel/Hospitality → admin dashboard), same brand as web:
+  navy `#1E3A8A` `primary`, gold `#A16207` `highlight`, `#F8FAFC` page, white flat cards with 1px borders,
+  `--radius` 0.5rem; IBM Plex Sans Thai everywhere, Pridi (`font-heading`) only for the brand wordmark and the
+  login headline; `td`/`th` use tabular figures. Navy sidebar (`sidebar-*`: white text, active item = lighter
+  navy + gold `sidebar-primary` bar and icon, gold focus ring), nav grouped in `NAV_GROUPS` (ภาพรวม / งานประจำวัน /
+  ตั้งค่า), user block = initial + name + role with an icon-only Log out; a skip link targets `#content`.
+  `ApiStatus` shows only when the API or DB is down (no permanent "online" badge). Login = navy brand panel
+  (lg+) beside the form; password fields have a show/hide toggle. Dashboard stat tiles carry an icon in an
+  `bg-accent` square; filter bars sit in a `rounded-lg border bg-card p-4` panel. `DataTable` header = `bg-muted`
+  band with `text-xs` muted labels. Charts use `chart-1…5` (navy, teal, gold, violet, rose). Same token names —
+  components still use `bg-primary`, `bg-sidebar` etc., never raw colours.
 - Scale (Tailwind defaults): page title `text-2xl font-semibold tracking-tight` (hero may use `text-3xl`/`text-4xl`
   on `sm:`+), section title `text-lg font-semibold`, card title via `CardTitle`, body `text-sm`/`text-base`,
   meta `text-sm text-muted-foreground`, fine print `text-xs text-muted-foreground`.

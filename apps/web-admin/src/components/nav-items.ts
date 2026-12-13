@@ -18,13 +18,29 @@ export type NavItem = {
   roles?: Role[];
 };
 
-/** Sidebar navigation; later phases append their sections here. */
-export const NAV_ITEMS: NavItem[] = [
-  { href: "/", label: "ภาพรวม", icon: LayoutDashboard },
-  { href: "/hotels", label: "โรงแรม", icon: Building2 },
-  { href: "/bookings", label: "การจอง", icon: CalendarCheck },
-  { href: "/reviews", label: "รีวิว", icon: MessageSquare },
-  { href: "/support", label: "ข้อความจากลูกค้า", icon: Inbox },
-  { href: "/staff", label: "พนักงาน", icon: Users, roles: ["ADMIN"] },
-  { href: "/amenities", label: "สิ่งอำนวยความสะดวก", icon: Sparkles, roles: ["ADMIN"] },
+export type NavGroup = {
+  /** Section heading in the sidebar; the first group has none. */
+  label?: string;
+  items: NavItem[];
+};
+
+/** Sidebar navigation: daily front-desk work first, setup last. Later phases append to a group. */
+export const NAV_GROUPS: NavGroup[] = [
+  { items: [{ href: "/", label: "ภาพรวม", icon: LayoutDashboard }] },
+  {
+    label: "งานประจำวัน",
+    items: [
+      { href: "/bookings", label: "การจอง", icon: CalendarCheck },
+      { href: "/support", label: "ข้อความจากลูกค้า", icon: Inbox },
+      { href: "/reviews", label: "รีวิว", icon: MessageSquare },
+    ],
+  },
+  {
+    label: "ตั้งค่า",
+    items: [
+      { href: "/hotels", label: "โรงแรม", icon: Building2 },
+      { href: "/staff", label: "พนักงาน", icon: Users, roles: ["ADMIN"] },
+      { href: "/amenities", label: "สิ่งอำนวยความสะดวก", icon: Sparkles, roles: ["ADMIN"] },
+    ],
+  },
 ];

@@ -4,78 +4,97 @@
 
 @theme inline {
   --font-sans: var(--font-plex-thai);
+  --font-heading: var(--font-pridi);
+  --color-highlight: var(--highlight);
+  --color-highlight-foreground: var(--highlight-foreground);
 }
 
 /*
- * Back-office theme: blue primary on cool (slate-tinted) neutrals. Overrides the shared neutral tokens for
- * web-admin only — same token names, so every @booking/ui component picks it up. Cards stay white on a
- * slightly tinted page so dense tables and forms read as panels.
+ * Back-office theme (ui-ux-pro-max, Hotel/Hospitality → admin dashboard): the customer site's brand — navy
+ * #1E3A8A primary + gold #A16207 `highlight` on a #F8FAFC page with white cards — tuned for dense, data-first
+ * screens: flat panels with 1px borders (no decorative shadows), a navy sidebar so the work area stays calm,
+ * IBM Plex Sans Thai for everything a user reads or types (tabular figures in data), Pridi only for the brand
+ * wordmark and the login headline. Same token names as the shared theme, so every @booking/ui component
+ * picks it up. Chart colours: navy, teal, gold, violet, rose — distinguishable without relying on red/green.
  */
 :root {
   --radius: 0.5rem; /* one step tighter than the shared 0.625rem — denser back-office UI */
-  --background: oklch(0.982 0.004 255);
-  --foreground: oklch(0.21 0.03 265);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.21 0.03 265);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.21 0.03 265);
-  --primary: oklch(0.52 0.2 263);
-  --primary-foreground: oklch(0.985 0.005 255);
-  --secondary: oklch(0.955 0.012 255);
-  --secondary-foreground: oklch(0.3 0.05 263);
-  --muted: oklch(0.955 0.01 255);
-  --muted-foreground: oklch(0.5 0.03 257);
-  --accent: oklch(0.945 0.03 260);
-  --accent-foreground: oklch(0.4 0.15 263);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.91 0.013 255);
-  --input: oklch(0.89 0.015 255);
-  --ring: oklch(0.52 0.2 263);
-  --chart-1: oklch(0.52 0.2 263);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.627 0.2 303.9);
-  --chart-5: oklch(0.645 0.22 16.439);
-  --sidebar: oklch(1 0 0);
-  --sidebar-foreground: oklch(0.3 0.04 265);
-  --sidebar-primary: oklch(0.52 0.2 263);
-  --sidebar-primary-foreground: oklch(0.985 0.005 255);
-  --sidebar-accent: oklch(0.945 0.03 260);
-  --sidebar-accent-foreground: oklch(0.4 0.15 263);
-  --sidebar-border: oklch(0.91 0.013 255);
-  --sidebar-ring: oklch(0.52 0.2 263);
+  --background: #f8fafc;
+  --foreground: #0f172a;
+  --card: #ffffff;
+  --card-foreground: #0f172a;
+  --popover: #ffffff;
+  --popover-foreground: #0f172a;
+  --primary: #1e3a8a;
+  --primary-foreground: #ffffff;
+  --secondary: #eef2f7;
+  --secondary-foreground: #1e293b;
+  --muted: #f1f5f9;
+  --muted-foreground: #475569;
+  --accent: #eff4ff;
+  --accent-foreground: #1e3a8a;
+  --destructive: #dc2626;
+  --border: #e2e8f0;
+  --input: #cbd5e1;
+  --ring: #1e3a8a;
+  --highlight: #a16207;
+  --highlight-foreground: #ffffff;
+  --chart-1: #1e3a8a;
+  --chart-2: #0f766e;
+  --chart-3: #a16207;
+  --chart-4: #7c3aed;
+  --chart-5: #be123c;
+  /* Navy sidebar: white text ≥ 4.5:1, the active item = a lighter navy panel + gold marker */
+  --sidebar: #0f1d4a;
+  --sidebar-foreground: #e2e8f0;
+  --sidebar-primary: #fbbf24;
+  --sidebar-primary-foreground: #0f1d4a;
+  --sidebar-accent: #1c2d66;
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: rgb(255 255 255 / 10%);
+  --sidebar-ring: #fbbf24;
 }
 
 .dark {
-  --background: oklch(0.17 0.02 265);
-  --foreground: oklch(0.97 0.005 255);
-  --card: oklch(0.21 0.025 265);
-  --card-foreground: oklch(0.97 0.005 255);
-  --popover: oklch(0.21 0.025 265);
-  --popover-foreground: oklch(0.97 0.005 255);
-  --primary: oklch(0.64 0.18 262);
-  --primary-foreground: oklch(0.17 0.02 265);
-  --secondary: oklch(0.27 0.025 265);
-  --secondary-foreground: oklch(0.97 0.005 255);
-  --muted: oklch(0.27 0.025 265);
-  --muted-foreground: oklch(0.72 0.02 257);
-  --accent: oklch(0.3 0.06 263);
-  --accent-foreground: oklch(0.93 0.03 260);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.64 0.18 262);
-  --chart-1: oklch(0.64 0.18 262);
-  --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.627 0.265 303.9);
-  --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: oklch(0.19 0.022 265);
-  --sidebar-foreground: oklch(0.93 0.01 255);
-  --sidebar-primary: oklch(0.64 0.18 262);
-  --sidebar-primary-foreground: oklch(0.17 0.02 265);
-  --sidebar-accent: oklch(0.3 0.06 263);
-  --sidebar-accent-foreground: oklch(0.93 0.03 260);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.64 0.18 262);
+  --background: #0b1220;
+  --foreground: #f1f5f9;
+  --card: #111a2e;
+  --card-foreground: #f1f5f9;
+  --popover: #111a2e;
+  --popover-foreground: #f1f5f9;
+  --primary: #93b4f5;
+  --primary-foreground: #0b1220;
+  --secondary: #1a2338;
+  --secondary-foreground: #f1f5f9;
+  --muted: #1a2338;
+  --muted-foreground: #a3b1c6;
+  --accent: #1e2a4a;
+  --accent-foreground: #e2e8f0;
+  --destructive: #f87171;
+  --border: rgb(255 255 255 / 10%);
+  --input: rgb(255 255 255 / 15%);
+  --ring: #93b4f5;
+  --highlight: #eab308;
+  --highlight-foreground: #0b1220;
+  --chart-1: #93b4f5;
+  --chart-2: #2dd4bf;
+  --chart-3: #eab308;
+  --chart-4: #a78bfa;
+  --chart-5: #fb7185;
+  --sidebar: #0a1430;
+  --sidebar-foreground: #e2e8f0;
+  --sidebar-primary: #fbbf24;
+  --sidebar-primary-foreground: #0a1430;
+  --sidebar-accent: #16244f;
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: rgb(255 255 255 / 10%);
+  --sidebar-ring: #fbbf24;
+}
+
+@layer base {
+  /* Data columns, prices and counters don't jiggle as digits change */
+  td,
+  th {
+    font-variant-numeric: tabular-nums;
+  }
 }
