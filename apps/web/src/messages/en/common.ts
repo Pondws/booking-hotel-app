@@ -34,6 +34,10 @@ const common = {
     register: "Sign up",
     myBookings: "My bookings",
     accountOf: "{name}'s account",
+    account: "My account",
+    wishlist: "Wishlist",
+    rewards: "Rewards",
+    profile: "Profile and security",
     logout: "Log out",
   },
   language: {
@@ -58,12 +62,6 @@ const common = {
     good: "Good",
     fair: "Fair",
     poor: "Needs improvement",
-  },
-  health: {
-    checking: "Checking API…",
-    apiDown: "API offline",
-    online: "API + DB online",
-    dbDown: "DB offline",
   },
   status: {
     loading: "Loading",

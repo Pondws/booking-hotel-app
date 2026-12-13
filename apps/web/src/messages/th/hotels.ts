@@ -97,6 +97,7 @@ const hotels: Translation<typeof en> = {
     capacity: "พักได้ {count} คน",
     book: "จองห้องนี้",
     pickDatesFirst: "เลือกวันที่ก่อนจอง",
+    selectDates: "เลือกวันที่",
     loadingPrice: "กำลังโหลดราคา",
     soldOutOnDates: "ห้องประเภทนี้เต็มในวันที่เลือก",
     percentOff: "ลด {percent}%",

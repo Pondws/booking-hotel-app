@@ -36,6 +36,10 @@ const common: Translation<typeof en> = {
     register: "สมัครสมาชิก",
     myBookings: "การจองของฉัน",
     accountOf: "บัญชีของ {name}",
+    account: "บัญชีของฉัน",
+    wishlist: "รายการโปรด",
+    rewards: "สมาชิกรางวัล",
+    profile: "โปรไฟล์และความปลอดภัย",
     logout: "ออกจากระบบ",
   },
   language: {
@@ -60,12 +64,6 @@ const common: Translation<typeof en> = {
     good: "ดี",
     fair: "พอใช้",
     poor: "ควรปรับปรุง",
-  },
-  health: {
-    checking: "กำลังตรวจสอบ API…",
-    apiDown: "API ออฟไลน์",
-    online: "API + DB ออนไลน์",
-    dbDown: "DB ออฟไลน์",
   },
   status: {
     loading: "กำลังโหลด",

@@ -10,7 +10,8 @@ import { DestinationGrid } from "@/features/destinations/components/destination-
 import { HeroVideo } from "@/features/home/components/hero-video";
 import { SearchBar } from "@/features/hotels/components/search-bar";
 
-const FIRST_PAGE = hotelSearchQuerySchema.parse({});
+// Two rows of cards as a teaser; the section's "See all" goes to /hotels for the full, paginated list
+const PREVIEW = hotelSearchQuerySchema.parse({ pageSize: 6 });
 
 /** Served from apps/web/public; keep it short (≈10–20 s), muted-friendly, ≤ 1080p and a few MB. */
 const HERO_VIDEO = "/videos/hero.mp4";
@@ -101,7 +102,7 @@ export default function Home() {
             action={{ href: "/hotels", label: tc("seeAll") }}
           />
           <Suspense fallback={<HotelResultsSkeleton />}>
-            <HotelResults query={FIRST_PAGE} />
+            <HotelResults query={PREVIEW} preview />
           </Suspense>
         </section>
 

@@ -18,6 +18,18 @@ type Props = {
 
 const MAX_GUESTS = 20;
 
+/** The date field's id: room cards open it from their "Select dates" button. */
+export const STAY_DATES_ID = "stay-dates";
+
+/** Scroll the stay picker into view and open its calendar. */
+export function openStayDates() {
+  const trigger = document.getElementById(STAY_DATES_ID);
+  if (!trigger) return;
+  trigger.scrollIntoView({ block: "center", behavior: "smooth" });
+  trigger.focus({ preventScroll: true });
+  trigger.click();
+}
+
 function parseGuests(raw: string): number | undefined {
   if (!/^\d+$/.test(raw)) return undefined;
   const n = Number(raw);
@@ -66,9 +78,9 @@ export function StayPicker({ value }: Props) {
   return (
     <div className="grid gap-4 rounded-xl border bg-card p-4 text-card-foreground sm:grid-cols-[1fr_8rem_auto] sm:items-start">
       <div className="space-y-2">
-        <Label htmlFor="stay-dates">{t("search.dates")}</Label>
+        <Label htmlFor={STAY_DATES_ID}>{t("search.dates")}</Label>
         <DateRangeField
-          id="stay-dates"
+          id={STAY_DATES_ID}
           value={dates}
           onChange={(next) => {
             setDates(next);

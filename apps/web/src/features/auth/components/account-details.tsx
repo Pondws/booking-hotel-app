@@ -1,8 +1,16 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { CalendarCheck, ChevronRight, Crown, Heart, KeyRound, type LucideIcon } from "lucide-react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@booking/ui/components/card";
+import { CalendarCheck, ChevronRight, Crown, Heart, KeyRound, Pencil, type LucideIcon } from "lucide-react";
+import { buttonVariants } from "@booking/ui/components/button";
+import {
+  Card,
+  CardAction,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@booking/ui/components/card";
 import { Link } from "@/i18n/navigation";
 import { useMe } from "../hooks";
 
@@ -28,6 +36,17 @@ export function AccountDetails() {
             <h1>{t("account.hello", { name: user.name })}</h1>
           </CardTitle>
           <CardDescription>{t("account.details")}</CardDescription>
+          {/* Details are read-only here; editing lives with the password form */}
+          <CardAction>
+            <Link
+              href="/account/security"
+              aria-label={t("account.editLabel")}
+              className={buttonVariants({ variant: "outline", size: "sm" })}
+            >
+              <Pencil aria-hidden className="size-4" />
+              {t("account.edit")}
+            </Link>
+          </CardAction>
         </CardHeader>
         <CardContent>
           <dl className="grid grid-cols-[6rem_1fr] gap-y-3 text-sm">
