@@ -109,11 +109,12 @@ function AdminSidebar() {
   const closeMobile = useCloseMobile();
   return (
     <Sidebar collapsible="icon">
-      {/* Expanded: booking search + collapse button. Collapsed to icons: expand button over a search button.
-          No brand here — the "ภาพรวม" link goes home. */}
-      <SidebarHeader className="flex-row items-center gap-2 py-3 group-data-[collapsible=icon]:flex-col">
-        <BookingQuickSearch onSearch={closeMobile} />
-        <SidebarTrigger className={cn(TRIGGER_CLASS, "group-data-[collapsible=icon]:order-first")} />
+      {/* Expanded: brand + collapse button. Collapsed to icons: only the expand button. */}
+      <SidebarHeader className="flex-row items-center justify-between gap-2 px-3 py-4 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-2">
+        <div className="min-w-0 group-data-[collapsible=icon]:hidden">
+          <Brand />
+        </div>
+        <SidebarTrigger className={TRIGGER_CLASS} />
       </SidebarHeader>
       <SidebarContent>
         <nav aria-label="เมนูหลัก">
@@ -157,10 +158,11 @@ export function AdminShell({ children }: { children: ReactNode }) {
 
       {/* SidebarInset's layout without its <main>: every page renders its own */}
       <div className="relative flex w-full min-w-0 flex-1 flex-col bg-background">
-        {/* below md only. Not sticky: form pages pin their own header to the top. */}
+        {/* below md only: menu button + booking search (no brand — the "ภาพรวม" link goes home).
+            Not sticky: form pages pin their own header to the top. */}
         <div className="flex items-center gap-2 bg-sidebar px-2 py-2.5 text-sidebar-foreground md:hidden">
           <SidebarTrigger className={TRIGGER_CLASS} />
-          <Brand />
+          <BookingQuickSearch />
         </div>
         <div id="content" tabIndex={-1} className="flex min-w-0 flex-1 flex-col focus:outline-none">
           {children}
