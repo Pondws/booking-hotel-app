@@ -31,7 +31,7 @@ hook → UI พร้อม loading/error/empty states → lint, typecheck, test
 | `prisma-orm-setup` | แก้ปัญหาการเชื่อมต่อ DB หรือตั้งค่า DB ของ environment ใหม่ |
 | `shadcn` | เพิ่มหรือประกอบ UI components ใน `packages/ui` (ใช้คู่กับ `npm run ui:add`) |
 | `tanstack-query-best-practices` | สร้าง query key factory, hooks, mutations, invalidation, prefetch และการจัดการ error/loading |
-| `impeccable` | ออกแบบหรือขัดเกลา UI: `DESIGN.md`, audit, polish, responsive, a11y, empty/error states |
+| `ui-ux-pro-max` (+ `design`, `design-system`, `ui-styling`, `brand`, `banner-design`, `slides`) | ออกแบบหรือขัดเกลา UI: design system (สี, ฟอนต์, style), `DESIGN.md`, UX guidelines, a11y, responsive, empty/error states — ข้อมูลค้นจาก `data/*.csv` (สคริปต์ต้องใช้ Python 3) |
 | `next-dev-loop` | ตรวจว่าหน้าเว็บทำงานจริงใน `next dev` ไม่ใช่แค่ compile ผ่าน |
 | `dataviz` | กราฟและ stat tiles บน dashboard |
 | `next-bundle-optimizer` | ลดขนาด client bundle และ initial load |
@@ -108,7 +108,7 @@ hook → UI พร้อม loading/error/empty states → lint, typecheck, test
 - `prisma-client-api`: ใช้ `omit: { passwordHash: false }` เฉพาะตอน login
 - `shadcn`: ฟอร์ม login/register
 - `tanstack-query-best-practices`: query `me` และ invalidate หลัง login/logout
-- `impeccable`: หน้า auth ของทั้งสองแอป
+- `ui-ux-pro-max`: หน้า auth ของทั้งสองแอป
 - `next-dev-loop`: ตรวจ redirect และการป้องกัน route
 - `security-review`: ตรวจก่อน merge (บังคับ)
 
@@ -140,7 +140,7 @@ hook → UI พร้อม loading/error/empty states → lint, typecheck, test
 เป้าหมาย: ลูกค้าค้นหาโรงแรมและเห็นราคาจริงตามวันที่เลือก
 
 **Skills:**
-- `impeccable`: ก่อนเริ่มทำ UI ให้สร้าง `DESIGN.md` (design tokens และทิศทาง UI ที่ใช้ร่วมกันทั้ง web และ web-admin) จากนั้นใช้ออกแบบหน้าค้นหาและหน้ารายละเอียด และรัน audit + polish ก่อนปิด phase
+- `ui-ux-pro-max`: ก่อนเริ่มทำ UI ให้สร้าง `DESIGN.md` (design tokens และทิศทาง UI ที่ใช้ร่วมกันทั้ง web และ web-admin) จากนั้นใช้ออกแบบหน้าค้นหาและหน้ารายละเอียด และรัน audit + polish ก่อนปิด phase
 - `prisma-client-api`: query หาห้องว่างที่เช็คคืนทับกัน และ pagination
 - `shadcn`: date range picker, cards, gallery
 - `tanstack-query-best-practices`: key factory สำหรับการค้นหา, `placeholderData` ตอนเปลี่ยนหน้า, prefetch หน้ารายละเอียด
@@ -172,7 +172,7 @@ hook → UI พร้อม loading/error/empty states → lint, typecheck, test
 - `superpowers:systematic-debugging`: ถ้า concurrency test ล้มแบบไม่แน่นอน
 - `shadcn`: ฟอร์มจอง (react-hook-form + zod)
 - `tanstack-query-best-practices`: mutation, invalidate "การจองของฉัน" และ "ห้องว่าง" หลังจอง/ยกเลิก
-- `impeccable`: ขั้นตอนการจองทั้ง flow
+- `ui-ux-pro-max`: ขั้นตอนการจองทั้ง flow
 - `next-dev-loop`: ตรวจ flow จองตั้งแต่ต้นจนจบ
 
 - [x] `POST /api/bookings` รับ `createBookingSchema` (`roomTypeId`, วันที่, `guests` และข้อมูลแขกที่ไม่บังคับ)
@@ -206,7 +206,7 @@ Spec: `docs/superpowers/specs/2026-11-15-payments-design.md` · Plan: `docs/supe
 **Skills:**
 - `prisma-client-api`: transaction ที่อัปเดต payment + booking พร้อมกัน และ idempotency ด้วย `providerRef`
 - `tanstack-query-best-practices`: สถานะ mutation ระหว่างจ่ายเงิน และ refetch สถานะ booking
-- `impeccable`: หน้าชำระเงินและหน้าผลลัพธ์ (รวมกรณีจ่ายไม่สำเร็จ)
+- `ui-ux-pro-max`: หน้าชำระเงินและหน้าผลลัพธ์ (รวมกรณีจ่ายไม่สำเร็จ)
 - `security-review`: ตรวจก่อน merge (บังคับ โดยเฉพาะตอนต่อ gateway จริง)
 
 - [x] Interface `PaymentProvider` (`createIntent`, `getIntent`, `cancelIntent`, `refund`, `parseWebhook`) —
@@ -234,7 +234,7 @@ Spec: `docs/superpowers/specs/2026-11-15-payments-design.md` · Plan: `docs/supe
 **Skills:**
 - `shadcn`: data table, dialog, form, calendar สำหรับ rate periods
 - `tanstack-query-best-practices`: key factory ต่อ resource และ invalidate หลัง CRUD
-- `impeccable`: back-office เป็นหน้าแบบ Operate ที่เน้นความแม่นยำและอ่านง่าย
+- `ui-ux-pro-max`: back-office เป็นหน้าแบบ Operate ที่เน้นความแม่นยำและอ่านง่าย
 - `dataviz`: กราฟ occupancy/รายได้ และ stat tiles บน dashboard
 - `prisma-client-api`: query สำหรับ dashboard (aggregate, groupBy)
 - `next-dev-loop`: ตรวจแต่ละหน้าจัดการ
@@ -315,7 +315,7 @@ Spec: `docs/superpowers/specs/2026-11-15-admin-dashboard-design.md`
 - `prisma-cli`: migration เพิ่ม `isHidden`
 - `shadcn`: ฟอร์มให้ดาว
 - `tanstack-query-best-practices`: infinite/paginated reviews
-- `impeccable`: ส่วนรีวิวในหน้าโรงแรม
+- `ui-ux-pro-max`: ส่วนรีวิวในหน้าโรงแรม
 
 แบ่งเป็น 4 งานย่อย งานละ 1 PR (รายละเอียดใน spec `docs/superpowers/specs/2026-11-16-reviews-design.md`)
 
@@ -417,7 +417,7 @@ Claude ตรวจและแก้เองทั้งหมด: เปิ�
 ส่วนหน้าใหม่ใน Phase 7–8 ให้ทำตาม `DESIGN.md` ตั้งแต่ตอนสร้าง
 
 **Skills:**
-- `impeccable`: audit แล้ว polish ทีละหน้า (ลำดับชั้นข้อมูล, ระยะห่าง, typography, สี, ข้อความ)
+- `ui-ux-pro-max`: audit แล้ว polish ทีละหน้า (ลำดับชั้นข้อมูล, ระยะห่าง, typography, สี, ข้อความ)
 - `next-dev-loop`: เปิดทุกหน้าใน `next dev` และดู console/error จริง ไม่ใช่แค่ compile ผ่าน
 - `shadcn`: เปลี่ยน UI ที่ประกอบเองให้ใช้ component จาก `packages/ui`
 - `dataviz`: ตรวจกราฟและ stat tiles ของ dashboard (สี, legend, dark mode)
