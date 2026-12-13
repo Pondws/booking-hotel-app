@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { CalendarCheck, ChevronDown, Crown, Heart, KeyRound, LogOut, UserRound, type LucideIcon } from "lucide-react";
-import { Button, buttonVariants } from "@booking/ui/components/button";
+import { Button } from "@booking/ui/components/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -12,7 +12,7 @@ import {
   DropdownMenuTrigger,
 } from "@booking/ui/components/dropdown-menu";
 import { Link, useRouter } from "@/i18n/navigation";
-import { rememberReturnPath } from "../auth-navigation";
+import { useAuthDialog } from "../auth-navigation";
 import { useLogout, useMe } from "../hooks";
 import { markExplicitLogout, resetExplicitLogout } from "../logout-intent";
 
@@ -33,6 +33,7 @@ const MENU: MenuLink[] = [
 export function UserNav() {
   const t = useTranslations("common.userNav");
   const router = useRouter();
+  const authDialog = useAuthDialog();
   const { data: user, isPending } = useMe();
   const logout = useLogout();
 
@@ -41,17 +42,13 @@ export function UserNav() {
   if (isPending || !user) {
     return (
       <nav aria-label={t("label")} className="flex items-center gap-2">
-        {/* Opens as a dialog over this page (app/[locale]/@modal); remembered for the Google sign-in return */}
-        <Link
-          href="/login"
-          onClick={rememberReturnPath}
-          className={buttonVariants({ variant: "ghost", size: "sm" })}
-        >
+        {/* A dialog over this page (AuthDialogProvider); the URL doesn't change */}
+        <Button variant="ghost" size="sm" aria-haspopup="dialog" onClick={() => authDialog.open("login")}>
           {t("login")}
-        </Link>
-        <Link href="/register" onClick={rememberReturnPath} className={buttonVariants({ size: "sm" })}>
+        </Button>
+        <Button size="sm" aria-haspopup="dialog" onClick={() => authDialog.open("register")}>
           {t("register")}
-        </Link>
+        </Button>
       </nav>
     );
   }

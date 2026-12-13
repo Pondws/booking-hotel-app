@@ -5,9 +5,8 @@ import { useTranslations } from "next-intl";
 import { Heart } from "lucide-react";
 import { Button } from "@booking/ui/components/button";
 import { cn } from "@booking/ui/lib/utils";
-import { rememberReturnPath } from "@/features/auth/auth-navigation";
+import { useAuthDialog } from "@/features/auth/auth-navigation";
 import { useMe } from "@/features/auth/hooks";
-import { useRouter } from "@/i18n/navigation";
 import { useSavedHotelIds } from "../hooks";
 import { SaveToWishlistDialog } from "./save-to-wishlist-dialog";
 
@@ -25,16 +24,15 @@ type Props = {
  */
 export function WishlistHeart({ hotelId, hotelName, variant = "overlay", className }: Props) {
   const t = useTranslations("wishlists.heart");
-  const router = useRouter();
+  const authDialog = useAuthDialog();
   const { data: me } = useMe();
   const saved = useSavedHotelIds().has(hotelId);
   const [open, setOpen] = useState(false);
 
   const onClick = () => {
     if (!me) {
-      // Login dialog over this page; closing it or signing in comes back here
-      rememberReturnPath();
-      router.push("/login");
+      // Login dialog over this page; signing in or closing it stays here
+      authDialog.open("login");
       return;
     }
     setOpen(true);

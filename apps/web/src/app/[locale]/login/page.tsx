@@ -10,7 +10,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: `${t("title")} · Booking Hotel` };
 }
 
-/** Full page on a hard load (e.g. the Google error redirect); client navigations open @modal/(.)login. */
+/** Full page: RequireAuth (?next), the Google error redirect, password-reset links. The header opens a dialog instead. */
 export default function LoginPage() {
   const t = useTranslations("auth.login");
   return (
