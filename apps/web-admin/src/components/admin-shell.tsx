@@ -124,12 +124,20 @@ export function AdminShell({ children }: { children: ReactNode }) {
         <SidebarFooter />
       </aside>
 
-      {/* below md: top bar (menu button on the left) + the sidebar as a drawer from the left.
-          Not sticky: form pages pin their own header to the top. */}
-      <div className="flex items-center gap-2 bg-sidebar px-2 py-2.5 text-sidebar-foreground md:hidden">
+      {/* below md: no top bar (the page gets the full height) — a floating menu button at the bottom left, in
+          thumb reach, opens the sidebar as a drawer from the left. #content reserves room for it at the bottom. */}
+      <div className="md:hidden">
         <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
           <SheetTrigger asChild>
-            <Button variant="ghost" size="icon" className={SIDEBAR_ICON_BUTTON} aria-label="เปิดเมนู">
+            <Button
+              size="icon"
+              className={cn(
+                "fixed bottom-4 left-4 z-40 size-12 rounded-full bg-sidebar text-sidebar-foreground shadow-lg",
+                "hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-sidebar-ring",
+                "mb-[env(safe-area-inset-bottom)]",
+              )}
+              aria-label="เปิดเมนู"
+            >
               <Menu className="size-5" aria-hidden />
             </Button>
           </SheetTrigger>
@@ -154,10 +162,9 @@ export function AdminShell({ children }: { children: ReactNode }) {
             <SidebarFooter onNavigate={closeMenu} />
           </SheetContent>
         </Sheet>
-        <Brand />
       </div>
 
-      <div id="content" tabIndex={-1} className="flex min-w-0 flex-1 flex-col focus:outline-none">
+      <div id="content" tabIndex={-1} className="flex min-w-0 flex-1 flex-col pb-20 focus:outline-none md:pb-0">
         {children}
       </div>
     </div>

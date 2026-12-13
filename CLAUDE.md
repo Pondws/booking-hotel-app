@@ -65,7 +65,7 @@ apps/
     components.json      # shadcn config — aliases point to @booking/ui
   web-admin/             # back-office — same layout as web, except: app/login/ is public and every other page
                          # lives in app/(protected)/ (layout = RequireAuth + AdminShell); no register page;
-                         # components/admin-shell.tsx (sidebar, mobile top bar) + nav-items.ts (NAV_ITEMS — append
+                         # components/admin-shell.tsx (sidebar; below md no top bar — floating menu button opens it as a drawer) + nav-items.ts (NAV_ITEMS — append
                          # per phase); features/hotels/ (adminHotelKeys, list-params.ts), features/amenities/,
                          # features/room-types/ (adminRoomTypeKeys), features/bookings/ (adminBookingKeys, list-params.ts; actions shown from the API's can* flags),
                          # features/dashboard/ (adminDashboardKeys, dashboard-params.ts; `/` home = dashboard, DailyChart = shadcn chart),
@@ -74,8 +74,9 @@ apps/
                          # features/rate-periods/ (adminRatePeriodKeys, RatesCard on
                          # the room type page); features/promotions/ (adminPromotionKeys, PromotionsCard on the hotel page); column sort: DataTable `sortable` columns —
                          # server lists put `sort` + `dir` in the URL (shared ADMIN_*_SORTS, lib/list-sort.ts, API maps each to orderBy),
-                         # whole-list tables use lib/use-client-sort.ts before useClientPagination; 3+ filters (besides search) go behind
-                         # components/filter-popover.tsx (ตัวกรอง button + active count), fewer stay inline; components/form-header.tsx + form-field.tsx and
+                         # whole-list tables use lib/use-client-sort.ts before useClientPagination; every list's filters (besides search) go in
+                         # components/filter-popover.tsx (ตัวกรอง button + active count): below lg a modal; on lg a popover for 3+
+                         # filters, `inline` for fewer (controls `w-full lg:w-40`); components/form-header.tsx + form-field.tsx and
                          # ImagesSection / AmenitiesSection (useFormContext) are shared by the hotel + room type forms;
                          # UI copy is Thai (hardcoded, no i18n lib): lib/messages-th.ts toThai() translates shared-schema
                          # + API messages, thaiResolver(zodResolver(...)) for forms; lib/zod-locale.ts = zod's th locale
